@@ -1,5 +1,7 @@
 // @leyyo/core first: it loads the Symbol.metadata polyfill the decorators below need.
-import '@leyyo/core';
+import { packageGuard } from '@leyyo/core';
+
+packageGuard.register('@leyyo/rule-pipe');
 
 export { Default, FromJsonString, ToJsonString } from './general.ts';
 export {

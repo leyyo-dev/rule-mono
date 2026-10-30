@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { DeveloperError, Field, parseInput, transform } from '@leyyo/core';
+import { describe, expect, it, vi } from 'vitest';
+import { DeveloperError, Field, packageGuard, parseInput, transform } from '@leyyo/core';
 import {
   AddItems,
   AddKeys,
@@ -240,5 +240,25 @@ describe('[2.5] options', () => {
     expect(wrongOption(() => PadStart({ length: 4, fill: '' }))).toEqual(bad('PadStart', 'fill'));
     expect(wrongOption(() => Replace({ search: '' }))).toEqual(bad('Replace', 'search'));
     expect(wrongOption(() => Divide(100))).toBeUndefined();
+  });
+});
+
+describe('[2.6] package', () => {
+  it('[2.6.1] sets its key on globalThis under the shared symbol', () => {
+    expect((globalThis as Record<symbol, unknown>)[Symbol.for('@leyyo/rule-pipe/registry')]).toBe(
+      true,
+    );
+    expect(packageGuard.has('@leyyo/rule-pipe')).toBe(true);
+  });
+
+  it('[2.6.2] importing it again throws the duplicate error with its name', async () => {
+    vi.resetModules();
+    packageGuard.$testReset('@leyyo/core');
+    const error = await import('@leyyo/rule-pipe').then(
+      () => undefined,
+      (e: unknown) => e,
+    );
+    expect((error as DeveloperError).code).toBe('leyyo.core.package.duplicate');
+    expect((error as DeveloperError).params['packageName']).toBe('@leyyo/rule-pipe');
   });
 });

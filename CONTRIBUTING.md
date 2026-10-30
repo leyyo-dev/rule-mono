@@ -1,7 +1,8 @@
 # Contributing
 
 Leyyo monorepo of the field rules: the validators and the pipes of DTO fields (the leyyo `mon`
-rule). `workspaces/validator` is `@leyyo/rule-validator`, `workspaces/pipe` is `@leyyo/rule-pipe`;
+rule). `workspaces/zod` is `@leyyo/rule-zod` (the only package that installs `zod`),
+`workspaces/validator` is `@leyyo/rule-validator`, `workspaces/pipe` is `@leyyo/rule-pipe`;
 the root `workspaces` field lists them in build order. `commands/` holds shared scripts copied
 verbatim; never edit them.
 
@@ -28,6 +29,7 @@ standard TC39 decorators, `@leyyo/core` imported first.
 - A rule with options checks them in `validate` of its spec (`options.ts`): a wrong option
   (`@MinLength(-1)`, `@Divide(0)`) is the developer error `leyyo.rule.invalid-option` with
   `rule`, `option` and `expected`, thrown where the decorator is made.
+- Every package registers itself with `packageGuard` of `@leyyo/core` in its `index.ts`.
 - Dates are UTC; weeks are ISO (Monday first).
 - FQNs are `leyyo.rule.<Name>`; the FQN tells a violation apart and is its i18n key.
 

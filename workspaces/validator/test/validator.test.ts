@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DeveloperError, Field, parseInput, ValidationError } from '@leyyo/core';
+import { DeveloperError, Field, packageGuard, parseInput, ValidationError } from '@leyyo/core';
 import {
   After,
   BanKeysAny,
@@ -424,5 +424,25 @@ describe('[1.8] options', () => {
     expect(wrongOption(() => MinDate(new Date('x')))).toEqual(bad('MinDate'));
     expect(wrongOption(() => IsIban({ countries: ['tr'] }))).toEqual(bad('IsIban', 'countries'));
     expect(wrongOption(() => Between({ min: 'a', max: 'z' }))).toBeUndefined();
+  });
+});
+
+describe('[1.9] package', () => {
+  it('[1.9.1] sets its key on globalThis under the shared symbol', () => {
+    expect(
+      (globalThis as Record<symbol, unknown>)[Symbol.for('@leyyo/rule-validator/registry')],
+    ).toBe(true);
+    expect(packageGuard.has('@leyyo/rule-validator')).toBe(true);
+  });
+
+  it('[1.9.2] importing it again throws the duplicate error with its name', async () => {
+    vi.resetModules();
+    packageGuard.$testReset('@leyyo/core');
+    const error = await import('@leyyo/rule-validator').then(
+      () => undefined,
+      (e: unknown) => e,
+    );
+    expect((error as DeveloperError).code).toBe('leyyo.core.package.duplicate');
+    expect((error as DeveloperError).params['packageName']).toBe('@leyyo/rule-validator');
   });
 });

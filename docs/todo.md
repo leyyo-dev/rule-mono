@@ -9,11 +9,12 @@
   (`self`, `in-array`, `record-key`, `record-value` in the earlier packages).
 - A pipe's mode chosen at use, as `dir` was (`@Trim({ mode: 'response' })`), if needed.
 
-## Waiting for `@leyyo/error-zod`
+## Validators on zod
 
 Decided: where zod has the check, the validator runs zod; where it has not, it keeps its own code.
-`z` comes from `@leyyo/error-zod` (the leyyo `zod` rule), never from `zod`; the package is not in
-the registry yet, so nothing has moved.
+`z` comes from `@leyyo/rule-zod` (`workspaces/zod`, the leyyo `zod` rule), never from `zod`. The
+package is here; the validators have not moved yet. `@leyyo/rule-validator` then has
+`@leyyo/rule-zod` as a peer dependency.
 
 - To zod: `Min`, `Max`, `GreaterThan`, `GreaterThanOrEqualTo`, `LessThan`, `LessThanOrEqualTo`
   (numbers), `IsPositive`, `IsNegative`, `NotPositive`, `NotNegative`, `IsDivisibleBy`,

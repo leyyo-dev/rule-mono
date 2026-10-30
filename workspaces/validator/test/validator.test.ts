@@ -22,6 +22,12 @@ import {
   IsEven,
   IsIban,
   IsIn,
+  IsIp,
+  IsIsoDate,
+  IsIsoDateTime,
+  IsIsoTime,
+  IsPhoneNumber,
+  IsUuid,
   IsInstanceOf,
   IsNegative,
   IsOdd,
@@ -401,6 +407,49 @@ describe('[1.7] format', () => {
       ]),
     ).toEqual([]);
   });
+
+  it('[1.7.3] UUIDs, optionally of one version', () => {
+    const v4 = '550e8400-e29b-41d4-a716-446655440000';
+    const v7 = '0192f0c1-8d3a-7cc2-9b1e-3f4a5b6c7d8e';
+    expect(passing(IsUuid(), [v4, v4.toUpperCase(), v7])).toHaveLength(3);
+    expect(
+      passing(IsUuid(), ['550e8400-e29b-41d4-c716-446655440000', v4.replaceAll('-', ''), 42]),
+    ).toEqual([]);
+    expect(passing(IsUuid({ version: 7 }), [v4, v7])).toEqual([v7]);
+  });
+
+  it('[1.7.4] IP addresses, optionally of one version', () => {
+    const v4 = '192.168.1.1';
+    const v6 = '2001:db8::8a2e:370:7334';
+    expect(passing(IsIp(), [v4, v6, '::1', '::ffff:192.168.1.1'])).toHaveLength(4);
+    expect(passing(IsIp(), ['256.1.1.1', '01.1.1.1', '10.0.0.0/8', '10.0.0.1:80'])).toEqual([]);
+    expect(passing(IsIp({ version: 4 }), [v4, v6])).toEqual([v4]);
+    expect(passing(IsIp({ version: 6 }), [v4, v6])).toEqual([v6]);
+  });
+
+  it('[1.7.5] phone numbers in the E.164 form', () => {
+    expect(passing(IsPhoneNumber(), ['+905321234567', '+14155552671'])).toHaveLength(2);
+    expect(
+      passing(IsPhoneNumber(), ['905321234567', '+0123456789', '+90 532 123 45 67', 905321234567]),
+    ).toEqual([]);
+  });
+
+  it('[1.7.6] ISO dates, times and moments in UTC', () => {
+    expect(passing(IsIsoDate(), ['2026-10-30', '2024-02-29'])).toHaveLength(2);
+    expect(passing(IsIsoDate(), ['2025-02-29', '2026-1-3', '2026-10-30T00:00:00Z'])).toEqual([]);
+    expect(passing(IsIsoTime(), ['13:45', '13:45:10', '13:45:10.123'])).toHaveLength(3);
+    expect(passing(IsIsoTime(), ['24:00:00', '13:45:10Z', '1:45'])).toEqual([]);
+    const utc = '2026-10-30T13:45:10Z';
+    const istanbul = '2026-10-30T16:45:10+03:00';
+    expect(passing(IsIsoDateTime(), [utc, '2026-10-30T13:45:10.123Z', istanbul])).toEqual([
+      utc,
+      '2026-10-30T13:45:10.123Z',
+    ]);
+    expect(passing(IsIsoDateTime({ offset: true }), [utc, istanbul])).toHaveLength(2);
+    expect(
+      passing(IsIsoDateTime({ offset: true }), ['2026-10-30T13:45:10', '2026-02-30T13:45:10Z']),
+    ).toEqual([]);
+  });
 });
 
 describe('[1.8] options', () => {
@@ -431,6 +480,15 @@ describe('[1.8] options', () => {
     expect(wrongOption(() => MinDate(new Date('x')))).toEqual(bad('MinDate'));
     expect(wrongOption(() => IsIban({ countries: ['tr'] }))).toEqual(bad('IsIban', 'countries'));
     expect(wrongOption(() => Between({ min: 'a', max: 'z' }))).toBeUndefined();
+  });
+
+  it('[1.8.3] versions and flags of the formats', () => {
+    expect(wrongOption(() => IsUuid({ version: 9 }))).toEqual(bad('IsUuid', 'version'));
+    expect(wrongOption(() => IsIp({ version: 5 as 4 }))).toEqual(bad('IsIp', 'version'));
+    expect(wrongOption(() => IsIsoDateTime({ offset: 'yes' as unknown as boolean }))).toEqual(
+      bad('IsIsoDateTime', 'offset'),
+    );
+    expect(wrongOption(() => IsUuid({ version: 4 }))).toBeUndefined();
   });
 });
 

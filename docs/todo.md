@@ -26,8 +26,10 @@ comes from `@leyyo/rule-zod`, a peer dependency of `@leyyo/rule-validator`.
 - Own code: negations, `Equals` and `IsIn` (`5` equals `5n` and objects compare deeply, which
   `z.literal` does not), objects and maps, lines and words, relative dates, date parts,
   comparisons of texts, dates and bigints.
-- Later: format validators on zod's formats (UUID, IPv4, IPv6, E.164 phone, ISO date and time).
-  leyyo/core already has `Email`, `Url`, `Host` and `Port`; do not repeat them here.
+- Format validators on zod's formats: `IsUuid`, `IsIp`, `IsPhoneNumber` (E.164), `IsIsoDate`,
+  `IsIsoTime`, `IsIsoDateTime` (UTC; an offset with `{ offset: true }`). leyyo/core already has
+  `Email`, `Url`, `Host` and `Port`; they are not repeated here. More of zod's formats (CIDR,
+  MAC, ISO durations, JWT, ...) when a use needs them.
 - For the documents, `z.toJSONSchema` can give the `json-schema` named properties of the zod ones.
 
 ## Open

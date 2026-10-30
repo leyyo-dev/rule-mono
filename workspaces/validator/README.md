@@ -61,7 +61,7 @@ class ProductDto {
 | text    | `MinLength`, `MaxLength`, `BetweenLength`, `Matches`, `NotMatch`, `StartsWith`, `NotStartWith`, `EndsWith`, `NotEndWith`, `Contains`, `NotContain`, `CharAt`, `NotCharAt`, `IsTrimmed`, `SingleLine`, `Multiline`, `NoTabs`, `NoWhitespace`, `NoEmptyLines`, `MinLines`, `MaxLines`, `MinWords`, `MaxWords` |
 | list    | `MinItems`, `MaxItems`, `NotDuplicated`, `ContainsAny`, `ContainsEvery`, `NotContainAny`, `NotContainEvery`, `RequiresAny`, `RequiresEvery`, `BanKeysAny`, `BanKeysEvery`, `IsInstanceOf`, `NotInstanceOf`                                                                                                  |
 | date    | `MinDate`, `MaxDate`, `After`, `Before`, `InRange`, `NotInRange`                                                                                                                                                                                                                                            |
-| format  | `IsIban`, `IsCardNumber`                                                                                                                                                                                                                                                                                    |
+| format  | `IsIban`, `IsCardNumber`, `IsUuid`, `IsIp`, `IsPhoneNumber`, `IsIsoDate`, `IsIsoTime`, `IsIsoDateTime`                                                                                                                                                                                                      |
 
 - `undefined` and `null` are left to the field's type (`'text | undefined'`); only `NotEmpty`
   checks them.
@@ -72,6 +72,10 @@ class ProductDto {
 - Dates are UTC: `After({ amount: 1, unit: 'day', edge: ['start', 'day'] })` is tomorrow at
   00:00 UTC or later; weeks start on Monday; `InRange({ part: 'day-of-week', between: [1, 5] })`
   is Monday to Friday.
+- The format validators check texts. `IsIsoDateTime` takes UTC (`...Z`) only, an offset with
+  `{ offset: true }`; a `date` field is cast to a `Date` before the validators run, so use them on
+  `text` fields. E-mail addresses, URLs, hosts and ports are checked by `Email`, `Url`, `Host` and
+  `Port` of `@leyyo/core`.
 
 ## Coming from `@leyyo/validator-mfu`
 

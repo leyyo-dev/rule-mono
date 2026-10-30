@@ -30,7 +30,20 @@ export {
   type RelativeTime,
   type TimeUnit,
 } from './date.ts';
-export { IsCardNumber, IsIban, type IbanOptions } from './format.ts';
+export {
+  IsCardNumber,
+  IsIban,
+  IsIp,
+  IsIsoDate,
+  IsIsoDateTime,
+  IsIsoTime,
+  IsPhoneNumber,
+  IsUuid,
+  type IbanOptions,
+  type IpOptions,
+  type IsoDateTimeOptions,
+  type UuidOptions,
+} from './format.ts';
 export { IsEmpty, NotEmpty } from './general.ts';
 export {
   BanKeysAny,

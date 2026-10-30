@@ -1,10 +1,30 @@
 import { defineValidator } from '@leyyo/core';
+import { z } from '@leyyo/rule-zod';
 import { failOption } from './options.ts';
+import { passes, zodTest } from './zod-test.ts';
 
 /** Options of `@IsIban`. */
 export interface IbanOptions {
   /** Countries the IBAN may belong to, as their two-letter codes: `['TR', 'DE']`; any by default. */
   readonly countries?: readonly string[];
+}
+
+/** Options of `@IsUuid`. */
+export interface UuidOptions {
+  /** The version the UUID must have, 1 to 8 (RFC 9562); any by default. */
+  readonly version?: number;
+}
+
+/** Options of `@IsIp`. */
+export interface IpOptions {
+  /** `4` or `6`; both by default. */
+  readonly version?: 4 | 6;
+}
+
+/** Options of `@IsIsoDateTime`. */
+export interface IsoDateTimeOptions {
+  /** Whether an offset such as `+03:00` is allowed besides `Z`; `false` by default. */
+  readonly offset?: boolean;
 }
 
 const IBAN = /^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/;
@@ -49,6 +69,120 @@ function checkCountries(rule: string, options: IbanOptions | undefined): void {
     failOption(rule, 'countries', 'two-letter upper-case country codes, at least one');
   }
 }
+
+/** A version from 1 to 8, when given. */
+function checkUuidVersion(rule: string, options: UuidOptions | undefined): void {
+  const version = options?.version;
+  if (version !== undefined && !(Number.isInteger(version) && version >= 1 && version <= 8)) {
+    failOption(rule, 'version', 'an integer from 1 to 8');
+  }
+}
+
+/** `4` or `6`, when given. */
+function checkIpVersion(rule: string, options: IpOptions | undefined): void {
+  const version: unknown = options?.version;
+  if (version !== undefined && version !== 4 && version !== 6) {
+    failOption(rule, 'version', '4 or 6');
+  }
+}
+
+/** A boolean, when given. */
+function checkOffset(rule: string, options: IsoDateTimeOptions | undefined): void {
+  const offset: unknown = options?.offset;
+  if (offset !== undefined && typeof offset !== 'boolean') {
+    failOption(rule, 'offset', 'a boolean');
+  }
+}
+
+const uuidOf = zodTest((options: UuidOptions | undefined) =>
+  options?.version === undefined
+    ? z.uuid()
+    : z.uuid({ version: `v${String(options.version)}` as `v${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8}` }),
+);
+const ipOf = zodTest((options: IpOptions | undefined) => {
+  const version = options?.version;
+  if (version === undefined) {
+    return z.union([z.ipv4(), z.ipv6()]);
+  }
+  return version === 4 ? z.ipv4() : z.ipv6();
+});
+const isoDateTimeOf = zodTest((options: IsoDateTimeOptions | undefined) =>
+  z.iso.datetime({ offset: options?.offset === true }),
+);
+const E164 = z.e164();
+const ISO_DATE = z.iso.date();
+const ISO_TIME = z.iso.time();
+
+/**
+ * A UUID in its text form (`550e8400-e29b-41d4-a716-446655440000`, either case) with the variant
+ * of RFC 9562; optionally of one `version`. The nil and max UUIDs pass when no version is given.
+ */
+export const IsUuid = defineValidator<UuidOptions | undefined>({
+  fqn: 'leyyo.rule.IsUuid',
+  validate: (options) => {
+    checkUuidVersion('leyyo.rule.IsUuid', options);
+  },
+  message: 'Must be a UUID',
+  check: (value, options) =>
+    uuidOf(value, options) ? undefined : options?.version === undefined ? {} : { ...options },
+});
+
+/**
+ * An IP address: IPv4 in dotted decimal without leading zeros (`192.168.1.1`), IPv6 in any of its
+ * forms (`::1`, `2001:db8::8a2e:370:7334`, `::ffff:192.168.1.1`); optionally of one `version`.
+ * No ranges (`/24`) and no ports.
+ */
+export const IsIp = defineValidator<IpOptions | undefined>({
+  fqn: 'leyyo.rule.IsIp',
+  validate: (options) => {
+    checkIpVersion('leyyo.rule.IsIp', options);
+  },
+  message: 'Must be an IP address',
+  check: (value, options) =>
+    ipOf(value, options) ? undefined : options?.version === undefined ? {} : { ...options },
+});
+
+/**
+ * A phone number in the E.164 form: `+`, the country code and the number, 7 to 15 digits, no
+ * spaces (`+905321234567`). Remove the spaces and dashes with a pipe first. It says nothing about
+ * whether the number exists.
+ */
+export const IsPhoneNumber = defineValidator({
+  fqn: 'leyyo.rule.IsPhoneNumber',
+  message: 'Must be a phone number in the E.164 form',
+  check: (value) => (passes(E164, value) ? undefined : {}),
+});
+
+/** A day as ISO 8601 text, `YYYY-MM-DD`, that exists in the calendar (`2024-02-29`, not `2025-02-29`). */
+export const IsIsoDate = defineValidator({
+  fqn: 'leyyo.rule.IsIsoDate',
+  message: 'Must be a date as YYYY-MM-DD',
+  check: (value) => (passes(ISO_DATE, value) ? undefined : {}),
+});
+
+/**
+ * A time of day as ISO 8601 text, `HH:MM`, `HH:MM:SS` or with fractions of a second
+ * (`13:45:10.123`), without an offset.
+ */
+export const IsIsoTime = defineValidator({
+  fqn: 'leyyo.rule.IsIsoTime',
+  message: 'Must be a time as HH:MM:SS',
+  check: (value) => (passes(ISO_TIME, value) ? undefined : {}),
+});
+
+/**
+ * A moment as ISO 8601 text in UTC, `2026-10-30T13:45:10Z`, with optional fractions of a second;
+ * with `offset`, also `2026-10-30T13:45:10+03:00`. A text without `Z` or an offset fails: it
+ * names no moment.
+ */
+export const IsIsoDateTime = defineValidator<IsoDateTimeOptions | undefined>({
+  fqn: 'leyyo.rule.IsIsoDateTime',
+  validate: (options) => {
+    checkOffset('leyyo.rule.IsIsoDateTime', options);
+  },
+  message: 'Must be a date and time as ISO 8601 in UTC',
+  check: (value, options) => (isoDateTimeOf(value, options) ? undefined : {}),
+});
 
 /**
  * An IBAN in its electronic form: upper case, no spaces (`TR330006100519786457841326`), with

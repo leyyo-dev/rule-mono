@@ -1,4 +1,5 @@
 import { defineValidator, type ErrorParams } from '@leyyo/core';
+import { checkCount, checkCountRange, checkPattern, checkText, failOption } from './options.ts';
 import { hasLineBreak, linesOf, wordCount } from './values.ts';
 
 /** Options of `@BetweenLength`; both ends belong to the range. */
@@ -34,9 +35,20 @@ function regExpOf(pattern: string | RegExp): RegExp {
     : new RegExp(pattern.source, pattern.flags.replaceAll(/[gy]/g, ''));
 }
 
+/** One character (one UTF-16 code unit, as `charAt` gives it) and its index. */
+function checkCharAt(rule: string, options: CharAtOptions): void {
+  if (typeof options.char !== 'string' || options.char.length !== 1) {
+    failOption(rule, 'char', 'one character');
+  }
+  checkCount(rule, options.index, 'index');
+}
+
 /** A text of at least `min` characters (UTF-16 code units, as `length` counts them). */
 export const MinLength = defineValidator<number>({
   fqn: 'leyyo.rule.MinLength',
+  validate: (count) => {
+    checkCount('leyyo.rule.MinLength', count);
+  },
   message: 'Must be at least {{min}} characters',
   check: (value, min) => text((v) => v.length >= min, { min })(value),
 });
@@ -44,6 +56,9 @@ export const MinLength = defineValidator<number>({
 /** A text of at most `max` characters. */
 export const MaxLength = defineValidator<number>({
   fqn: 'leyyo.rule.MaxLength',
+  validate: (count) => {
+    checkCount('leyyo.rule.MaxLength', count);
+  },
   message: 'Must be at most {{max}} characters',
   check: (value, max) => text((v) => v.length <= max, { max })(value),
 });
@@ -51,6 +66,9 @@ export const MaxLength = defineValidator<number>({
 /** A text of `min` to `max` characters, both included. */
 export const BetweenLength = defineValidator<LengthRange>({
   fqn: 'leyyo.rule.BetweenLength',
+  validate: (range) => {
+    checkCountRange('leyyo.rule.BetweenLength', range.min, range.max);
+  },
   message: 'Must be {{min}} to {{max}} characters',
   check: (value, range) =>
     text((v) => v.length >= range.min && v.length <= range.max, { ...range })(value),
@@ -59,6 +77,9 @@ export const BetweenLength = defineValidator<LengthRange>({
 /** A text the pattern matches somewhere (anchor it with `^...$` to match the whole text). */
 export const Matches = defineValidator<string | RegExp>({
   fqn: 'leyyo.rule.Matches',
+  validate: (pattern) => {
+    checkPattern('leyyo.rule.Matches', pattern);
+  },
   message: 'Must match {{pattern}}',
   check: (value, pattern) =>
     text((v) => regExpOf(pattern).test(v), { pattern: String(pattern) })(value),
@@ -67,6 +88,9 @@ export const Matches = defineValidator<string | RegExp>({
 /** A text the pattern matches nowhere. */
 export const NotMatch = defineValidator<string | RegExp>({
   fqn: 'leyyo.rule.NotMatch',
+  validate: (pattern) => {
+    checkPattern('leyyo.rule.NotMatch', pattern);
+  },
   message: 'Must not match {{pattern}}',
   check: (value, pattern) =>
     text((v) => !regExpOf(pattern).test(v), { pattern: String(pattern) })(value),
@@ -75,6 +99,9 @@ export const NotMatch = defineValidator<string | RegExp>({
 /** A text that starts with `prefix`. */
 export const StartsWith = defineValidator<string>({
   fqn: 'leyyo.rule.StartsWith',
+  validate: (text) => {
+    checkText('leyyo.rule.StartsWith', text);
+  },
   message: 'Must start with {{prefix}}',
   check: (value, prefix) => text((v) => v.startsWith(prefix), { prefix })(value),
 });
@@ -82,6 +109,9 @@ export const StartsWith = defineValidator<string>({
 /** A text that does not start with `prefix`. */
 export const NotStartWith = defineValidator<string>({
   fqn: 'leyyo.rule.NotStartWith',
+  validate: (text) => {
+    checkText('leyyo.rule.NotStartWith', text);
+  },
   message: 'Must not start with {{prefix}}',
   check: (value, prefix) => text((v) => !v.startsWith(prefix), { prefix })(value),
 });
@@ -89,6 +119,9 @@ export const NotStartWith = defineValidator<string>({
 /** A text that ends with `suffix`. */
 export const EndsWith = defineValidator<string>({
   fqn: 'leyyo.rule.EndsWith',
+  validate: (text) => {
+    checkText('leyyo.rule.EndsWith', text);
+  },
   message: 'Must end with {{suffix}}',
   check: (value, suffix) => text((v) => v.endsWith(suffix), { suffix })(value),
 });
@@ -96,6 +129,9 @@ export const EndsWith = defineValidator<string>({
 /** A text that does not end with `suffix`. */
 export const NotEndWith = defineValidator<string>({
   fqn: 'leyyo.rule.NotEndWith',
+  validate: (text) => {
+    checkText('leyyo.rule.NotEndWith', text);
+  },
   message: 'Must not end with {{suffix}}',
   check: (value, suffix) => text((v) => !v.endsWith(suffix), { suffix })(value),
 });
@@ -103,6 +139,9 @@ export const NotEndWith = defineValidator<string>({
 /** A text that contains `part`. */
 export const Contains = defineValidator<string>({
   fqn: 'leyyo.rule.Contains',
+  validate: (text) => {
+    checkText('leyyo.rule.Contains', text);
+  },
   message: 'Must contain {{part}}',
   check: (value, part) => text((v) => v.includes(part), { part })(value),
 });
@@ -110,6 +149,9 @@ export const Contains = defineValidator<string>({
 /** A text that does not contain `part`. */
 export const NotContain = defineValidator<string>({
   fqn: 'leyyo.rule.NotContain',
+  validate: (text) => {
+    checkText('leyyo.rule.NotContain', text);
+  },
   message: 'Must not contain {{part}}',
   check: (value, part) => text((v) => !v.includes(part), { part })(value),
 });
@@ -117,6 +159,9 @@ export const NotContain = defineValidator<string>({
 /** A text with `char` at `index`. */
 export const CharAt = defineValidator<CharAtOptions>({
   fqn: 'leyyo.rule.CharAt',
+  validate: (options) => {
+    checkCharAt('leyyo.rule.CharAt', options);
+  },
   message: 'Must have {{char}} at {{index}}',
   check: (value, o) => text((v) => v.charAt(o.index) === o.char, { ...o })(value),
 });
@@ -124,6 +169,9 @@ export const CharAt = defineValidator<CharAtOptions>({
 /** A text without `char` at `index` (a shorter text has nothing there and passes). */
 export const NotCharAt = defineValidator<CharAtOptions>({
   fqn: 'leyyo.rule.NotCharAt',
+  validate: (options) => {
+    checkCharAt('leyyo.rule.NotCharAt', options);
+  },
   message: 'Must not have {{char}} at {{index}}',
   check: (value, o) => text((v) => v.charAt(o.index) !== o.char, { ...o })(value),
 });
@@ -182,6 +230,9 @@ export const NoEmptyLines = defineValidator({
 /** A text of at least `min` lines. */
 export const MinLines = defineValidator<number>({
   fqn: 'leyyo.rule.MinLines',
+  validate: (count) => {
+    checkCount('leyyo.rule.MinLines', count);
+  },
   message: 'Must have at least {{min}} lines',
   check: (value, min) => text((v) => linesOf(v).length >= min, { min })(value),
 });
@@ -189,6 +240,9 @@ export const MinLines = defineValidator<number>({
 /** A text of at most `max` lines. */
 export const MaxLines = defineValidator<number>({
   fqn: 'leyyo.rule.MaxLines',
+  validate: (count) => {
+    checkCount('leyyo.rule.MaxLines', count);
+  },
   message: 'Must have at most {{max}} lines',
   check: (value, max) => text((v) => linesOf(v).length <= max, { max })(value),
 });
@@ -196,6 +250,9 @@ export const MaxLines = defineValidator<number>({
 /** A text of at least `min` words (runs of characters between white space). */
 export const MinWords = defineValidator<number>({
   fqn: 'leyyo.rule.MinWords',
+  validate: (count) => {
+    checkCount('leyyo.rule.MinWords', count);
+  },
   message: 'Must have at least {{min}} words',
   check: (value, min) => text((v) => wordCount(v) >= min, { min })(value),
 });
@@ -203,6 +260,9 @@ export const MinWords = defineValidator<number>({
 /** A text of at most `max` words. */
 export const MaxWords = defineValidator<number>({
   fqn: 'leyyo.rule.MaxWords',
+  validate: (count) => {
+    checkCount('leyyo.rule.MaxWords', count);
+  },
   message: 'Must have at most {{max}} words',
   check: (value, max) => text((v) => wordCount(v) <= max, { max })(value),
 });

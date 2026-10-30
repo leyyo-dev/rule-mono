@@ -1,4 +1,5 @@
 import { defineValidator } from '@leyyo/core';
+import { failOption } from './options.ts';
 
 /** Options of `@IsIban`. */
 export interface IbanOptions {
@@ -38,6 +39,17 @@ function luhnOk(digits: string): boolean {
   return sum % 10 === 0;
 }
 
+/** Countries as two-letter upper-case codes, at least one, when given. */
+function checkCountries(rule: string, options: IbanOptions | undefined): void {
+  const countries = options?.countries;
+  if (
+    countries !== undefined &&
+    (countries.length === 0 || !countries.every((c) => /^[A-Z]{2}$/.test(c)))
+  ) {
+    failOption(rule, 'countries', 'two-letter upper-case country codes, at least one');
+  }
+}
+
 /**
  * An IBAN in its electronic form: upper case, no spaces (`TR330006100519786457841326`), with
  * right check digits; optionally of one of `countries`. Remove the spaces of the printed form with
@@ -45,6 +57,9 @@ function luhnOk(digits: string): boolean {
  */
 export const IsIban = defineValidator<IbanOptions | undefined>({
   fqn: 'leyyo.rule.IsIban',
+  validate: (options) => {
+    checkCountries('leyyo.rule.IsIban', options);
+  },
   message: 'Must be an IBAN',
   check: (value, options) => {
     if (typeof value !== 'string' || !IBAN.test(value) || !ibanChecksumOk(value)) {

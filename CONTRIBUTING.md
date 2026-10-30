@@ -25,6 +25,9 @@ standard TC39 decorators, `@leyyo/core` imported first.
 - A pipe never changes its input (it returns a new array, set, map or object), never throws, and
   is idempotent: running it again on its own result changes nothing. The tests check it. The
   only exceptions are `Multiply` and `Divide`, which say so in their JSDoc and README.
+- A rule with options checks them in `validate` of its spec (`options.ts`): a wrong option
+  (`@MinLength(-1)`, `@Divide(0)`) is the developer error `leyyo.rule.invalid-option` with
+  `rule`, `option` and `expected`, thrown where the decorator is made.
 - Dates are UTC; weeks are ISO (Monday first).
 - FQNs are `leyyo.rule.<Name>`; the FQN tells a violation apart and is its i18n key.
 

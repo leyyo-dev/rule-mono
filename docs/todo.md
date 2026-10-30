@@ -7,8 +7,6 @@
   GraphQL phase. Then each rule here gives its keywords.
 - Scope of a rule: the value itself, each item of a list, the keys or the values of a record
   (`self`, `in-array`, `record-key`, `record-value` in the earlier packages).
-- A check of the options when the decorator is used (`MinLength(-1)`, `IsDivisibleBy(0)`), so a
-  wrong option stops the start instead of failing every value.
 - A pipe's mode chosen at use, as `dir` was (`@Trim({ mode: 'response' })`), if needed.
 
 ## Waiting for `@leyyo/error-zod`
@@ -34,7 +32,8 @@ the registry yet, so nothing has moved.
 
 ## Open
 
-- `Multiply` and `Divide` are here, not idempotent. Ask leyyo/core whether a pipe runs exactly
-  once per `parseInput`; then a flag such as `idempotent: false` on the pipe spec marks them.
+- `Multiply` and `Divide` are not idempotent. leyyo/core runs every pipe of a field once per
+  `parseInput`, so they are safe on plain fields; a DTO inside a union may be visited for more
+  than one member, so keep them off fields of such DTOs. No `idempotent` flag for now.
 - `Plus` and `Minus`: not ported until a use needs them.
 - `Substring` and `Extract` may change their own result again (`Substring({ start: 1 })`).

@@ -1,4 +1,5 @@
 import { defineValidator, type ErrorParams } from '@leyyo/core';
+import { checkDate, checkFinite } from './options.ts';
 
 /** A unit of time for `@After` and `@Before`. */
 export type TimeUnit =
@@ -209,6 +210,9 @@ function meets(value: number, condition: PartCondition): boolean {
 /** A date at `min` or later. */
 export const MinDate = defineValidator<Date>({
   fqn: 'leyyo.rule.MinDate',
+  validate: (min) => {
+    checkDate('leyyo.rule.MinDate', min);
+  },
   message: 'Must be {{min}} or later',
   check: (value, min) =>
     date((v) => v.getTime() >= min.getTime(), { min: min.toISOString() })(value),
@@ -217,6 +221,9 @@ export const MinDate = defineValidator<Date>({
 /** A date at `max` or earlier. */
 export const MaxDate = defineValidator<Date>({
   fqn: 'leyyo.rule.MaxDate',
+  validate: (max) => {
+    checkDate('leyyo.rule.MaxDate', max);
+  },
   message: 'Must be {{max}} or earlier',
   check: (value, max) =>
     date((v) => v.getTime() <= max.getTime(), { max: max.toISOString() })(value),
@@ -228,6 +235,9 @@ export const MaxDate = defineValidator<Date>({
  */
 export const After = defineValidator<RelativeTime>({
   fqn: 'leyyo.rule.After',
+  validate: (time) => {
+    checkFinite('leyyo.rule.After', time.amount, 'amount');
+  },
   message: 'Must be {{after}} or later',
   check: (value, relative) => {
     const after = resolve(relative, 1, new Date());
@@ -241,6 +251,9 @@ export const After = defineValidator<RelativeTime>({
  */
 export const Before = defineValidator<RelativeTime>({
   fqn: 'leyyo.rule.Before',
+  validate: (time) => {
+    checkFinite('leyyo.rule.Before', time.amount, 'amount');
+  },
   message: 'Must be {{before}} or earlier',
   check: (value, relative) => {
     const before = resolve(relative, -1, new Date());

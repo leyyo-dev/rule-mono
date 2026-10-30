@@ -1,4 +1,5 @@
 import { definePipe } from '@leyyo/core';
+import { checkCount, checkList, checkText } from './options.ts';
 import { isEqual, isPlainObject } from './values.ts';
 
 /** Options of `@Unique`. */
@@ -49,6 +50,9 @@ function naturalOrder(a: unknown, b: unknown): number {
 /** Splits a text into a list at `separator` before the cast: `'a,b'` → `['a', 'b']`. */
 export const Split = definePipe<string>({
   fqn: 'leyyo.rule.Split',
+  validate: (separator) => {
+    checkText('leyyo.rule.Split', separator);
+  },
   mode: 'beforeCast',
   transform: (value, separator) =>
     typeof value === 'string' ? (value === '' ? [] : value.split(separator)) : value,
@@ -78,6 +82,9 @@ export const Sort = definePipe<SortOptions | undefined>({
 /** Keeps at most `max` items of an array, a set, a map or a plain object, the first ones. */
 export const CropSize = definePipe<number>({
   fqn: 'leyyo.rule.CropSize',
+  validate: (size) => {
+    checkCount('leyyo.rule.CropSize', size);
+  },
   mode: 'beforeValidate',
   transform: (value, max) => {
     const cropped = list((items) => items.slice(0, max))(value);
@@ -88,6 +95,9 @@ export const CropSize = definePipe<number>({
 /** Removes the items equal to any of `values`. */
 export const RemoveItems = definePipe<readonly unknown[]>({
   fqn: 'leyyo.rule.RemoveItems',
+  validate: (values) => {
+    checkList('leyyo.rule.RemoveItems', values);
+  },
   mode: 'beforeValidate',
   transform: (value, values) =>
     list((items) => items.filter((item) => !values.some((v) => isEqual(v, item))))(value),
@@ -96,6 +106,9 @@ export const RemoveItems = definePipe<readonly unknown[]>({
 /** Adds the `values` an array or a set lacks, at its end; a missing value becomes the list. */
 export const AddItems = definePipe<readonly unknown[]>({
   fqn: 'leyyo.rule.AddItems',
+  validate: (values) => {
+    checkList('leyyo.rule.AddItems', values);
+  },
   mode: 'beforeValidate',
   transform: (value, values) =>
     list((items) => [...items, ...values.filter((v) => !items.some((item) => isEqual(item, v)))])(
@@ -106,6 +119,9 @@ export const AddItems = definePipe<readonly unknown[]>({
 /** Removes keys of a plain object or a map. */
 export const RemoveKeys = definePipe<readonly string[]>({
   fqn: 'leyyo.rule.RemoveKeys',
+  validate: (keys) => {
+    checkList('leyyo.rule.RemoveKeys', keys);
+  },
   mode: 'beforeValidate',
   transform: (value, names) =>
     entries((items) => items.filter(([key]) => !names.includes(key as string)))(value),

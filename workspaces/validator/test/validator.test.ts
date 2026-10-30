@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Field, parseInput, ValidationError } from '@leyyo/core';
+import { DeveloperError, Field, parseInput, ValidationError } from '@leyyo/core';
 import {
   After,
   BanKeysAny,
@@ -95,6 +95,21 @@ function passing(rule: FieldDecorator, values: readonly unknown[]): unknown[] {
   return values.filter((v) => run(rule, v) === undefined);
 }
 
+/** The rule and the option a wrong option names when the decorator is made; `undefined` when it is fine. */
+function wrongOption(
+  make: () => FieldDecorator,
+): { code: string; rule: unknown; option: unknown } | undefined {
+  try {
+    make();
+    return undefined;
+  } catch (e) {
+    if (e instanceof DeveloperError) {
+      return { code: e.code, rule: e.params['rule'], option: e.params['option'] };
+    }
+    throw e;
+  }
+}
+
 describe('[1.1] general', () => {
   it('[1.1.1] NotEmpty refuses missing values, blank texts and empty collections', () => {
     expect(run(NotEmpty(), undefined)).toBe('Must not be empty');
@@ -124,10 +139,9 @@ describe('[1.2] number', () => {
     expect(passing(NotNegative(), values)).toEqual([0, 1]);
   });
 
-  it('[1.2.3] divisibility, also for negative numbers and bigints; 0 divides nothing', () => {
+  it('[1.2.3] divisibility, also for negative numbers and bigints', () => {
     expect(passing(IsDivisibleBy(3), [6, -9, 7, 1.5, 12n])).toEqual([6, -9, 12n]);
     expect(passing(NotDivisibleBy(3), [6, 7, -7, 13n])).toEqual([7, -7, 13n]);
-    expect(passing(IsDivisibleBy(0), [0, 5, 5n])).toEqual([]);
     expect(passing(IsEven(), [2, -2, 3, -3, 2.5, 4n])).toEqual([2, -2, 4n]);
     expect(passing(IsOdd(), [3, -3, 2, 2.5, 5n])).toEqual([3, -3, 5n]);
   });
@@ -379,5 +393,36 @@ describe('[1.7] format', () => {
         4111111111111111,
       ]),
     ).toEqual([]);
+  });
+});
+
+describe('[1.8] options', () => {
+  const bad = (rule: string, option = 'value') => ({
+    code: 'leyyo.rule.invalid-option',
+    rule: `leyyo.rule.${rule}`,
+    option,
+  });
+
+  it('[1.8.1] counts, numbers and divisors are checked where the rule is used', () => {
+    expect(wrongOption(() => MinLength(-1))).toEqual(bad('MinLength'));
+    expect(wrongOption(() => MaxItems(1.5))).toEqual(bad('MaxItems'));
+    expect(wrongOption(() => Min(Number.NaN))).toEqual(bad('Min'));
+    expect(wrongOption(() => IsDivisibleBy(0))).toEqual(bad('IsDivisibleBy'));
+    expect(wrongOption(() => BetweenLength({ min: 5, max: 2 }))).toEqual(
+      bad('BetweenLength', 'min'),
+    );
+    expect(wrongOption(() => MinLength(0))).toBeUndefined();
+  });
+
+  it('[1.8.2] ranges, lists, texts, patterns, dates and countries', () => {
+    expect(wrongOption(() => Between({ min: 1, max: 'z' }))).toEqual(bad('Between', 'max'));
+    expect(wrongOption(() => Between({ min: 9, max: 1 }))).toEqual(bad('Between', 'min'));
+    expect(wrongOption(() => IsIn([]))).toEqual(bad('IsIn'));
+    expect(wrongOption(() => StartsWith(''))).toEqual(bad('StartsWith'));
+    expect(wrongOption(() => Matches('('))).toEqual(bad('Matches'));
+    expect(wrongOption(() => CharAt({ char: 'ab', index: 0 }))).toEqual(bad('CharAt', 'char'));
+    expect(wrongOption(() => MinDate(new Date('x')))).toEqual(bad('MinDate'));
+    expect(wrongOption(() => IsIban({ countries: ['tr'] }))).toEqual(bad('IsIban', 'countries'));
+    expect(wrongOption(() => Between({ min: 'a', max: 'z' }))).toBeUndefined();
   });
 });

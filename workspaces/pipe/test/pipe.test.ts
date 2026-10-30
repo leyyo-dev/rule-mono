@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Field, parseInput, transform } from '@leyyo/core';
+import { DeveloperError, Field, parseInput, transform } from '@leyyo/core';
 import {
   AddItems,
   AddKeys,
@@ -54,6 +54,21 @@ function each(pipe: FieldDecorator, values: readonly unknown[], type = 'unknown'
   });
 }
 
+/** The rule and the option a wrong option names when the decorator is made; `undefined` when it is fine. */
+function wrongOption(
+  make: () => FieldDecorator,
+): { code: string; rule: unknown; option: unknown } | undefined {
+  try {
+    make();
+    return undefined;
+  } catch (e) {
+    if (e instanceof DeveloperError) {
+      return { code: e.code, rule: e.params['rule'], option: e.params['option'] };
+    }
+    throw e;
+  }
+}
+
 describe('[2.1] general', () => {
   it('[2.1.1] Default fills undefined and null before the cast', () => {
     expect(each(Default(5), [undefined, null, 0, 7], 'integer')).toEqual([5, 5, 0, 7]);
@@ -90,7 +105,6 @@ describe('[2.2] number', () => {
   it('[2.2.3] Multiply and Divide convert units; they are not idempotent', () => {
     expect(run(Multiply(1000), 1.5, 'number')).toBe(1500);
     expect(run(Divide(100), 5000, 'number')).toBe(50);
-    expect(run(Divide(0), 5000, 'number')).toBe(5000);
     expect(run(Divide(100), run(Divide(100), 5000, 'number'), 'number')).toBe(0.5);
     expect(run(Multiply(2), 'x')).toBe('x');
   });
@@ -210,5 +224,21 @@ describe('[2.4] list', () => {
     expect(run(SortedKeys(), [2, 1])).toEqual([2, 1]);
     expect(run(Split(','), 5)).toBe(5);
     expect(run(FromJsonString(), 5)).toBe(5);
+  });
+});
+
+describe('[2.5] options', () => {
+  it('[2.5.1] wrong options are refused where the pipe is used', () => {
+    const bad = (rule: string, option = 'value') => ({
+      code: 'leyyo.rule.invalid-option',
+      rule: `leyyo.rule.${rule}`,
+      option,
+    });
+    expect(wrongOption(() => Divide(0))).toEqual(bad('Divide'));
+    expect(wrongOption(() => CropLength(-1))).toEqual(bad('CropLength'));
+    expect(wrongOption(() => Substring({ start: 3, end: 1 }))).toEqual(bad('Substring', 'end'));
+    expect(wrongOption(() => PadStart({ length: 4, fill: '' }))).toEqual(bad('PadStart', 'fill'));
+    expect(wrongOption(() => Replace({ search: '' }))).toEqual(bad('Replace', 'search'));
+    expect(wrongOption(() => Divide(100))).toBeUndefined();
   });
 });

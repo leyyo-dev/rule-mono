@@ -1,4 +1,5 @@
 import { defineValidator, type ErrorParams } from '@leyyo/core';
+import { checkList, failOption } from './options.ts';
 import { includesEqual, isEqual, show } from './values.ts';
 
 /** A value that can be ordered: a number or bigint, a text, or a date. */
@@ -55,9 +56,32 @@ function inRange(value: unknown, range: RangeOptions): boolean | undefined {
   return low === undefined || high === undefined ? undefined : low >= 0 && high <= 0;
 }
 
+/** A limit of a kind that can be compared. */
+function checkComparable(rule: string, limit: unknown, option = 'value'): void {
+  if (kindOf(limit) === undefined) {
+    failOption(rule, option, 'a number, bigint, text or valid date');
+  }
+}
+
+/** Two ends of the same kind, `min` not above `max`. */
+function checkRange(rule: string, range: RangeOptions): void {
+  checkComparable(rule, range.min, 'min');
+  checkComparable(rule, range.max, 'max');
+  const order = compare(range.min, range.max);
+  if (order === undefined) {
+    failOption(rule, 'max', 'of the same kind as min');
+  }
+  if (order > 0) {
+    failOption(rule, 'min', 'not above max');
+  }
+}
+
 /** A value above `limit`: a number or bigint, a text, or a date of the same kind as the limit. */
 export const GreaterThan = defineValidator<Comparable>({
   fqn: 'leyyo.rule.GreaterThan',
+  validate: (limit) => {
+    checkComparable('leyyo.rule.GreaterThan', limit);
+  },
   message: 'Must be greater than {{limit}}',
   check: (value, limit) => against(value, limit, (o) => o > 0, { limit: show(limit) }),
 });
@@ -65,6 +89,9 @@ export const GreaterThan = defineValidator<Comparable>({
 /** A value of `limit` or above, of the same kind as the limit. */
 export const GreaterThanOrEqualTo = defineValidator<Comparable>({
   fqn: 'leyyo.rule.GreaterThanOrEqualTo',
+  validate: (limit) => {
+    checkComparable('leyyo.rule.GreaterThanOrEqualTo', limit);
+  },
   message: 'Must be {{limit}} or greater',
   check: (value, limit) => against(value, limit, (o) => o >= 0, { limit: show(limit) }),
 });
@@ -72,6 +99,9 @@ export const GreaterThanOrEqualTo = defineValidator<Comparable>({
 /** A value below `limit`, of the same kind as the limit. */
 export const LessThan = defineValidator<Comparable>({
   fqn: 'leyyo.rule.LessThan',
+  validate: (limit) => {
+    checkComparable('leyyo.rule.LessThan', limit);
+  },
   message: 'Must be less than {{limit}}',
   check: (value, limit) => against(value, limit, (o) => o < 0, { limit: show(limit) }),
 });
@@ -79,6 +109,9 @@ export const LessThan = defineValidator<Comparable>({
 /** A value of `limit` or below, of the same kind as the limit. */
 export const LessThanOrEqualTo = defineValidator<Comparable>({
   fqn: 'leyyo.rule.LessThanOrEqualTo',
+  validate: (limit) => {
+    checkComparable('leyyo.rule.LessThanOrEqualTo', limit);
+  },
   message: 'Must be {{limit}} or less',
   check: (value, limit) => against(value, limit, (o) => o <= 0, { limit: show(limit) }),
 });
@@ -86,6 +119,9 @@ export const LessThanOrEqualTo = defineValidator<Comparable>({
 /** A value from `min` to `max`, both included, of the same kind as them. */
 export const Between = defineValidator<RangeOptions>({
   fqn: 'leyyo.rule.Between',
+  validate: (range) => {
+    checkRange('leyyo.rule.Between', range);
+  },
   message: 'Must be between {{min}} and {{max}}',
   check: (value, range) =>
     inRange(value, range) === true ? undefined : { min: show(range.min), max: show(range.max) },
@@ -94,6 +130,9 @@ export const Between = defineValidator<RangeOptions>({
 /** A value below `min` or above `max`, of the same kind as them. */
 export const NotBetween = defineValidator<RangeOptions>({
   fqn: 'leyyo.rule.NotBetween',
+  validate: (range) => {
+    checkRange('leyyo.rule.NotBetween', range);
+  },
   message: 'Must not be between {{min}} and {{max}}',
   check: (value, range) =>
     inRange(value, range) === false ? undefined : { min: show(range.min), max: show(range.max) },
@@ -120,6 +159,9 @@ export const NotEqual = defineValidator<unknown>({
 /** The value is one of `values` (compared as `@Equals` does). */
 export const IsIn = defineValidator<readonly unknown[]>({
   fqn: 'leyyo.rule.IsIn',
+  validate: (values) => {
+    checkList('leyyo.rule.IsIn', values);
+  },
   message: 'Must be one of {{values}}',
   check: (value, values) => (includesEqual(values, value) ? undefined : { values: show(values) }),
 });
@@ -127,6 +169,9 @@ export const IsIn = defineValidator<readonly unknown[]>({
 /** The value is none of `values` (compared as `@Equals` does). */
 export const NotIn = defineValidator<readonly unknown[]>({
   fqn: 'leyyo.rule.NotIn',
+  validate: (values) => {
+    checkList('leyyo.rule.NotIn', values);
+  },
   message: 'Must not be one of {{values}}',
   check: (value, values) => (includesEqual(values, value) ? { values: show(values) } : undefined),
 });

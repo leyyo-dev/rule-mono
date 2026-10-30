@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/rule-validator",
-  "version": "4.1.9",
+  "version": "4.1.10",
   "description": "Validators of DTO fields for the Leyyo platform: numbers, strings, lists, objects and dates",
   "keywords": [
     "leyyo",
@@ -61,9 +61,9 @@
     "x:prepublish": "node ../../commands/git-clean.cjs && npm test && npm run build"
   },
   "peerDependencies": {
-    "@leyyo/core": "^4.1.13"
+    "@leyyo/core": "^4.1.14"
   },
   "devDependencies": {
-    "@leyyo/core": "^4.1.13"
+    "@leyyo/core": "^4.1.14"
   }
 }

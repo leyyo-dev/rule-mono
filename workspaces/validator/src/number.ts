@@ -1,4 +1,5 @@
 import { defineValidator, type ErrorParams } from '@leyyo/core';
+import { checkDivisor, checkFinite } from './options.ts';
 
 type Numeric = number | bigint;
 
@@ -24,6 +25,9 @@ const isZero = (value: Numeric | undefined): boolean => value !== undefined && N
 /** A number (or bigint) at least `min`. */
 export const Min = defineValidator<number>({
   fqn: 'leyyo.rule.Min',
+  validate: (min) => {
+    checkFinite('leyyo.rule.Min', min);
+  },
   message: 'Must be at least {{min}}',
   check: (value, min) => numeric((v) => v >= min, { min })(value),
 });
@@ -31,6 +35,9 @@ export const Min = defineValidator<number>({
 /** A number (or bigint) at most `max`. */
 export const Max = defineValidator<number>({
   fqn: 'leyyo.rule.Max',
+  validate: (max) => {
+    checkFinite('leyyo.rule.Max', max);
+  },
   message: 'Must be at most {{max}}',
   check: (value, max) => numeric((v) => v <= max, { max })(value),
 });
@@ -66,6 +73,9 @@ export const NotNegative = defineValidator({
 /** A number that `divisor` divides without a remainder (`multipleOf`); `divisor` is not 0. */
 export const IsDivisibleBy = defineValidator<number>({
   fqn: 'leyyo.rule.IsDivisibleBy',
+  validate: (divisor) => {
+    checkDivisor('leyyo.rule.IsDivisibleBy', divisor);
+  },
   message: 'Must be divisible by {{divisor}}',
   check: (value, divisor) => numeric((v) => isZero(remainder(v, divisor)), { divisor })(value),
 });
@@ -73,6 +83,9 @@ export const IsDivisibleBy = defineValidator<number>({
 /** A number that `divisor` does not divide without a remainder; `divisor` is not 0. */
 export const NotDivisibleBy = defineValidator<number>({
   fqn: 'leyyo.rule.NotDivisibleBy',
+  validate: (divisor) => {
+    checkDivisor('leyyo.rule.NotDivisibleBy', divisor);
+  },
   message: 'Must not be divisible by {{divisor}}',
   check: (value, divisor) =>
     numeric(

@@ -1,4 +1,5 @@
 import { defineValidator, type AnyClass, type ErrorParams } from '@leyyo/core';
+import { checkCount, checkList } from './options.ts';
 import { includesEqual, isEqual, itemsOf, keysOf, show, sizeOf } from './values.ts';
 
 /** Options of `@NotDuplicated`. */
@@ -34,6 +35,9 @@ function size(test: (count: number) => boolean, params: ErrorParams) {
 /** At least `min` items: an array, a set, a map or a plain object (its keys). */
 export const MinItems = defineValidator<number>({
   fqn: 'leyyo.rule.MinItems',
+  validate: (count) => {
+    checkCount('leyyo.rule.MinItems', count);
+  },
   message: 'Must have at least {{min}} items',
   check: (value, min) => size((c) => c >= min, { min })(value),
 });
@@ -41,6 +45,9 @@ export const MinItems = defineValidator<number>({
 /** At most `max` items: an array, a set, a map or a plain object (its keys). */
 export const MaxItems = defineValidator<number>({
   fqn: 'leyyo.rule.MaxItems',
+  validate: (count) => {
+    checkCount('leyyo.rule.MaxItems', count);
+  },
   message: 'Must have at most {{max}} items',
   check: (value, max) => size((c) => c <= max, { max })(value),
 });
@@ -59,6 +66,9 @@ export const NotDuplicated = defineValidator<NotDuplicatedOptions | undefined>({
 /** An array (or set) with at least one of `values`. */
 export const ContainsAny = defineValidator<readonly unknown[]>({
   fqn: 'leyyo.rule.ContainsAny',
+  validate: (values) => {
+    checkList('leyyo.rule.ContainsAny', values);
+  },
   message: 'Must contain one of {{values}}',
   check: (value, values) =>
     items((list) => values.some((v) => includesEqual(list, v)), { values: show(values) })(value),
@@ -67,6 +77,9 @@ export const ContainsAny = defineValidator<readonly unknown[]>({
 /** An array (or set) with all of `values`. */
 export const ContainsEvery = defineValidator<readonly unknown[]>({
   fqn: 'leyyo.rule.ContainsEvery',
+  validate: (values) => {
+    checkList('leyyo.rule.ContainsEvery', values);
+  },
   message: 'Must contain all of {{values}}',
   check: (value, values) =>
     items((list) => values.every((v) => includesEqual(list, v)), { values: show(values) })(value),
@@ -75,6 +88,9 @@ export const ContainsEvery = defineValidator<readonly unknown[]>({
 /** An array (or set) with none of `values`. */
 export const NotContainAny = defineValidator<readonly unknown[]>({
   fqn: 'leyyo.rule.NotContainAny',
+  validate: (values) => {
+    checkList('leyyo.rule.NotContainAny', values);
+  },
   message: 'Must contain none of {{values}}',
   check: (value, values) =>
     items((list) => !values.some((v) => includesEqual(list, v)), { values: show(values) })(value),
@@ -83,6 +99,9 @@ export const NotContainAny = defineValidator<readonly unknown[]>({
 /** An array (or set) that lacks at least one of `values`. */
 export const NotContainEvery = defineValidator<readonly unknown[]>({
   fqn: 'leyyo.rule.NotContainEvery',
+  validate: (values) => {
+    checkList('leyyo.rule.NotContainEvery', values);
+  },
   message: 'Must not contain all of {{values}}',
   check: (value, values) =>
     items((list) => !values.every((v) => includesEqual(list, v)), { values: show(values) })(value),
@@ -91,6 +110,9 @@ export const NotContainEvery = defineValidator<readonly unknown[]>({
 /** A plain object (or map) with at least one of `names` among its keys. */
 export const RequiresAny = defineValidator<readonly string[]>({
   fqn: 'leyyo.rule.RequiresAny',
+  validate: (values) => {
+    checkList('leyyo.rule.RequiresAny', values);
+  },
   message: 'Must have one of the keys {{names}}',
   check: (value, names) =>
     keys((list) => names.some((n) => list.includes(n)), { names: names.join(', ') })(value),
@@ -99,6 +121,9 @@ export const RequiresAny = defineValidator<readonly string[]>({
 /** A plain object (or map) with all of `names` among its keys. */
 export const RequiresEvery = defineValidator<readonly string[]>({
   fqn: 'leyyo.rule.RequiresEvery',
+  validate: (values) => {
+    checkList('leyyo.rule.RequiresEvery', values);
+  },
   message: 'Must have the keys {{names}}',
   check: (value, names) =>
     keys((list) => names.every((n) => list.includes(n)), { names: names.join(', ') })(value),
@@ -107,6 +132,9 @@ export const RequiresEvery = defineValidator<readonly string[]>({
 /** A plain object (or map) with none of `names` among its keys. */
 export const BanKeysAny = defineValidator<readonly string[]>({
   fqn: 'leyyo.rule.BanKeysAny',
+  validate: (values) => {
+    checkList('leyyo.rule.BanKeysAny', values);
+  },
   message: 'Must not have the keys {{names}}',
   check: (value, names) =>
     keys((list) => !names.some((n) => list.includes(n)), { names: names.join(', ') })(value),
@@ -115,6 +143,9 @@ export const BanKeysAny = defineValidator<readonly string[]>({
 /** A plain object (or map) that lacks at least one of `names` among its keys. */
 export const BanKeysEvery = defineValidator<readonly string[]>({
   fqn: 'leyyo.rule.BanKeysEvery',
+  validate: (values) => {
+    checkList('leyyo.rule.BanKeysEvery', values);
+  },
   message: 'Must not have all of the keys {{names}}',
   check: (value, names) =>
     keys((list) => !names.every((n) => list.includes(n)), { names: names.join(', ') })(value),
@@ -123,6 +154,9 @@ export const BanKeysEvery = defineValidator<readonly string[]>({
 /** An instance of one of `classes` (or of a subclass). */
 export const IsInstanceOf = defineValidator<readonly AnyClass[]>({
   fqn: 'leyyo.rule.IsInstanceOf',
+  validate: (values) => {
+    checkList('leyyo.rule.IsInstanceOf', values);
+  },
   message: 'Must be one of {{classes}}',
   check: (value, classes) =>
     classes.some((cls) => value instanceof cls)
@@ -133,6 +167,9 @@ export const IsInstanceOf = defineValidator<readonly AnyClass[]>({
 /** Not an instance of any of `classes` (or of their subclasses). */
 export const NotInstanceOf = defineValidator<readonly AnyClass[]>({
   fqn: 'leyyo.rule.NotInstanceOf',
+  validate: (values) => {
+    checkList('leyyo.rule.NotInstanceOf', values);
+  },
   message: 'Must not be one of {{classes}}',
   check: (value, classes) =>
     classes.some((cls) => value instanceof cls)

@@ -1,4 +1,5 @@
 import { definePipe } from '@leyyo/core';
+import { checkCount, checkText, failOption } from './options.ts';
 
 /** Which ends of a text `@Trim` trims; `both` by default. */
 export type TrimSide = 'start' | 'end' | 'both';
@@ -37,6 +38,25 @@ function text(change: (value: string) => string) {
   return (value: unknown): unknown => (typeof value === 'string' ? change(value) : value);
 }
 
+/** A start and an optional end, as counts; the end not below the start. */
+function checkSubstring(rule: string, options: SubstringOptions): void {
+  checkCount(rule, options.start, 'start');
+  if (options.end !== undefined) {
+    checkCount(rule, options.end, 'end');
+    if (options.end < options.start) {
+      failOption(rule, 'end', 'not below start');
+    }
+  }
+}
+
+/** A length as a count and, when given, a fill of at least one character. */
+function checkPad(rule: string, options: PadOptions): void {
+  checkCount(rule, options.length, 'length');
+  if (options.fill !== undefined) {
+    checkText(rule, options.fill, 'fill');
+  }
+}
+
 /** Removes white space from the start, the end or both (the default) of a text. */
 export const Trim = definePipe<TrimSide | undefined>({
   fqn: 'leyyo.rule.Trim',
@@ -66,6 +86,9 @@ export const Uppercase = definePipe<string | undefined>({
 /** Replaces every occurrence of a text. */
 export const Replace = definePipe<ReplaceOptions>({
   fqn: 'leyyo.rule.Replace',
+  validate: (options) => {
+    checkText('leyyo.rule.Replace', options.search, 'search');
+  },
   mode: 'beforeValidate',
   transform: (value, o) => text((v) => v.replaceAll(o.search, o.replacement ?? ''))(value),
 });
@@ -73,6 +96,10 @@ export const Replace = definePipe<ReplaceOptions>({
 /** Keeps the text between `start` and `end`; a text without them stays as it is. */
 export const Extract = definePipe<ExtractOptions>({
   fqn: 'leyyo.rule.Extract',
+  validate: (options) => {
+    checkText('leyyo.rule.Extract', options.start, 'start');
+    checkText('leyyo.rule.Extract', options.end, 'end');
+  },
   mode: 'beforeValidate',
   transform: (value, o) =>
     text((v) => {
@@ -85,6 +112,9 @@ export const Extract = definePipe<ExtractOptions>({
 /** Keeps part of a text, as `substring` does. */
 export const Substring = definePipe<SubstringOptions>({
   fqn: 'leyyo.rule.Substring',
+  validate: (options) => {
+    checkSubstring('leyyo.rule.Substring', options);
+  },
   mode: 'beforeValidate',
   transform: (value, o) => text((v) => v.substring(o.start, o.end))(value),
 });
@@ -92,6 +122,9 @@ export const Substring = definePipe<SubstringOptions>({
 /** Cuts a text to at most `max` characters instead of refusing it. */
 export const CropLength = definePipe<number>({
   fqn: 'leyyo.rule.CropLength',
+  validate: (length) => {
+    checkCount('leyyo.rule.CropLength', length);
+  },
   mode: 'beforeValidate',
   transform: (value, max) => text((v) => v.slice(0, max))(value),
 });
@@ -99,6 +132,9 @@ export const CropLength = definePipe<number>({
 /** Fills a text at its start up to a length. */
 export const PadStart = definePipe<PadOptions>({
   fqn: 'leyyo.rule.PadStart',
+  validate: (options) => {
+    checkPad('leyyo.rule.PadStart', options);
+  },
   mode: 'beforeValidate',
   transform: (value, o) => text((v) => v.padStart(o.length, o.fill ?? ' '))(value),
 });
@@ -106,6 +142,9 @@ export const PadStart = definePipe<PadOptions>({
 /** Fills a text at its end up to a length. */
 export const PadEnd = definePipe<PadOptions>({
   fqn: 'leyyo.rule.PadEnd',
+  validate: (options) => {
+    checkPad('leyyo.rule.PadEnd', options);
+  },
   mode: 'beforeValidate',
   transform: (value, o) => text((v) => v.padEnd(o.length, o.fill ?? ' '))(value),
 });
@@ -113,6 +152,9 @@ export const PadEnd = definePipe<PadOptions>({
 /** Puts `prefix` in front of a text that does not start with it. */
 export const AppendStart = definePipe<string>({
   fqn: 'leyyo.rule.AppendStart',
+  validate: (text) => {
+    checkText('leyyo.rule.AppendStart', text);
+  },
   mode: 'beforeValidate',
   transform: (value, prefix) => text((v) => (v.startsWith(prefix) ? v : prefix + v))(value),
 });
@@ -120,6 +162,9 @@ export const AppendStart = definePipe<string>({
 /** Puts `suffix` at the end of a text that does not end with it. */
 export const AppendEnd = definePipe<string>({
   fqn: 'leyyo.rule.AppendEnd',
+  validate: (text) => {
+    checkText('leyyo.rule.AppendEnd', text);
+  },
   mode: 'beforeValidate',
   transform: (value, suffix) => text((v) => (v.endsWith(suffix) ? v : v + suffix))(value),
 });

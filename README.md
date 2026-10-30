@@ -1,0 +1,49 @@
+<!-- prettier-ignore-start -->
+<!-- banner:start -->
+```text
+                  ░██
+                  ░██
+░██░████░██    ░██░██ ░███████
+░███    ░██    ░██░██░██    ░██
+░██     ░██    ░██░██░█████████
+░██     ░██   ░███░██░██
+░██      ░█████░██░██ ░███████
+
+░█████████████  ░███████ ░████████  ░███████
+░██   ░██   ░██░██    ░██░██    ░██░██    ░██
+░██   ░██   ░██░██    ░██░██    ░██░██    ░██
+░██   ░██   ░██░██    ░██░██    ░██░██    ░██
+░██   ░██   ░██ ░███████ ░██    ░██ ░███████
+```
+<!-- banner:end -->
+<!-- prettier-ignore-end -->
+
+🟩 leyyo
+🟩 monorepo
+
+🟦 typescript
+
+🟥 x-monorepo
+
+# @leyyo/rule-mono
+
+The field rules of the Leyyo platform for Node.js: validators that check a DTO field and pipes
+that change it, run by the input pipeline of `@leyyo/core` (leyyo/common-mono, installed from the
+registry). All workspaces share one version.
+
+| Workspace | Folder                 | Package                 | What it is                                                                |
+| --------- | ---------------------- | ----------------------- | ------------------------------------------------------------------------- |
+| validator | `workspaces/validator` | `@leyyo/rule-validator` | validators of numbers, texts, lists, objects and dates (`x-be-component`) |
+| pipe      | `workspaces/pipe`      | `@leyyo/rule-pipe`      | pipes of numbers, texts, lists and objects (`x-be-component`)             |
+
+## Commands
+
+| Command                     | What it does                                              |
+| --------------------------- | --------------------------------------------------------- |
+| `npm run check`             | typecheck, lint, format check, knip and the tests         |
+| `npm run build`             | builds every workspace into its `dist/`                   |
+| `npm test`                  | runs the tests of every workspace                         |
+| `npm run test:dist`         | runs the tests against the built `dist/` output           |
+| `npm run fix`               | formats and fixes lint problems                           |
+| `npm run version:bump`      | raises the version of every workspace (the last number)   |
+| `npm run publish:verdaccio` | publishes every workspace that is not in the registry yet |

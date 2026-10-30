@@ -1,0 +1,132 @@
+import { defineValidator, type ErrorParams } from '@leyyo/core';
+import { includesEqual, isEqual, show } from './values.ts';
+
+/** A value that can be ordered: a number or bigint, a text, or a date. */
+export type Comparable = number | bigint | string | Date;
+
+/** Options of `@Between` and `@NotBetween`; both ends belong to the range. */
+export interface RangeOptions<T extends Comparable = Comparable> {
+  readonly min: T;
+  readonly max: T;
+}
+
+type Kind = 'number' | 'string' | 'date';
+
+function kindOf(value: unknown): Kind | undefined {
+  if ((typeof value === 'number' && !Number.isNaN(value)) || typeof value === 'bigint') {
+    return 'number';
+  }
+  if (typeof value === 'string') {
+    return 'string';
+  }
+  return value instanceof Date && !Number.isNaN(value.getTime()) ? 'date' : undefined;
+}
+
+/**
+ * `value` compared with `limit`: below 0, 0 or above 0; `undefined` when they are not of the
+ * same kind (a text is never compared with a number). Texts compare by code units, dates by time.
+ */
+function compare(value: unknown, limit: Comparable): number | undefined {
+  const kind = kindOf(value);
+  if (kind === undefined || kind !== kindOf(limit)) {
+    return undefined;
+  }
+  const [a, b] =
+    kind === 'date'
+      ? [(value as Date).getTime(), (limit as Date).getTime()]
+      : [value as number | bigint | string, limit as number | bigint | string];
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+/** A check of `value` against `limit` with `test` on the comparison; values of another kind fail. */
+function against(
+  value: unknown,
+  limit: Comparable,
+  test: (order: number) => boolean,
+  params: ErrorParams,
+): ErrorParams | undefined {
+  const order = compare(value, limit);
+  return order !== undefined && test(order) ? undefined : params;
+}
+
+function inRange(value: unknown, range: RangeOptions): boolean | undefined {
+  const low = compare(value, range.min);
+  const high = compare(value, range.max);
+  return low === undefined || high === undefined ? undefined : low >= 0 && high <= 0;
+}
+
+/** A value above `limit`: a number or bigint, a text, or a date of the same kind as the limit. */
+export const GreaterThan = defineValidator<Comparable>({
+  fqn: 'leyyo.rule.GreaterThan',
+  message: 'Must be greater than {{limit}}',
+  check: (value, limit) => against(value, limit, (o) => o > 0, { limit: show(limit) }),
+});
+
+/** A value of `limit` or above, of the same kind as the limit. */
+export const GreaterThanOrEqualTo = defineValidator<Comparable>({
+  fqn: 'leyyo.rule.GreaterThanOrEqualTo',
+  message: 'Must be {{limit}} or greater',
+  check: (value, limit) => against(value, limit, (o) => o >= 0, { limit: show(limit) }),
+});
+
+/** A value below `limit`, of the same kind as the limit. */
+export const LessThan = defineValidator<Comparable>({
+  fqn: 'leyyo.rule.LessThan',
+  message: 'Must be less than {{limit}}',
+  check: (value, limit) => against(value, limit, (o) => o < 0, { limit: show(limit) }),
+});
+
+/** A value of `limit` or below, of the same kind as the limit. */
+export const LessThanOrEqualTo = defineValidator<Comparable>({
+  fqn: 'leyyo.rule.LessThanOrEqualTo',
+  message: 'Must be {{limit}} or less',
+  check: (value, limit) => against(value, limit, (o) => o <= 0, { limit: show(limit) }),
+});
+
+/** A value from `min` to `max`, both included, of the same kind as them. */
+export const Between = defineValidator<RangeOptions>({
+  fqn: 'leyyo.rule.Between',
+  message: 'Must be between {{min}} and {{max}}',
+  check: (value, range) =>
+    inRange(value, range) === true ? undefined : { min: show(range.min), max: show(range.max) },
+});
+
+/** A value below `min` or above `max`, of the same kind as them. */
+export const NotBetween = defineValidator<RangeOptions>({
+  fqn: 'leyyo.rule.NotBetween',
+  message: 'Must not be between {{min}} and {{max}}',
+  check: (value, range) =>
+    inRange(value, range) === false ? undefined : { min: show(range.min), max: show(range.max) },
+});
+
+/**
+ * The value equals `expected`: primitives by value, dates by time, arrays, sets, maps and plain
+ * objects item by item.
+ */
+export const Equals = defineValidator<unknown>({
+  fqn: 'leyyo.rule.Equals',
+  message: 'Must be {{expected}}',
+  check: (value, expected) => (isEqual(value, expected) ? undefined : { expected: show(expected) }),
+});
+
+/** The value does not equal `unexpected` (compared as `@Equals` does). */
+export const NotEqual = defineValidator<unknown>({
+  fqn: 'leyyo.rule.NotEqual',
+  message: 'Must not be {{unexpected}}',
+  check: (value, unexpected) =>
+    isEqual(value, unexpected) ? { unexpected: show(unexpected) } : undefined,
+});
+
+/** The value is one of `values` (compared as `@Equals` does). */
+export const IsIn = defineValidator<readonly unknown[]>({
+  fqn: 'leyyo.rule.IsIn',
+  message: 'Must be one of {{values}}',
+  check: (value, values) => (includesEqual(values, value) ? undefined : { values: show(values) }),
+});
+
+/** The value is none of `values` (compared as `@Equals` does). */
+export const NotIn = defineValidator<readonly unknown[]>({
+  fqn: 'leyyo.rule.NotIn',
+  message: 'Must not be one of {{values}}',
+  check: (value, values) => (includesEqual(values, value) ? { values: show(values) } : undefined),
+});

@@ -1,0 +1,141 @@
+import { defineValidator, type AnyClass, type ErrorParams } from '@leyyo/core';
+import { includesEqual, isEqual, itemsOf, keysOf, show, sizeOf } from './values.ts';
+
+/** Options of `@NotDuplicated`. */
+export interface NotDuplicatedOptions {
+  /** What makes two items the same, e.g. `(order) => order.id`; the whole item by default. */
+  readonly by?: (item: unknown) => unknown;
+}
+
+/** Checks the items of an array or a set; any other value fails. */
+function items(test: (list: readonly unknown[]) => boolean, params: ErrorParams = {}) {
+  return (value: unknown): ErrorParams | undefined => {
+    const list = itemsOf(value);
+    return list !== undefined && test(list) ? undefined : params;
+  };
+}
+
+/** Checks the keys of a plain object or a map; any other value fails. */
+function keys(test: (list: readonly unknown[]) => boolean, params: ErrorParams = {}) {
+  return (value: unknown): ErrorParams | undefined => {
+    const list = keysOf(value);
+    return list !== undefined && test(list) ? undefined : params;
+  };
+}
+
+/** Checks the number of items of a collection: array, set, map or plain object. */
+function size(test: (count: number) => boolean, params: ErrorParams) {
+  return (value: unknown): ErrorParams | undefined => {
+    const count = sizeOf(value);
+    return count !== undefined && test(count) ? undefined : params;
+  };
+}
+
+/** At least `min` items: an array, a set, a map or a plain object (its keys). */
+export const MinItems = defineValidator<number>({
+  fqn: 'leyyo.rule.MinItems',
+  message: 'Must have at least {{min}} items',
+  check: (value, min) => size((c) => c >= min, { min })(value),
+});
+
+/** At most `max` items: an array, a set, a map or a plain object (its keys). */
+export const MaxItems = defineValidator<number>({
+  fqn: 'leyyo.rule.MaxItems',
+  message: 'Must have at most {{max}} items',
+  check: (value, max) => size((c) => c <= max, { max })(value),
+});
+
+/** An array (or set) without two equal items, or two items with the same `by`. */
+export const NotDuplicated = defineValidator<NotDuplicatedOptions | undefined>({
+  fqn: 'leyyo.rule.NotDuplicated',
+  message: 'Must not have duplicate items',
+  check: (value, options) =>
+    items((list) => {
+      const marks = list.map((item) => (options?.by === undefined ? item : options.by(item)));
+      return marks.every((mark, index) => marks.findIndex((m) => isEqual(m, mark)) === index);
+    })(value),
+});
+
+/** An array (or set) with at least one of `values`. */
+export const ContainsAny = defineValidator<readonly unknown[]>({
+  fqn: 'leyyo.rule.ContainsAny',
+  message: 'Must contain one of {{values}}',
+  check: (value, values) =>
+    items((list) => values.some((v) => includesEqual(list, v)), { values: show(values) })(value),
+});
+
+/** An array (or set) with all of `values`. */
+export const ContainsEvery = defineValidator<readonly unknown[]>({
+  fqn: 'leyyo.rule.ContainsEvery',
+  message: 'Must contain all of {{values}}',
+  check: (value, values) =>
+    items((list) => values.every((v) => includesEqual(list, v)), { values: show(values) })(value),
+});
+
+/** An array (or set) with none of `values`. */
+export const NotContainAny = defineValidator<readonly unknown[]>({
+  fqn: 'leyyo.rule.NotContainAny',
+  message: 'Must contain none of {{values}}',
+  check: (value, values) =>
+    items((list) => !values.some((v) => includesEqual(list, v)), { values: show(values) })(value),
+});
+
+/** An array (or set) that lacks at least one of `values`. */
+export const NotContainEvery = defineValidator<readonly unknown[]>({
+  fqn: 'leyyo.rule.NotContainEvery',
+  message: 'Must not contain all of {{values}}',
+  check: (value, values) =>
+    items((list) => !values.every((v) => includesEqual(list, v)), { values: show(values) })(value),
+});
+
+/** A plain object (or map) with at least one of `names` among its keys. */
+export const RequiresAny = defineValidator<readonly string[]>({
+  fqn: 'leyyo.rule.RequiresAny',
+  message: 'Must have one of the keys {{names}}',
+  check: (value, names) =>
+    keys((list) => names.some((n) => list.includes(n)), { names: names.join(', ') })(value),
+});
+
+/** A plain object (or map) with all of `names` among its keys. */
+export const RequiresEvery = defineValidator<readonly string[]>({
+  fqn: 'leyyo.rule.RequiresEvery',
+  message: 'Must have the keys {{names}}',
+  check: (value, names) =>
+    keys((list) => names.every((n) => list.includes(n)), { names: names.join(', ') })(value),
+});
+
+/** A plain object (or map) with none of `names` among its keys. */
+export const BanKeysAny = defineValidator<readonly string[]>({
+  fqn: 'leyyo.rule.BanKeysAny',
+  message: 'Must not have the keys {{names}}',
+  check: (value, names) =>
+    keys((list) => !names.some((n) => list.includes(n)), { names: names.join(', ') })(value),
+});
+
+/** A plain object (or map) that lacks at least one of `names` among its keys. */
+export const BanKeysEvery = defineValidator<readonly string[]>({
+  fqn: 'leyyo.rule.BanKeysEvery',
+  message: 'Must not have all of the keys {{names}}',
+  check: (value, names) =>
+    keys((list) => !names.every((n) => list.includes(n)), { names: names.join(', ') })(value),
+});
+
+/** An instance of one of `classes` (or of a subclass). */
+export const IsInstanceOf = defineValidator<readonly AnyClass[]>({
+  fqn: 'leyyo.rule.IsInstanceOf',
+  message: 'Must be one of {{classes}}',
+  check: (value, classes) =>
+    classes.some((cls) => value instanceof cls)
+      ? undefined
+      : { classes: classes.map((c) => c.name).join(', ') },
+});
+
+/** Not an instance of any of `classes` (or of their subclasses). */
+export const NotInstanceOf = defineValidator<readonly AnyClass[]>({
+  fqn: 'leyyo.rule.NotInstanceOf',
+  message: 'Must not be one of {{classes}}',
+  check: (value, classes) =>
+    classes.some((cls) => value instanceof cls)
+      ? { classes: classes.map((c) => c.name).join(', ') }
+      : undefined,
+});

@@ -1,0 +1,40 @@
+# Contributing
+
+Leyyo monorepo of the field rules: the validators and the pipes of DTO fields (the leyyo `mon`
+rule). `workspaces/validator` is `@leyyo/rule-validator`, `workspaces/pipe` is `@leyyo/rule-pipe`;
+the root `workspaces` field lists them in build order. `commands/` holds shared scripts copied
+verbatim; never edit them.
+
+## Dependencies
+
+- `@leyyo/core` comes from the registry (leyyo/common-mono publishes it); it is a peer dependency
+  of both packages and a dev dependency for their tests. Validators are defined with its
+  `defineValidator`, pipes with its `definePipe`; the input pipeline that runs them is in the core.
+- Inside this repository packages resolve to their source through the `@leyyo/rule-mono`
+  condition (tsconfig `customConditions`, Vitest `resolve.conditions`), in builds to `dist/`.
+
+## Code
+
+The code rules of leyyo/common-mono's `CONTRIBUTING.md` apply here as they are: English, JSDoc on
+every export, `.ts` extensions in relative imports, `import type`, full strictness, no `any`,
+standard TC39 decorators, `@leyyo/core` imported first.
+
+- A validator checks the value after the cast and returns the params of its message, or
+  `undefined`; a value of a kind it does not check (a number for `@MinLength`) fails, never
+  passes silently.
+- A pipe never changes its input (it returns a new array, set, map or object), never throws, and
+  is idempotent: running it again on its own result changes nothing. The tests check it. The
+  only exceptions are `Multiply` and `Divide`, which say so in their JSDoc and README.
+- Dates are UTC; weeks are ISO (Monday first).
+- FQNs are `leyyo.rule.<Name>`; the FQN tells a violation apart and is its i18n key.
+
+## Tests
+
+- Vitest; tests live in each package's `test/` folder as `*.test.ts`, with hierarchical ids
+  (`[1.1.2] ...`). Rules run through `parseInput` of leyyo/core, as in an application.
+
+## Before committing
+
+`npm run check` must pass. Every commit raises the version, the same in every workspace: run
+`npm run version:bump`. The pre-commit hook refuses a commit whose version is not greater than the
+one in `HEAD`.

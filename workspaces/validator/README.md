@@ -1,0 +1,85 @@
+<!-- prettier-ignore-start -->
+<!-- banner:start -->
+```text
+                  ░██
+                  ░██
+░██░████░██    ░██░██ ░███████
+░███    ░██    ░██░██░██    ░██
+░██     ░██    ░██░██░█████████
+░██     ░██   ░███░██░██
+░██      ░█████░██░██ ░███████
+
+                   ░██░██       ░██           ░██
+                   ░██          ░██           ░██
+░██    ░██░██████  ░██░██ ░████████ ░██████░████████░███████ ░██░████
+░██    ░██     ░██ ░██░██░██    ░██      ░██  ░██  ░██    ░██░███
+ ░██  ░██ ░███████ ░██░██░██    ░██ ░███████  ░██  ░██    ░██░██
+  ░██░██ ░██   ░██ ░██░██░██   ░███░██   ░██  ░██  ░██    ░██░██
+   ░███   ░█████░██░██░██ ░█████░██ ░█████░██  ░████░███████ ░██
+```
+<!-- banner:end -->
+<!-- prettier-ignore-end -->
+
+🟩 leyyo
+🟩 rule
+🟩 validator
+🟩 validation
+
+🟦 typescript
+
+🟥 x-be-component
+🟥 x-mr-child
+
+# @leyyo/rule-validator
+
+Validators of DTO fields for the Leyyo platform. They run in the input pipeline of
+`@leyyo/core` after the cast; a broken one is a `RuleViolationError` whose code (and i18n key)
+is its FQN, `leyyo.rule.<Name>`.
+
+```bash
+npm install @leyyo/rule-validator @leyyo/core
+```
+
+```ts
+import { Field } from '@leyyo/core';
+import { Between, IsIn, MinLength, NotEmpty } from '@leyyo/rule-validator';
+
+class ProductDto {
+  @Field('text') @NotEmpty() @MinLength(2) name!: string;
+  @Field('integer') @Between({ min: 1, max: 99 }) quantity!: number;
+  @Field('text') @IsIn(['tr', 'en']) language!: string;
+}
+```
+
+| Group   | Validators                                                                                                                                                                                                                                                                                                  |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| general | `NotEmpty`, `IsEmpty`                                                                                                                                                                                                                                                                                       |
+| number  | `Min`, `Max`, `IsPositive`, `IsNegative`, `NotPositive`, `NotNegative`, `IsDivisibleBy`, `NotDivisibleBy`, `IsEven`, `IsOdd`                                                                                                                                                                                |
+| compare | `GreaterThan`, `GreaterThanOrEqualTo`, `LessThan`, `LessThanOrEqualTo`, `Between`, `NotBetween`, `Equals`, `NotEqual`, `IsIn`, `NotIn`                                                                                                                                                                      |
+| text    | `MinLength`, `MaxLength`, `BetweenLength`, `Matches`, `NotMatch`, `StartsWith`, `NotStartWith`, `EndsWith`, `NotEndWith`, `Contains`, `NotContain`, `CharAt`, `NotCharAt`, `IsTrimmed`, `SingleLine`, `Multiline`, `NoTabs`, `NoWhitespace`, `NoEmptyLines`, `MinLines`, `MaxLines`, `MinWords`, `MaxWords` |
+| list    | `MinItems`, `MaxItems`, `NotDuplicated`, `ContainsAny`, `ContainsEvery`, `NotContainAny`, `NotContainEvery`, `RequiresAny`, `RequiresEvery`, `BanKeysAny`, `BanKeysEvery`, `IsInstanceOf`, `NotInstanceOf`                                                                                                  |
+| date    | `MinDate`, `MaxDate`, `After`, `Before`, `InRange`, `NotInRange`                                                                                                                                                                                                                                            |
+| format  | `IsIban`, `IsCardNumber`                                                                                                                                                                                                                                                                                    |
+
+- `undefined` and `null` are left to the field's type (`'text | undefined'`); only `NotEmpty`
+  checks them.
+- A value of a kind a validator does not check fails: `@MinLength(2)` on a number, `@GreaterThan(5)`
+  on a text.
+- `Equals`, `IsIn`, `ContainsAny`, `NotDuplicated`, ... compare deeply: dates by time, arrays,
+  sets, maps and plain objects item by item; `5` equals `5n`.
+- Dates are UTC: `After({ amount: 1, unit: 'day', edge: ['start', 'day'] })` is tomorrow at
+  00:00 UTC or later; weeks start on Monday; `InRange({ part: 'day-of-week', between: [1, 5] })`
+  is Monday to Friday.
+
+## Coming from `@leyyo/validator-mfu`
+
+- `type/*` (`IsString`, `IsInteger`, ...) are gone: the field's type casts and checks.
+  `IsNull` and `NotNull` too: the type says whether `null` and `undefined` are allowed.
+- Options are values, not functions run at every call; two or more of them are an object:
+  `Between({ min, max })`, `CharAt({ char, index })`, `InRange({ part, between })`.
+- `IsInstanceOf` and `NotInstanceOf` take classes only, not names.
+- Fixed while moving: `IsIn` and `NotIn` checked only empty values; `IsEven` let negative odd
+  numbers pass; `MinItems` let an empty list pass; lines counted only `\r\n`; comparisons of
+  values and limits of different kinds passed silently; `CharAt` took a negative index;
+  months and quarters of `InRange` counted from 0; `Matches` with a `g` flag passed every other
+  call.

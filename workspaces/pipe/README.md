@@ -1,0 +1,72 @@
+<!-- prettier-ignore-start -->
+<!-- banner:start -->
+```text
+                  ░██                           ░██
+                  ░██
+░██░████░██    ░██░██ ░███████        ░████████ ░██░████████  ░███████
+░███    ░██    ░██░██░██    ░██░██████░██    ░██░██░██    ░██░██    ░██
+░██     ░██    ░██░██░█████████       ░██    ░██░██░██    ░██░█████████
+░██     ░██   ░███░██░██              ░███   ░██░██░███   ░██░██
+░██      ░█████░██░██ ░███████        ░██░█████ ░██░██░█████  ░███████
+                                      ░██          ░██
+                                      ░██          ░██
+```
+<!-- banner:end -->
+<!-- prettier-ignore-end -->
+
+🟩 leyyo
+🟩 rule
+🟩 pipe
+🟩 transform
+
+🟦 typescript
+
+🟥 x-be-component
+🟥 x-mr-child
+
+# @leyyo/rule-pipe
+
+Pipes of DTO fields for the Leyyo platform: they change a value instead of refusing it, in the
+pipeline of `@leyyo/core`. Each pipe runs in one mode:
+
+| Mode             | When                                  | Pipes                                |
+| ---------------- | ------------------------------------- | ------------------------------------ |
+| `beforeCast`     | on the raw input                      | `Default`, `FromJsonString`, `Split` |
+| `beforeValidate` | after the cast, before the validators | the rest                             |
+| `response`       | on the copy that is sent              | `ToJsonString`                       |
+
+```bash
+npm install @leyyo/rule-pipe @leyyo/core
+```
+
+```ts
+import { Field } from '@leyyo/core';
+import { Lowercase, Split, Unique } from '@leyyo/rule-pipe';
+
+class SearchQuery {
+  @Field('text') @Lowercase('tr') term!: string;
+  @Field('text[]') @Split(',') @Unique() tags!: string[];
+}
+```
+
+| Group   | Pipes                                                                                                                                                                |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| general | `Default`, `FromJsonString`, `ToJsonString`                                                                                                                          |
+| number  | `CropMin`, `CropMax`, `Floor`, `Round`, `Trunc`                                                                                                                      |
+| text    | `Trim`, `Lowercase`, `Uppercase`, `Replace`, `Extract`, `Substring`, `CropLength`, `PadStart`, `PadEnd`, `AppendStart`, `AppendEnd`, `RemoveTabs`, `StripEmptyLines` |
+| list    | `Split`, `Unique`, `Sort`, `CropSize`, `RemoveItems`, `AddItems`, `RemoveKeys`, `AddKeys`, `SortedKeys`                                                              |
+
+- A pipe never changes its input: lists, sets, maps and objects come back as new ones.
+- A value of a kind a pipe does not change stays as it is; the cast or a validator reports it.
+- The `text` type of `@leyyo/core` trims already; `Trim('start')` and `Trim('end')` matter on
+  `string` fields.
+
+## Coming from `@leyyo/pipe-mfu`
+
+- `type/*` (`ToInteger`, `ToDate`, ...) are gone: the field's type casts.
+- The mode is the pipe's own, not an option (`dir`) of each use.
+- `Multiply` and `Divide` (unit conversions: `@Divide(100)` for cents) change the value again at
+  every run, unlike the other pipes; use them where a value passes the pipeline once, never on a
+  value that may be read again. `Plus` and `Minus` are not here until a use needs them.
+- Fixed while moving: `Plus` multiplied; `Round` rounded down; pipes changed the input in place;
+  `AddItems` added the same items again at every run (it adds the missing ones now).

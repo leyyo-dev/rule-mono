@@ -1,5 +1,7 @@
 import { defineValidator, type ErrorParams } from '@leyyo/core';
+import { z } from '@leyyo/rule-zod';
 import { checkCount, checkCountRange, checkPattern, checkText, failOption } from './options.ts';
+import { zodTest } from './zod-test.ts';
 import { hasLineBreak, linesOf, wordCount } from './values.ts';
 
 /** Options of `@BetweenLength`; both ends belong to the range. */
@@ -43,6 +45,14 @@ function checkCharAt(rule: string, options: CharAtOptions): void {
   checkCount(rule, options.index, 'index');
 }
 
+const longEnough = zodTest((min: number) => z.string().min(min));
+const shortEnough = zodTest((max: number) => z.string().max(max));
+const lengthBetween = zodTest((range: LengthRange) => z.string().min(range.min).max(range.max));
+const matching = zodTest((pattern: string | RegExp) => z.string().regex(regExpOf(pattern)));
+const startingWith = zodTest((prefix: string) => z.string().startsWith(prefix));
+const endingWith = zodTest((suffix: string) => z.string().endsWith(suffix));
+const containing = zodTest((part: string) => z.string().includes(part));
+
 /** A text of at least `min` characters (UTF-16 code units, as `length` counts them). */
 export const MinLength = defineValidator<number>({
   fqn: 'leyyo.rule.MinLength',
@@ -50,7 +60,7 @@ export const MinLength = defineValidator<number>({
     checkCount('leyyo.rule.MinLength', count);
   },
   message: 'Must be at least {{min}} characters',
-  check: (value, min) => text((v) => v.length >= min, { min })(value),
+  check: (value, min) => (longEnough(value, min) ? undefined : { min }),
 });
 
 /** A text of at most `max` characters. */
@@ -60,7 +70,7 @@ export const MaxLength = defineValidator<number>({
     checkCount('leyyo.rule.MaxLength', count);
   },
   message: 'Must be at most {{max}} characters',
-  check: (value, max) => text((v) => v.length <= max, { max })(value),
+  check: (value, max) => (shortEnough(value, max) ? undefined : { max }),
 });
 
 /** A text of `min` to `max` characters, both included. */
@@ -70,8 +80,7 @@ export const BetweenLength = defineValidator<LengthRange>({
     checkCountRange('leyyo.rule.BetweenLength', range.min, range.max);
   },
   message: 'Must be {{min}} to {{max}} characters',
-  check: (value, range) =>
-    text((v) => v.length >= range.min && v.length <= range.max, { ...range })(value),
+  check: (value, range) => (lengthBetween(value, range) ? undefined : { ...range }),
 });
 
 /** A text the pattern matches somewhere (anchor it with `^...$` to match the whole text). */
@@ -81,8 +90,7 @@ export const Matches = defineValidator<string | RegExp>({
     checkPattern('leyyo.rule.Matches', pattern);
   },
   message: 'Must match {{pattern}}',
-  check: (value, pattern) =>
-    text((v) => regExpOf(pattern).test(v), { pattern: String(pattern) })(value),
+  check: (value, pattern) => (matching(value, pattern) ? undefined : { pattern: String(pattern) }),
 });
 
 /** A text the pattern matches nowhere. */
@@ -103,7 +111,7 @@ export const StartsWith = defineValidator<string>({
     checkText('leyyo.rule.StartsWith', text);
   },
   message: 'Must start with {{prefix}}',
-  check: (value, prefix) => text((v) => v.startsWith(prefix), { prefix })(value),
+  check: (value, prefix) => (startingWith(value, prefix) ? undefined : { prefix }),
 });
 
 /** A text that does not start with `prefix`. */
@@ -123,7 +131,7 @@ export const EndsWith = defineValidator<string>({
     checkText('leyyo.rule.EndsWith', text);
   },
   message: 'Must end with {{suffix}}',
-  check: (value, suffix) => text((v) => v.endsWith(suffix), { suffix })(value),
+  check: (value, suffix) => (endingWith(value, suffix) ? undefined : { suffix }),
 });
 
 /** A text that does not end with `suffix`. */
@@ -143,7 +151,7 @@ export const Contains = defineValidator<string>({
     checkText('leyyo.rule.Contains', text);
   },
   message: 'Must contain {{part}}',
-  check: (value, part) => text((v) => v.includes(part), { part })(value),
+  check: (value, part) => (containing(value, part) ? undefined : { part }),
 });
 
 /** A text that does not contain `part`. */

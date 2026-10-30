@@ -145,6 +145,13 @@ describe('[1.2] number', () => {
     expect(passing(IsEven(), [2, -2, 3, -3, 2.5, 4n])).toEqual([2, -2, 4n]);
     expect(passing(IsOdd(), [3, -3, 2, 2.5, 5n])).toEqual([3, -3, 5n]);
   });
+
+  it('[1.2.4] zod decides for numbers: no infinities, float divisors work', () => {
+    expect(passing(Min(5), [Number.POSITIVE_INFINITY, 6])).toEqual([6]);
+    expect(passing(IsPositive(), [Number.POSITIVE_INFINITY, 1])).toEqual([1]);
+    expect(passing(IsDivisibleBy(0.1), [0.3, 0.35])).toEqual([0.3]);
+    expect(passing(GreaterThan(1), [Number.POSITIVE_INFINITY, 2, 2n])).toEqual([2, 2n]);
+  });
 });
 
 describe('[1.3] compare', () => {
@@ -437,7 +444,9 @@ describe('[1.9] package', () => {
 
   it('[1.9.2] importing it again throws the duplicate error with its name', async () => {
     vi.resetModules();
-    packageGuard.$testReset('@leyyo/core');
+    for (const name of ['@leyyo/core', '@leyyo/rule-zod']) {
+      packageGuard.$testReset(name);
+    }
     const error = await import('@leyyo/rule-validator').then(
       () => undefined,
       (e: unknown) => e,

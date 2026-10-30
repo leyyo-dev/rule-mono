@@ -1,5 +1,7 @@
 import { defineValidator, type ErrorParams } from '@leyyo/core';
+import { z } from '@leyyo/rule-zod';
 import { checkDate, checkFinite } from './options.ts';
+import { zodTest } from './zod-test.ts';
 
 /** A unit of time for `@After` and `@Before`. */
 export type TimeUnit =
@@ -207,6 +209,9 @@ function meets(value: number, condition: PartCondition): boolean {
   return value < condition.notBetween[0] || value > condition.notBetween[1];
 }
 
+const notBefore = zodTest((min: Date) => z.date().min(min));
+const notAfter = zodTest((max: Date) => z.date().max(max));
+
 /** A date at `min` or later. */
 export const MinDate = defineValidator<Date>({
   fqn: 'leyyo.rule.MinDate',
@@ -214,8 +219,7 @@ export const MinDate = defineValidator<Date>({
     checkDate('leyyo.rule.MinDate', min);
   },
   message: 'Must be {{min}} or later',
-  check: (value, min) =>
-    date((v) => v.getTime() >= min.getTime(), { min: min.toISOString() })(value),
+  check: (value, min) => (notBefore(value, min) ? undefined : { min: min.toISOString() }),
 });
 
 /** A date at `max` or earlier. */
@@ -225,8 +229,7 @@ export const MaxDate = defineValidator<Date>({
     checkDate('leyyo.rule.MaxDate', max);
   },
   message: 'Must be {{max}} or earlier',
-  check: (value, max) =>
-    date((v) => v.getTime() <= max.getTime(), { max: max.toISOString() })(value),
+  check: (value, max) => (notAfter(value, max) ? undefined : { max: max.toISOString() }),
 });
 
 /**

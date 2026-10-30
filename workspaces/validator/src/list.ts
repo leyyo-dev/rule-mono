@@ -1,5 +1,7 @@
 import { defineValidator, type AnyClass, type ErrorParams } from '@leyyo/core';
+import { z } from '@leyyo/rule-zod';
 import { checkCount, checkList } from './options.ts';
+import { zodTest } from './zod-test.ts';
 import { includesEqual, isEqual, itemsOf, keysOf, show, sizeOf } from './values.ts';
 
 /** Options of `@NotDuplicated`. */
@@ -32,6 +34,35 @@ function size(test: (count: number) => boolean, params: ErrorParams) {
   };
 }
 
+const arrayAtLeast = zodTest((min: number) => z.array(z.unknown()).min(min));
+const arrayAtMost = zodTest((max: number) => z.array(z.unknown()).max(max));
+const setAtLeast = zodTest((min: number) => z.set(z.unknown()).min(min));
+const setAtMost = zodTest((max: number) => z.set(z.unknown()).max(max));
+const instanceOfAny = zodTest((classes: readonly AnyClass[]) =>
+  z.union(classes.map((c) => z.instanceof(c as unknown as Parameters<typeof z.instanceof>[0]))),
+);
+
+/**
+ * Checks the number of items: arrays and sets with zod (`onArray`, `onSet`), maps and plain
+ * objects with `test` on their size; any other value fails.
+ */
+function counted(
+  value: unknown,
+  limit: number,
+  onArray: (value: unknown, limit: number) => boolean,
+  onSet: (value: unknown, limit: number) => boolean,
+  test: (count: number) => boolean,
+  params: ErrorParams,
+): ErrorParams | undefined {
+  if (Array.isArray(value)) {
+    return onArray(value, limit) ? undefined : params;
+  }
+  if (value instanceof Set) {
+    return onSet(value, limit) ? undefined : params;
+  }
+  return size(test, params)(value);
+}
+
 /** At least `min` items: an array, a set, a map or a plain object (its keys). */
 export const MinItems = defineValidator<number>({
   fqn: 'leyyo.rule.MinItems',
@@ -39,7 +70,7 @@ export const MinItems = defineValidator<number>({
     checkCount('leyyo.rule.MinItems', count);
   },
   message: 'Must have at least {{min}} items',
-  check: (value, min) => size((c) => c >= min, { min })(value),
+  check: (value, min) => counted(value, min, arrayAtLeast, setAtLeast, (c) => c >= min, { min }),
 });
 
 /** At most `max` items: an array, a set, a map or a plain object (its keys). */
@@ -49,7 +80,7 @@ export const MaxItems = defineValidator<number>({
     checkCount('leyyo.rule.MaxItems', count);
   },
   message: 'Must have at most {{max}} items',
-  check: (value, max) => size((c) => c <= max, { max })(value),
+  check: (value, max) => counted(value, max, arrayAtMost, setAtMost, (c) => c <= max, { max }),
 });
 
 /** An array (or set) without two equal items, or two items with the same `by`. */
@@ -159,9 +190,7 @@ export const IsInstanceOf = defineValidator<readonly AnyClass[]>({
   },
   message: 'Must be one of {{classes}}',
   check: (value, classes) =>
-    classes.some((cls) => value instanceof cls)
-      ? undefined
-      : { classes: classes.map((c) => c.name).join(', ') },
+    instanceOfAny(value, classes) ? undefined : { classes: classes.map((c) => c.name).join(', ') },
 });
 
 /** Not an instance of any of `classes` (or of their subclasses). */

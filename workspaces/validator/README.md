@@ -33,11 +33,13 @@
 # @leyyo/rule-validator
 
 Validators of DTO fields for the Leyyo platform. They run in the input pipeline of
-`@leyyo/core` after the cast; a broken one is a `RuleViolationError` whose code (and i18n key)
-is its FQN, `leyyo.rule.<Name>`.
+`@leyyo/core` after the cast; a broken one is a `RuleViolationError` whose rule (and i18n key)
+is its FQN, `leyyo.rule.<Name>`. Where zod has the check (limits of numbers, lengths and patterns
+of texts, sizes of arrays and sets, dates, classes), the validator asks zod through
+`@leyyo/rule-zod`; the message and the params stay its own.
 
 ```bash
-npm install @leyyo/rule-validator @leyyo/core
+npm install @leyyo/rule-validator @leyyo/rule-zod @leyyo/core
 ```
 
 ```ts

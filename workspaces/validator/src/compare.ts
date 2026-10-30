@@ -1,5 +1,7 @@
 import { defineValidator, type ErrorParams } from '@leyyo/core';
+import { z } from '@leyyo/rule-zod';
 import { checkList, failOption } from './options.ts';
+import { zodTest } from './zod-test.ts';
 import { includesEqual, isEqual, show } from './values.ts';
 
 /** A value that can be ordered: a number or bigint, a text, or a date. */
@@ -76,6 +78,28 @@ function checkRange(rule: string, range: RangeOptions): void {
   }
 }
 
+const above = zodTest((limit: number) => z.number().gt(limit));
+const atLeast = zodTest((limit: number) => z.number().gte(limit));
+const below = zodTest((limit: number) => z.number().lt(limit));
+const atMost = zodTest((limit: number) => z.number().lte(limit));
+
+/**
+ * A check of `value` against `limit`: zod (`onNumbers`) when both are numbers, otherwise `test` on
+ * the comparison; values of another kind fail.
+ */
+function limited(
+  value: unknown,
+  limit: Comparable,
+  onNumbers: (value: number, limit: number) => boolean,
+  test: (order: number) => boolean,
+): ErrorParams | undefined {
+  const params = { limit: show(limit) };
+  if (typeof value === 'number' && typeof limit === 'number') {
+    return onNumbers(value, limit) ? undefined : params;
+  }
+  return against(value, limit, test, params);
+}
+
 /** A value above `limit`: a number or bigint, a text, or a date of the same kind as the limit. */
 export const GreaterThan = defineValidator<Comparable>({
   fqn: 'leyyo.rule.GreaterThan',
@@ -83,7 +107,7 @@ export const GreaterThan = defineValidator<Comparable>({
     checkComparable('leyyo.rule.GreaterThan', limit);
   },
   message: 'Must be greater than {{limit}}',
-  check: (value, limit) => against(value, limit, (o) => o > 0, { limit: show(limit) }),
+  check: (value, limit) => limited(value, limit, above, (o) => o > 0),
 });
 
 /** A value of `limit` or above, of the same kind as the limit. */
@@ -93,7 +117,7 @@ export const GreaterThanOrEqualTo = defineValidator<Comparable>({
     checkComparable('leyyo.rule.GreaterThanOrEqualTo', limit);
   },
   message: 'Must be {{limit}} or greater',
-  check: (value, limit) => against(value, limit, (o) => o >= 0, { limit: show(limit) }),
+  check: (value, limit) => limited(value, limit, atLeast, (o) => o >= 0),
 });
 
 /** A value below `limit`, of the same kind as the limit. */
@@ -103,7 +127,7 @@ export const LessThan = defineValidator<Comparable>({
     checkComparable('leyyo.rule.LessThan', limit);
   },
   message: 'Must be less than {{limit}}',
-  check: (value, limit) => against(value, limit, (o) => o < 0, { limit: show(limit) }),
+  check: (value, limit) => limited(value, limit, below, (o) => o < 0),
 });
 
 /** A value of `limit` or below, of the same kind as the limit. */
@@ -113,7 +137,7 @@ export const LessThanOrEqualTo = defineValidator<Comparable>({
     checkComparable('leyyo.rule.LessThanOrEqualTo', limit);
   },
   message: 'Must be {{limit}} or less',
-  check: (value, limit) => against(value, limit, (o) => o <= 0, { limit: show(limit) }),
+  check: (value, limit) => limited(value, limit, atMost, (o) => o <= 0),
 });
 
 /** A value from `min` to `max`, both included, of the same kind as them. */

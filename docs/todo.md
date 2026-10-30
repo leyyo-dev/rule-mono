@@ -11,25 +11,24 @@
 
 ## Validators on zod
 
-Decided: where zod has the check, the validator runs zod; where it has not, it keeps its own code.
-`z` comes from `@leyyo/rule-zod` (`workspaces/zod`, the leyyo `zod` rule), never from `zod`. The
-package is here; the validators have not moved yet. `@leyyo/rule-validator` then has
-`@leyyo/rule-zod` as a peer dependency.
+Done: where zod has the check, the validator asks zod (`zod-test.ts`: one schema per use, built
+on the first check and kept); the rule keeps its own message and params, zod only decides. `z`
+comes from `@leyyo/rule-zod`, a peer dependency of `@leyyo/rule-validator`.
 
-- To zod: `Min`, `Max`, `GreaterThan`, `GreaterThanOrEqualTo`, `LessThan`, `LessThanOrEqualTo`
-  (numbers), `IsPositive`, `IsNegative`, `NotPositive`, `NotNegative`, `IsDivisibleBy`,
-  `IsEven` (`multipleOf`), `MinLength`, `MaxLength`, `BetweenLength`, `Matches`, `StartsWith`,
-  `EndsWith`, `Contains`, `MinItems`, `MaxItems` (arrays and sets), `Equals`, `IsIn` (primitive
-  values), `IsInstanceOf`, `MinDate`, `MaxDate`.
-- Own code: the rest (negations, deep equality, objects and maps, lines and words, relative dates,
-  date parts, comparisons of texts and dates).
-- New format validators on zod's formats: email, UUID, URL, IPv4, IPv6, E.164 phone, ISO date
-  and time. IBAN and card numbers are not in zod: they are own code (`IsIban`, `IsCardNumber`).
-- Each one schema per use, built when the decorator is used, not at every check; a zod issue
-  becomes the validator's params, never a `ZodError`.
-- The tests stay as they are: they check behaviour, not the engine. Where zod differs (its email
-  pattern, `multipleOf` on floats), the test says which one wins.
-- For the documents, `z.toJSONSchema` gives the `json-schema` named properties of the zod ones.
+- On zod: `Min`, `Max`, `IsPositive`, `IsNegative`, `NotPositive`, `NotNegative`,
+  `IsDivisibleBy`, `IsEven` (numbers; bigints stay own code, zod takes no fractional limits for
+  them), `GreaterThan`, `GreaterThanOrEqualTo`, `LessThan`, `LessThanOrEqualTo` (when value and
+  limit are numbers), `MinLength`, `MaxLength`, `BetweenLength`, `Matches`, `StartsWith`,
+  `EndsWith`, `Contains`, `MinItems`, `MaxItems` (arrays and sets), `IsInstanceOf`, `MinDate`,
+  `MaxDate`.
+- What changed with zod: infinities fail the number rules; `IsDivisibleBy(0.1)` accepts `0.3`
+  (zod's `multipleOf` allows for float error). Test `[1.2.4]`.
+- Own code: negations, `Equals` and `IsIn` (`5` equals `5n` and objects compare deeply, which
+  `z.literal` does not), objects and maps, lines and words, relative dates, date parts,
+  comparisons of texts, dates and bigints.
+- Later: format validators on zod's formats (UUID, IPv4, IPv6, E.164 phone, ISO date and time).
+  leyyo/core already has `Email`, `Url`, `Host` and `Port`; do not repeat them here.
+- For the documents, `z.toJSONSchema` can give the `json-schema` named properties of the zod ones.
 
 ## Open
 

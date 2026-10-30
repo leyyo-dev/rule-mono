@@ -23,6 +23,8 @@ standard TC39 decorators, `@leyyo/core` imported first.
 - A validator checks the value after the cast and returns the params of its message, or
   `undefined`; a value of a kind it does not check (a number for `@MinLength`) fails, never
   passes silently.
+- Where zod has the check, a validator asks zod through `zodTest` (`zod-test.ts`) and keeps its
+  own message and params; `z` comes from `@leyyo/rule-zod`, never from `zod`.
 - A pipe never changes its input (it returns a new array, set, map or object), never throws, and
   is idempotent: running it again on its own result changes nothing. The tests check it. The
   only exceptions are `Multiply` and `Divide`, which say so in their JSDoc and README.

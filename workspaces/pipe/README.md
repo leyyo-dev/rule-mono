@@ -60,6 +60,9 @@ class SearchQuery {
 - A value of a kind a pipe does not change stays as it is; the cast or a validator reports it.
 - The `text` type of `@leyyo/core` trims already; `Trim('start')` and `Trim('end')` matter on
   `string` fields.
+- Every pipe also changes the parts of a collection: `@Trim.items()`, `@Lowercase.keys()`.
+- In API documents (`@leyyo/doc`) `Default` gives the `default` of the input and `ToJsonString`
+  makes the answer a JSON text; the other pipes correct values and give nothing.
 
 ## Coming from `@leyyo/pipe-mfu`
 

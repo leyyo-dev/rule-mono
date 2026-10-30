@@ -76,6 +76,13 @@ class ProductDto {
   `{ offset: true }`; a `date` field is cast to a `Date` before the validators run, so use them on
   `text` fields. E-mail addresses, URLs, hosts and ports are checked by `Email`, `Url`, `Host` and
   `Port` of `@leyyo/core`.
+- Every validator also checks the parts of a collection: `@MinLength.items(3)` each item of an
+  array, a `List` or a `Set`, `@Min.values(1)` each value and `@StartsWith.keys('x-')` each key of a
+  `Map` or a `Record`. `@MinLength(2)` and `@MinLength.items(3)` may sit on the same field.
+- API documents (`@leyyo/doc`) read each validator's JSON Schema keywords, chosen by the type it
+  sees: `NotEmpty` is `minLength: 1` on a text, `minItems: 1` on an array. A validator JSON Schema
+  cannot express (words, lines, dates, classes, regular expressions with flags, values JSON cannot
+  write) gives none.
 
 ## Coming from `@leyyo/validator-mfu`
 

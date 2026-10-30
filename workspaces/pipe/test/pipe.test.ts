@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { DeveloperError, Field, packageGuard, parseInput, transform } from '@leyyo/core';
+import { DeveloperError, Field, fieldsOf, packageGuard, parseInput, transform } from '@leyyo/core';
 import {
   AddItems,
   AddKeys,
@@ -260,5 +260,38 @@ describe('[2.6] package', () => {
     );
     expect((error as DeveloperError).code).toBe('leyyo.core.package.duplicate');
     expect((error as DeveloperError).params['packageName']).toBe('@leyyo/rule-pipe');
+  });
+});
+
+describe('[2.7] json schema', () => {
+  /** The `json-schema` part the only pipe of a field gives in `direction`. */
+  function part(pipe: FieldDecorator, direction: 'input' | 'output'): unknown {
+    class Probe {
+      @Field('string[]') @pipe value: unknown;
+    }
+    const [field] = fieldsOf(Probe);
+    const [only] = [...(field?.pipes.values() ?? [])].flat();
+    if (field === undefined || only === undefined) {
+      throw new TypeError('no pipe');
+    }
+    return only.spec.properties?.['json-schema']?.(only.options, {
+      direction,
+      owner: Probe,
+      field: 'value',
+      scope: only.scope,
+      node: field.node,
+    });
+  }
+
+  it('[2.7.1] Default gives the default of the input; ToJsonString the text of the answer', () => {
+    expect(part(Default(['a']), 'input')).toEqual({ default: ['a'] });
+    expect(part(Default(['a']), 'output')).toBeUndefined();
+    expect(part(Default(new Date(0)), 'input')).toBeUndefined();
+    expect(part(ToJsonString(), 'output')).toEqual({
+      type: 'string',
+      contentMediaType: 'application/json',
+    });
+    expect(part(ToJsonString(), 'input')).toBeUndefined();
+    expect(part(Trim.items(), 'input')).toBeUndefined();
   });
 });

@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DeveloperError, Field, packageGuard, parseInput, ValidationError } from '@leyyo/core';
+import {
+  DeveloperError,
+  Field,
+  fieldsOf,
+  packageGuard,
+  parseInput,
+  scopeNodeOf,
+  ValidationError,
+} from '@leyyo/core';
 import {
   After,
   BanKeysAny,
@@ -99,6 +107,37 @@ function run(rule: FieldDecorator, value: unknown): string | undefined {
 /** The values among `values` that the validator lets through. */
 function passing(rule: FieldDecorator, values: readonly unknown[]): unknown[] {
   return values.filter((v) => run(rule, v) === undefined);
+}
+
+/** The `json-schema` part the only validator of a field of `type` gives. */
+function part(rule: FieldDecorator, type: string): Readonly<Record<string, unknown>> | undefined {
+  class Probe {
+    @Field(type) @rule value: unknown;
+  }
+  const [field] = fieldsOf(Probe);
+  const validator = field?.validators[0];
+  const node =
+    field === undefined || validator === undefined
+      ? undefined
+      : scopeNodeOf(field.node, validator.scope);
+  if (validator === undefined || node === undefined) {
+    throw new TypeError('no validator');
+  }
+  return validator.spec.properties?.['json-schema']?.(validator.options, {
+    direction: 'input',
+    owner: Probe,
+    field: 'value',
+    scope: validator.scope,
+    node,
+  });
+}
+
+/** Whether the `pattern` of a part matches `text`, as a JSON Schema validator would test it. */
+function patternMatches(
+  schema: Readonly<Record<string, unknown>> | undefined,
+  text: string,
+): boolean {
+  return new RegExp(String(schema?.['pattern']), 'u').test(text);
 }
 
 /** The rule and the option a wrong option names when the decorator is made; `undefined` when it is fine. */
@@ -511,5 +550,91 @@ describe('[1.9] package', () => {
     );
     expect((error as DeveloperError).code).toBe('leyyo.core.package.duplicate');
     expect((error as DeveloperError).params['packageName']).toBe('@leyyo/rule-validator');
+  });
+});
+
+describe('[1.10] json schema', () => {
+  it('[1.10.1] the keyword follows the kind of the value the rule sees', () => {
+    expect(part(NotEmpty(), 'text')).toEqual({ minLength: 1, pattern: '\\S' });
+    expect(part(NotEmpty(), 'string[]')).toEqual({ minItems: 1 });
+    expect(part(NotEmpty(), 'Record<string, number>')).toEqual({ minProperties: 1 });
+    expect(part(MinItems(2), 'Set<string>')).toEqual({ minItems: 2 });
+    expect(part(MaxItems(3), 'Map<string, number> | undefined')).toEqual({ maxProperties: 3 });
+    expect(part(Min(1), 'integer')).toEqual({ minimum: 1 });
+    expect(part(MinLength(2), "'red' | 'green'")).toEqual({ minLength: 2 });
+    expect(part(Min(1), 'bigint')).toBeUndefined();
+    expect(part(MinLength(2), 'date')).toBeUndefined();
+    expect(part(GreaterThan('m'), 'text')).toBeUndefined();
+    expect(part(GreaterThan(5), 'number')).toEqual({ exclusiveMinimum: 5 });
+    expect(part(NotBetween({ min: 1, max: 9 }), 'integer')).toEqual({
+      anyOf: [{ exclusiveMaximum: 1 }, { exclusiveMinimum: 9 }],
+    });
+    expect(part(IsOdd(), 'integer')).toEqual({ multipleOf: 1, not: { multipleOf: 2 } });
+  });
+
+  it('[1.10.2] patterns of texts say what the validator checks', () => {
+    const starts = part(StartsWith('a.b'), 'text');
+    expect(starts).toEqual({ pattern: '^a\\.b' });
+    expect(patternMatches(starts, 'a.bc')).toBe(true);
+    expect(patternMatches(starts, 'axbc')).toBe(false);
+    expect(part(NotContain('x'), 'text')).toEqual({ not: { pattern: 'x' } });
+    expect(part(Matches(/^\d+$/), 'text')).toEqual({ pattern: '^\\d+$' });
+    expect(part(Matches(/^a/i), 'text')).toBeUndefined();
+    const charAt = part(CharAt({ char: '-', index: 3 }), 'text');
+    expect(patternMatches(charAt, 'abc-d')).toBe(true);
+    expect(patternMatches(charAt, 'ab-cd')).toBe(false);
+    const trimmed = part(IsTrimmed(), 'text');
+    expect(['', 'a', 'a b'].map((t) => patternMatches(trimmed, t))).toEqual([true, true, true]);
+    expect([' a', 'a ', '\na'].map((t) => patternMatches(trimmed, t))).toEqual([
+      false,
+      false,
+      false,
+    ]);
+    expect(part(MaxWords(5), 'text')).toBeUndefined();
+  });
+
+  it('[1.10.3] formats come from zod, without its own format names', () => {
+    const uuid = part(IsUuid({ version: 7 }), 'text');
+    expect(uuid?.['format']).toBe('uuid');
+    expect(patternMatches(uuid, '0192f0c1-8d3a-7cc2-9b1e-3f4a5b6c7d8e')).toBe(true);
+    expect(patternMatches(uuid, '550e8400-e29b-41d4-a716-446655440000')).toBe(false);
+    const phone = part(IsPhoneNumber(), 'text');
+    expect(phone).toEqual({ pattern: '^\\+[1-9]\\d{6,14}$' });
+    expect(part(IsIp({ version: 4 }), 'text')?.['format']).toBe('ipv4');
+    expect(part(IsIp(), 'text')?.['anyOf']).toHaveLength(2);
+    expect(part(IsIsoDate(), 'text')?.['format']).toBe('date');
+    expect(part(IsIsoTime(), 'text')).not.toHaveProperty('format');
+    expect(patternMatches(part(IsIban(), 'text'), 'TR330006100519786457841326')).toBe(true);
+  });
+
+  it('[1.10.4] values, lists and keys; values JSON cannot write give nothing', () => {
+    expect(part(Equals('a'), 'text')).toEqual({ const: 'a' });
+    expect(part(NotIn([1, 2]), 'integer')).toEqual({ not: { enum: [1, 2] } });
+    expect(part(Equals(new Date(0)), 'date')).toBeUndefined();
+    expect(part(IsIn([1n]), 'bigint')).toBeUndefined();
+    expect(part(ContainsEvery(['a', 'b']), 'string[]')).toEqual({
+      allOf: [{ contains: { const: 'a' } }, { contains: { const: 'b' } }],
+    });
+    expect(part(NotContainAny(['x']), 'string[]')).toEqual({
+      not: { contains: { enum: ['x'] } },
+    });
+    expect(part(NotDuplicated(), 'string[]')).toEqual({ uniqueItems: true });
+    expect(part(NotDuplicated({ by: (i) => i }), 'string[]')).toBeUndefined();
+    expect(part(RequiresAny(['a', 'b']), 'Record<string, string>')).toEqual({
+      anyOf: [{ required: ['a'] }, { required: ['b'] }],
+    });
+    expect(part(IsInstanceOf([Date]), 'unknown')).toBeUndefined();
+    expect(part(MinDate(new Date(0)), 'date')).toBeUndefined();
+  });
+
+  it('[1.10.5] a scoped rule sees the item, key or value type, and checks each part', () => {
+    expect(part(MinLength.items(3), 'string[] | undefined')).toEqual({ minLength: 3 });
+    expect(part(Min.values(1), 'Record<string, integer>')).toEqual({ minimum: 1 });
+    expect(part(StartsWith.keys('x-'), 'Map<string, number>')).toEqual({ pattern: '^x-' });
+    class Tags {
+      @Field('string[]') @MinLength.items(3) tags!: string[];
+    }
+    expect(parseInput<Tags>({ tags: ['abc', 'abcd'] }, Tags).tags).toEqual(['abc', 'abcd']);
+    expect(() => parseInput({ tags: ['abc', 'ab'] }, Tags)).toThrow(ValidationError);
   });
 });

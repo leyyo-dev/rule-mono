@@ -1,6 +1,7 @@
 import { defineValidator } from '@leyyo/core';
 import { z } from '@leyyo/rule-zod';
 import { failOption } from './options.ts';
+import { byKind, partOf } from './json-schema.ts';
 import { passes, zodTest } from './zod-test.ts';
 
 /** Options of `@IsIban`. */
@@ -94,21 +95,28 @@ function checkOffset(rule: string, options: IsoDateTimeOptions | undefined): voi
   }
 }
 
-const uuidOf = zodTest((options: UuidOptions | undefined) =>
+/** The zod schema of `@IsUuid`. */
+const uuidSchemaOf = (options: UuidOptions | undefined): z.ZodType =>
   options?.version === undefined
     ? z.uuid()
-    : z.uuid({ version: `v${String(options.version)}` as `v${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8}` }),
-);
-const ipOf = zodTest((options: IpOptions | undefined) => {
+    : z.uuid({ version: `v${String(options.version)}` as `v${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8}` });
+
+/** The zod schema of `@IsIp`. */
+const ipSchemaOf = (options: IpOptions | undefined): z.ZodType => {
   const version = options?.version;
   if (version === undefined) {
     return z.union([z.ipv4(), z.ipv6()]);
   }
   return version === 4 ? z.ipv4() : z.ipv6();
-});
-const isoDateTimeOf = zodTest((options: IsoDateTimeOptions | undefined) =>
-  z.iso.datetime({ offset: options?.offset === true }),
-);
+};
+
+/** The zod schema of `@IsIsoDateTime`. */
+const isoDateTimeSchemaOf = (options: IsoDateTimeOptions | undefined): z.ZodType =>
+  z.iso.datetime({ offset: options?.offset === true });
+
+const uuidOf = zodTest(uuidSchemaOf);
+const ipOf = zodTest(ipSchemaOf);
+const isoDateTimeOf = zodTest(isoDateTimeSchemaOf);
 const E164 = z.e164();
 const ISO_DATE = z.iso.date();
 const ISO_TIME = z.iso.time();
@@ -123,6 +131,9 @@ export const IsUuid = defineValidator<UuidOptions | undefined>({
     checkUuidVersion('leyyo.rule.IsUuid', options);
   },
   message: 'Must be a UUID',
+  properties: byKind({
+    string: (options: UuidOptions | undefined) => partOf(uuidSchemaOf(options)),
+  }),
   check: (value, options) =>
     uuidOf(value, options) ? undefined : options?.version === undefined ? {} : { ...options },
 });
@@ -138,6 +149,7 @@ export const IsIp = defineValidator<IpOptions | undefined>({
     checkIpVersion('leyyo.rule.IsIp', options);
   },
   message: 'Must be an IP address',
+  properties: byKind({ string: (options: IpOptions | undefined) => partOf(ipSchemaOf(options)) }),
   check: (value, options) =>
     ipOf(value, options) ? undefined : options?.version === undefined ? {} : { ...options },
 });
@@ -150,6 +162,7 @@ export const IsIp = defineValidator<IpOptions | undefined>({
 export const IsPhoneNumber = defineValidator({
   fqn: 'leyyo.rule.IsPhoneNumber',
   message: 'Must be a phone number in the E.164 form',
+  properties: byKind({ string: () => partOf(E164) }),
   check: (value) => (passes(E164, value) ? undefined : {}),
 });
 
@@ -157,6 +170,7 @@ export const IsPhoneNumber = defineValidator({
 export const IsIsoDate = defineValidator({
   fqn: 'leyyo.rule.IsIsoDate',
   message: 'Must be a date as YYYY-MM-DD',
+  properties: byKind({ string: () => partOf(ISO_DATE) }),
   check: (value) => (passes(ISO_DATE, value) ? undefined : {}),
 });
 
@@ -167,6 +181,7 @@ export const IsIsoDate = defineValidator({
 export const IsIsoTime = defineValidator({
   fqn: 'leyyo.rule.IsIsoTime',
   message: 'Must be a time as HH:MM:SS',
+  properties: byKind({ string: () => partOf(ISO_TIME) }),
   check: (value) => (passes(ISO_TIME, value) ? undefined : {}),
 });
 
@@ -181,6 +196,9 @@ export const IsIsoDateTime = defineValidator<IsoDateTimeOptions | undefined>({
     checkOffset('leyyo.rule.IsIsoDateTime', options);
   },
   message: 'Must be a date and time as ISO 8601 in UTC',
+  properties: byKind({
+    string: (options: IsoDateTimeOptions | undefined) => partOf(isoDateTimeSchemaOf(options)),
+  }),
   check: (value, options) => (isoDateTimeOf(value, options) ? undefined : {}),
 });
 
@@ -195,6 +213,7 @@ export const IsIban = defineValidator<IbanOptions | undefined>({
     checkCountries('leyyo.rule.IsIban', options);
   },
   message: 'Must be an IBAN',
+  properties: byKind({ string: () => ({ pattern: IBAN.source }) }),
   check: (value, options) => {
     if (typeof value !== 'string' || !IBAN.test(value) || !ibanChecksumOk(value)) {
       return {};
@@ -213,6 +232,7 @@ export const IsIban = defineValidator<IbanOptions | undefined>({
 export const IsCardNumber = defineValidator({
   fqn: 'leyyo.rule.IsCardNumber',
   message: 'Must be a card number',
+  properties: byKind({ string: () => ({ pattern: '^\\d{12,19}$' }) }),
   check: (value) =>
     typeof value === 'string' && /^\d{12,19}$/.test(value) && luhnOk(value) ? undefined : {},
 });

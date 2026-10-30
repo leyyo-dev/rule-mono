@@ -1,6 +1,7 @@
 import { defineValidator, type ErrorParams } from '@leyyo/core';
 import { z } from '@leyyo/rule-zod';
 import { checkCount, checkCountRange, checkPattern, checkText, failOption } from './options.ts';
+import { byKind, escapePattern, sourceOf, type SchemaPart } from './json-schema.ts';
 import { zodTest } from './zod-test.ts';
 import { hasLineBreak, linesOf, wordCount } from './values.ts';
 
@@ -45,6 +46,28 @@ function checkCharAt(rule: string, options: CharAtOptions): void {
   checkCount(rule, options.index, 'index');
 }
 
+/** `{ pattern }`, when the pattern can be written. */
+function patternOf(source: string | undefined): SchemaPart | undefined {
+  return source === undefined ? undefined : { pattern: source };
+}
+
+/** `{ not: { pattern } }`, when the pattern can be written. */
+function notPattern(source: string | undefined): SchemaPart | undefined {
+  return source === undefined ? undefined : { not: { pattern: source } };
+}
+
+/** The pattern of a text with `char` at `index`. */
+function charAtPattern(options: CharAtOptions): string {
+  return `^[\\s\\S]{${String(options.index)}}${escapePattern(options.char)}`;
+}
+
+/** The patterns of `@IsTrimmed`; an empty text is trimmed. */
+const TRIMMED: Readonly<Record<TrimSide, string>> = {
+  start: '^(?!\\s)',
+  end: '(?<!\\s)$',
+  both: '^(?!\\s)(?![\\s\\S]*\\s$)',
+};
+
 const longEnough = zodTest((min: number) => z.string().min(min));
 const shortEnough = zodTest((max: number) => z.string().max(max));
 const lengthBetween = zodTest((range: LengthRange) => z.string().min(range.min).max(range.max));
@@ -60,6 +83,7 @@ export const MinLength = defineValidator<number>({
     checkCount('leyyo.rule.MinLength', count);
   },
   message: 'Must be at least {{min}} characters',
+  properties: byKind({ string: (min: number) => ({ minLength: min }) }),
   check: (value, min) => (longEnough(value, min) ? undefined : { min }),
 });
 
@@ -70,6 +94,7 @@ export const MaxLength = defineValidator<number>({
     checkCount('leyyo.rule.MaxLength', count);
   },
   message: 'Must be at most {{max}} characters',
+  properties: byKind({ string: (max: number) => ({ maxLength: max }) }),
   check: (value, max) => (shortEnough(value, max) ? undefined : { max }),
 });
 
@@ -80,6 +105,9 @@ export const BetweenLength = defineValidator<LengthRange>({
     checkCountRange('leyyo.rule.BetweenLength', range.min, range.max);
   },
   message: 'Must be {{min}} to {{max}} characters',
+  properties: byKind({
+    string: (range: LengthRange) => ({ minLength: range.min, maxLength: range.max }),
+  }),
   check: (value, range) => (lengthBetween(value, range) ? undefined : { ...range }),
 });
 
@@ -90,6 +118,7 @@ export const Matches = defineValidator<string | RegExp>({
     checkPattern('leyyo.rule.Matches', pattern);
   },
   message: 'Must match {{pattern}}',
+  properties: byKind({ string: (pattern: string | RegExp) => patternOf(sourceOf(pattern)) }),
   check: (value, pattern) => (matching(value, pattern) ? undefined : { pattern: String(pattern) }),
 });
 
@@ -100,6 +129,7 @@ export const NotMatch = defineValidator<string | RegExp>({
     checkPattern('leyyo.rule.NotMatch', pattern);
   },
   message: 'Must not match {{pattern}}',
+  properties: byKind({ string: (pattern: string | RegExp) => notPattern(sourceOf(pattern)) }),
   check: (value, pattern) =>
     text((v) => !regExpOf(pattern).test(v), { pattern: String(pattern) })(value),
 });
@@ -111,6 +141,7 @@ export const StartsWith = defineValidator<string>({
     checkText('leyyo.rule.StartsWith', text);
   },
   message: 'Must start with {{prefix}}',
+  properties: byKind({ string: (prefix: string) => ({ pattern: `^${escapePattern(prefix)}` }) }),
   check: (value, prefix) => (startingWith(value, prefix) ? undefined : { prefix }),
 });
 
@@ -121,6 +152,7 @@ export const NotStartWith = defineValidator<string>({
     checkText('leyyo.rule.NotStartWith', text);
   },
   message: 'Must not start with {{prefix}}',
+  properties: byKind({ string: (prefix: string) => notPattern(`^${escapePattern(prefix)}`) }),
   check: (value, prefix) => text((v) => !v.startsWith(prefix), { prefix })(value),
 });
 
@@ -131,6 +163,7 @@ export const EndsWith = defineValidator<string>({
     checkText('leyyo.rule.EndsWith', text);
   },
   message: 'Must end with {{suffix}}',
+  properties: byKind({ string: (suffix: string) => ({ pattern: `${escapePattern(suffix)}$` }) }),
   check: (value, suffix) => (endingWith(value, suffix) ? undefined : { suffix }),
 });
 
@@ -141,6 +174,7 @@ export const NotEndWith = defineValidator<string>({
     checkText('leyyo.rule.NotEndWith', text);
   },
   message: 'Must not end with {{suffix}}',
+  properties: byKind({ string: (suffix: string) => notPattern(`${escapePattern(suffix)}$`) }),
   check: (value, suffix) => text((v) => !v.endsWith(suffix), { suffix })(value),
 });
 
@@ -151,6 +185,7 @@ export const Contains = defineValidator<string>({
     checkText('leyyo.rule.Contains', text);
   },
   message: 'Must contain {{part}}',
+  properties: byKind({ string: (part: string) => ({ pattern: escapePattern(part) }) }),
   check: (value, part) => (containing(value, part) ? undefined : { part }),
 });
 
@@ -161,6 +196,7 @@ export const NotContain = defineValidator<string>({
     checkText('leyyo.rule.NotContain', text);
   },
   message: 'Must not contain {{part}}',
+  properties: byKind({ string: (part: string) => notPattern(escapePattern(part)) }),
   check: (value, part) => text((v) => !v.includes(part), { part })(value),
 });
 
@@ -171,6 +207,7 @@ export const CharAt = defineValidator<CharAtOptions>({
     checkCharAt('leyyo.rule.CharAt', options);
   },
   message: 'Must have {{char}} at {{index}}',
+  properties: byKind({ string: (o: CharAtOptions) => ({ pattern: charAtPattern(o) }) }),
   check: (value, o) => text((v) => v.charAt(o.index) === o.char, { ...o })(value),
 });
 
@@ -181,6 +218,7 @@ export const NotCharAt = defineValidator<CharAtOptions>({
     checkCharAt('leyyo.rule.NotCharAt', options);
   },
   message: 'Must not have {{char}} at {{index}}',
+  properties: byKind({ string: (o: CharAtOptions) => notPattern(charAtPattern(o)) }),
   check: (value, o) => text((v) => v.charAt(o.index) !== o.char, { ...o })(value),
 });
 
@@ -188,6 +226,9 @@ export const NotCharAt = defineValidator<CharAtOptions>({
 export const IsTrimmed = defineValidator<TrimSide | undefined>({
   fqn: 'leyyo.rule.IsTrimmed',
   message: 'Must have no white space at the {{side}}',
+  properties: byKind({
+    string: (side: TrimSide | undefined) => ({ pattern: TRIMMED[side ?? 'both'] }),
+  }),
   check: (value, side = 'both') =>
     text(
       (v) =>
@@ -204,6 +245,7 @@ export const IsTrimmed = defineValidator<TrimSide | undefined>({
 export const SingleLine = defineValidator({
   fqn: 'leyyo.rule.SingleLine',
   message: 'Must be a single line',
+  properties: byKind({ string: () => ({ pattern: '^[^\\n\\r]*$' }) }),
   check: text((v) => !hasLineBreak(v)),
 });
 
@@ -211,6 +253,7 @@ export const SingleLine = defineValidator({
 export const Multiline = defineValidator({
   fqn: 'leyyo.rule.Multiline',
   message: 'Must have more than one line',
+  properties: byKind({ string: () => ({ pattern: '[\\n\\r]' }) }),
   check: text(hasLineBreak),
 });
 
@@ -218,6 +261,7 @@ export const Multiline = defineValidator({
 export const NoTabs = defineValidator({
   fqn: 'leyyo.rule.NoTabs',
   message: 'Must not contain tabs',
+  properties: byKind({ string: () => ({ pattern: '^[^\\t]*$' }) }),
   check: text((v) => !v.includes('\t')),
 });
 
@@ -225,6 +269,7 @@ export const NoTabs = defineValidator({
 export const NoWhitespace = defineValidator({
   fqn: 'leyyo.rule.NoWhitespace',
   message: 'Must not contain white space',
+  properties: byKind({ string: () => ({ pattern: '^\\S*$' }) }),
   check: text((v) => !/\s/u.test(v)),
 });
 

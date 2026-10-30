@@ -31,6 +31,12 @@ standard TC39 decorators, `@leyyo/core` imported first.
 - A rule with options checks them in `validate` of its spec (`options.ts`): a wrong option
   (`@MinLength(-1)`, `@Divide(0)`) is the developer error `leyyo.rule.invalid-option` with
   `rule`, `option` and `expected`, thrown where the decorator is made.
+- Every validator gives its JSON Schema keywords as the named property `json-schema`
+  (`json-schema.ts`): `byKind` picks them by the kind of the type the rule sees (text, number,
+  array, object), `always` gives them whatever it is; zod's validators take them from
+  `z.toJSONSchema` (`partOf`). What JSON Schema cannot say gives `undefined`, never a keyword of
+  its own. A pattern is tested with the `u` flag. The tests check that a pattern agrees with the
+  validator.
 - Every package registers itself with `packageGuard` of `@leyyo/core` in its `index.ts`.
 - Dates are UTC; weeks are ISO (Monday first).
 - FQNs are `leyyo.rule.<Name>`; the FQN tells a violation apart and is its i18n key.

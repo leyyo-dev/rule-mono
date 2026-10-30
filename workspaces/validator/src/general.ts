@@ -1,4 +1,5 @@
 import { defineValidator } from '@leyyo/core';
+import { byKind } from './json-schema.ts';
 import { sizeOf } from './values.ts';
 
 /**
@@ -24,6 +25,11 @@ function emptiness(value: unknown): boolean | undefined {
 export const NotEmpty = defineValidator({
   fqn: 'leyyo.rule.NotEmpty',
   message: 'Must not be empty',
+  properties: byKind({
+    string: () => ({ minLength: 1, pattern: '\\S' }),
+    array: () => ({ minItems: 1 }),
+    object: () => ({ minProperties: 1 }),
+  }),
   runOnEmpty: true,
   check: (value) => (emptiness(value) === true ? {} : undefined),
 });
@@ -35,5 +41,10 @@ export const NotEmpty = defineValidator({
 export const IsEmpty = defineValidator({
   fqn: 'leyyo.rule.IsEmpty',
   message: 'Must be empty',
+  properties: byKind({
+    string: () => ({ pattern: '^\\s*$' }),
+    array: () => ({ maxItems: 0 }),
+    object: () => ({ maxProperties: 0 }),
+  }),
   check: (value) => (emptiness(value) === true ? undefined : {}),
 });

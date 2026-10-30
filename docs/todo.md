@@ -1,13 +1,14 @@
 # Todo
 
-## Waiting for leyyo/core
+## Named properties and scopes
 
-- Named properties of validators and pipes, asked by name with the field's type and the
-  direction: `json-schema` for leyyo/doc-mono (see its `docs/mfu-mapping.md`), `graphql` in the
-  GraphQL phase. Then each rule here gives its keywords.
-- Scope of a rule: the value itself, each item of a list, the keys or the values of a record
-  (`self`, `in-array`, `record-key`, `record-value` in the earlier packages).
-- A pipe's mode chosen at use, as `dir` was (`@Trim({ mode: 'response' })`), if needed.
+Done with leyyo/core 4.1.15: every validator gives its `json-schema` part (`json-schema.ts`, the
+mapping of leyyo/doc-mono's `docs/mfu-mapping.md`); `Default` and `ToJsonString` among the pipes.
+Every rule works on `self`, `items`, `keys` and `values`; none limits its scopes.
+
+- Later: `graphql` named properties, in the GraphQL phase.
+- Waiting for leyyo/core: a pipe's mode chosen at use, as `dir` was (`@Trim({ mode: 'response' })`),
+  if needed; nested scopes (items of items).
 
 ## Validators on zod
 

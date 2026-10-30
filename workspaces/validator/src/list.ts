@@ -1,6 +1,7 @@
 import { defineValidator, type AnyClass, type ErrorParams } from '@leyyo/core';
 import { z } from '@leyyo/rule-zod';
 import { checkCount, checkList } from './options.ts';
+import { byKind, isJsonValue, type SchemaPart } from './json-schema.ts';
 import { zodTest } from './zod-test.ts';
 import { includesEqual, isEqual, itemsOf, keysOf, show, sizeOf } from './values.ts';
 
@@ -32,6 +33,11 @@ function size(test: (count: number) => boolean, params: ErrorParams) {
     const count = sizeOf(value);
     return count !== undefined && test(count) ? undefined : params;
   };
+}
+
+/** An array that contains every one of `values`. */
+function containsEvery(values: readonly unknown[]): SchemaPart {
+  return { allOf: values.map((v) => ({ contains: { const: v } })) };
 }
 
 const arrayAtLeast = zodTest((min: number) => z.array(z.unknown()).min(min));
@@ -70,6 +76,10 @@ export const MinItems = defineValidator<number>({
     checkCount('leyyo.rule.MinItems', count);
   },
   message: 'Must have at least {{min}} items',
+  properties: byKind({
+    array: (min: number) => ({ minItems: min }),
+    object: (min: number) => ({ minProperties: min }),
+  }),
   check: (value, min) => counted(value, min, arrayAtLeast, setAtLeast, (c) => c >= min, { min }),
 });
 
@@ -80,6 +90,10 @@ export const MaxItems = defineValidator<number>({
     checkCount('leyyo.rule.MaxItems', count);
   },
   message: 'Must have at most {{max}} items',
+  properties: byKind({
+    array: (max: number) => ({ maxItems: max }),
+    object: (max: number) => ({ maxProperties: max }),
+  }),
   check: (value, max) => counted(value, max, arrayAtMost, setAtMost, (c) => c <= max, { max }),
 });
 
@@ -87,6 +101,10 @@ export const MaxItems = defineValidator<number>({
 export const NotDuplicated = defineValidator<NotDuplicatedOptions | undefined>({
   fqn: 'leyyo.rule.NotDuplicated',
   message: 'Must not have duplicate items',
+  properties: byKind({
+    array: (options: NotDuplicatedOptions | undefined) =>
+      options?.by === undefined ? { uniqueItems: true } : undefined,
+  }),
   check: (value, options) =>
     items((list) => {
       const marks = list.map((item) => (options?.by === undefined ? item : options.by(item)));
@@ -101,6 +119,10 @@ export const ContainsAny = defineValidator<readonly unknown[]>({
     checkList('leyyo.rule.ContainsAny', values);
   },
   message: 'Must contain one of {{values}}',
+  properties: byKind({
+    array: (values: readonly unknown[]) =>
+      isJsonValue(values) ? { contains: { enum: values } } : undefined,
+  }),
   check: (value, values) =>
     items((list) => values.some((v) => includesEqual(list, v)), { values: show(values) })(value),
 });
@@ -112,6 +134,10 @@ export const ContainsEvery = defineValidator<readonly unknown[]>({
     checkList('leyyo.rule.ContainsEvery', values);
   },
   message: 'Must contain all of {{values}}',
+  properties: byKind({
+    array: (values: readonly unknown[]) =>
+      isJsonValue(values) ? containsEvery(values) : undefined,
+  }),
   check: (value, values) =>
     items((list) => values.every((v) => includesEqual(list, v)), { values: show(values) })(value),
 });
@@ -123,6 +149,10 @@ export const NotContainAny = defineValidator<readonly unknown[]>({
     checkList('leyyo.rule.NotContainAny', values);
   },
   message: 'Must contain none of {{values}}',
+  properties: byKind({
+    array: (values: readonly unknown[]) =>
+      isJsonValue(values) ? { not: { contains: { enum: values } } } : undefined,
+  }),
   check: (value, values) =>
     items((list) => !values.some((v) => includesEqual(list, v)), { values: show(values) })(value),
 });
@@ -134,6 +164,10 @@ export const NotContainEvery = defineValidator<readonly unknown[]>({
     checkList('leyyo.rule.NotContainEvery', values);
   },
   message: 'Must not contain all of {{values}}',
+  properties: byKind({
+    array: (values: readonly unknown[]) =>
+      isJsonValue(values) ? { not: containsEvery(values) } : undefined,
+  }),
   check: (value, values) =>
     items((list) => !values.every((v) => includesEqual(list, v)), { values: show(values) })(value),
 });
@@ -145,6 +179,9 @@ export const RequiresAny = defineValidator<readonly string[]>({
     checkList('leyyo.rule.RequiresAny', values);
   },
   message: 'Must have one of the keys {{names}}',
+  properties: byKind({
+    object: (names: readonly string[]) => ({ anyOf: names.map((n) => ({ required: [n] })) }),
+  }),
   check: (value, names) =>
     keys((list) => names.some((n) => list.includes(n)), { names: names.join(', ') })(value),
 });
@@ -156,6 +193,7 @@ export const RequiresEvery = defineValidator<readonly string[]>({
     checkList('leyyo.rule.RequiresEvery', values);
   },
   message: 'Must have the keys {{names}}',
+  properties: byKind({ object: (names: readonly string[]) => ({ required: names }) }),
   check: (value, names) =>
     keys((list) => names.every((n) => list.includes(n)), { names: names.join(', ') })(value),
 });
@@ -167,6 +205,11 @@ export const BanKeysAny = defineValidator<readonly string[]>({
     checkList('leyyo.rule.BanKeysAny', values);
   },
   message: 'Must not have the keys {{names}}',
+  properties: byKind({
+    object: (names: readonly string[]) => ({
+      not: { anyOf: names.map((n) => ({ required: [n] })) },
+    }),
+  }),
   check: (value, names) =>
     keys((list) => !names.some((n) => list.includes(n)), { names: names.join(', ') })(value),
 });
@@ -178,6 +221,7 @@ export const BanKeysEvery = defineValidator<readonly string[]>({
     checkList('leyyo.rule.BanKeysEvery', values);
   },
   message: 'Must not have all of the keys {{names}}',
+  properties: byKind({ object: (names: readonly string[]) => ({ not: { required: names } }) }),
   check: (value, names) =>
     keys((list) => !names.every((n) => list.includes(n)), { names: names.join(', ') })(value),
 });

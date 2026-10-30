@@ -1,5 +1,6 @@
 import { defineValidator, type ErrorParams } from '@leyyo/core';
 import { z } from '@leyyo/rule-zod';
+import { always, byKind, isJsonValue, type SchemaPart } from './json-schema.ts';
 import { checkList, failOption } from './options.ts';
 import { zodTest } from './zod-test.ts';
 import { includesEqual, isEqual, show } from './values.ts';
@@ -78,6 +79,11 @@ function checkRange(rule: string, range: RangeOptions): void {
   }
 }
 
+/** The JSON Schema limit of a number field; a limit of another kind has no keyword. */
+function numberLimit(limit: Comparable, keyword: string): SchemaPart | undefined {
+  return typeof limit === 'number' ? { [keyword]: limit } : undefined;
+}
+
 const above = zodTest((limit: number) => z.number().gt(limit));
 const atLeast = zodTest((limit: number) => z.number().gte(limit));
 const below = zodTest((limit: number) => z.number().lt(limit));
@@ -107,6 +113,7 @@ export const GreaterThan = defineValidator<Comparable>({
     checkComparable('leyyo.rule.GreaterThan', limit);
   },
   message: 'Must be greater than {{limit}}',
+  properties: byKind({ number: (limit: Comparable) => numberLimit(limit, 'exclusiveMinimum') }),
   check: (value, limit) => limited(value, limit, above, (o) => o > 0),
 });
 
@@ -117,6 +124,7 @@ export const GreaterThanOrEqualTo = defineValidator<Comparable>({
     checkComparable('leyyo.rule.GreaterThanOrEqualTo', limit);
   },
   message: 'Must be {{limit}} or greater',
+  properties: byKind({ number: (limit: Comparable) => numberLimit(limit, 'minimum') }),
   check: (value, limit) => limited(value, limit, atLeast, (o) => o >= 0),
 });
 
@@ -127,6 +135,7 @@ export const LessThan = defineValidator<Comparable>({
     checkComparable('leyyo.rule.LessThan', limit);
   },
   message: 'Must be less than {{limit}}',
+  properties: byKind({ number: (limit: Comparable) => numberLimit(limit, 'exclusiveMaximum') }),
   check: (value, limit) => limited(value, limit, below, (o) => o < 0),
 });
 
@@ -137,6 +146,7 @@ export const LessThanOrEqualTo = defineValidator<Comparable>({
     checkComparable('leyyo.rule.LessThanOrEqualTo', limit);
   },
   message: 'Must be {{limit}} or less',
+  properties: byKind({ number: (limit: Comparable) => numberLimit(limit, 'maximum') }),
   check: (value, limit) => limited(value, limit, atMost, (o) => o <= 0),
 });
 
@@ -147,6 +157,12 @@ export const Between = defineValidator<RangeOptions>({
     checkRange('leyyo.rule.Between', range);
   },
   message: 'Must be between {{min}} and {{max}}',
+  properties: byKind({
+    number: (range: RangeOptions) =>
+      typeof range.min === 'number' && typeof range.max === 'number'
+        ? { minimum: range.min, maximum: range.max }
+        : undefined,
+  }),
   check: (value, range) =>
     inRange(value, range) === true ? undefined : { min: show(range.min), max: show(range.max) },
 });
@@ -158,6 +174,12 @@ export const NotBetween = defineValidator<RangeOptions>({
     checkRange('leyyo.rule.NotBetween', range);
   },
   message: 'Must not be between {{min}} and {{max}}',
+  properties: byKind({
+    number: (range: RangeOptions) =>
+      typeof range.min === 'number' && typeof range.max === 'number'
+        ? { anyOf: [{ exclusiveMaximum: range.min }, { exclusiveMinimum: range.max }] }
+        : undefined,
+  }),
   check: (value, range) =>
     inRange(value, range) === false ? undefined : { min: show(range.min), max: show(range.max) },
 });
@@ -169,6 +191,9 @@ export const NotBetween = defineValidator<RangeOptions>({
 export const Equals = defineValidator<unknown>({
   fqn: 'leyyo.rule.Equals',
   message: 'Must be {{expected}}',
+  properties: always((expected: unknown) =>
+    isJsonValue(expected) ? { const: expected } : undefined,
+  ),
   check: (value, expected) => (isEqual(value, expected) ? undefined : { expected: show(expected) }),
 });
 
@@ -176,6 +201,9 @@ export const Equals = defineValidator<unknown>({
 export const NotEqual = defineValidator<unknown>({
   fqn: 'leyyo.rule.NotEqual',
   message: 'Must not be {{unexpected}}',
+  properties: always((unexpected: unknown) =>
+    isJsonValue(unexpected) ? { not: { const: unexpected } } : undefined,
+  ),
   check: (value, unexpected) =>
     isEqual(value, unexpected) ? { unexpected: show(unexpected) } : undefined,
 });
@@ -187,6 +215,9 @@ export const IsIn = defineValidator<readonly unknown[]>({
     checkList('leyyo.rule.IsIn', values);
   },
   message: 'Must be one of {{values}}',
+  properties: always((values: readonly unknown[]) =>
+    isJsonValue(values) ? { enum: values } : undefined,
+  ),
   check: (value, values) => (includesEqual(values, value) ? undefined : { values: show(values) }),
 });
 
@@ -197,5 +228,8 @@ export const NotIn = defineValidator<readonly unknown[]>({
     checkList('leyyo.rule.NotIn', values);
   },
   message: 'Must not be one of {{values}}',
+  properties: always((values: readonly unknown[]) =>
+    isJsonValue(values) ? { not: { enum: values } } : undefined,
+  ),
   check: (value, values) => (includesEqual(values, value) ? { values: show(values) } : undefined),
 });

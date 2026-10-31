@@ -61,10 +61,9 @@ Done: the date math of `@After`, `@Before`, `@InRange` and `@NotInRange` is `dat
 `@leyyo/util-date` (same results as the old code on every unit, edge and part); `TimeUnit` and
 `DatePart` come from there. Amounts are whole numbers now (util-date refuses fractions).
 
-- `isEqual` (validator and pipe) is `collection.isEqual` of `@leyyo/util-collection` 4.1.4 with
-  `shouldMatchBigint`, `shouldCompareInstancesByReference` and a `compare` for regular
-  expressions (source and flags) and invalid dates (only themselves); the same answers as the old
-  code on every pair tried.
+- `isEqual` (validator and pipe) is `collection.isEqual` of `@leyyo/util-collection` 4.1.5 with
+  `shouldMatchBigint`, `shouldCompareInstancesByReference` and a `compare` for invalid dates
+  (only themselves); the same answers as the old code on every pair tried.
 - Kept: the natural order of `@Sort` (mixed kinds by `String()` and `localeCompare`; util-collection
   puts numbers before texts) and `@Unique` on `isEqual` (`collection.deepKey` makes two invalid
   dates one).

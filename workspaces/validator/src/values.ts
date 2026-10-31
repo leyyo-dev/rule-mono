@@ -59,20 +59,13 @@ export function wordCount(text: string): number {
 
 /**
  * How rule-mono compares with `collection.isEqual`: `5` equals `5n`, class instances (and boxed
- * primitives, typed arrays) only themselves, regular expressions by source and flags, and an
- * invalid date only itself.
+ * primitives, typed arrays) only themselves, and an invalid date only itself.
  */
 const EQUAL: EqualOptions = {
   shouldMatchBigint: true,
   shouldCompareInstancesByReference: true,
-  compare: (a, b) => {
-    if (a instanceof RegExp && b instanceof RegExp) {
-      return a.source === b.source && a.flags === b.flags;
-    }
-    return a !== b && a instanceof Date && b instanceof Date && Number.isNaN(a.getTime())
-      ? false
-      : undefined;
-  },
+  compare: (a, b) =>
+    a instanceof Date && b instanceof Date && Number.isNaN(a.getTime()) ? false : undefined,
 };
 
 /**

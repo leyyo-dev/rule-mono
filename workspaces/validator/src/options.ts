@@ -22,6 +22,13 @@ export function checkFinite(rule: string, value: unknown, option = 'value'): voi
   }
 }
 
+/** A whole number. */
+export function checkInteger(rule: string, value: unknown, option = 'value'): void {
+  if (!Number.isInteger(value)) {
+    failOption(rule, option, 'a whole number');
+  }
+}
+
 /** A finite number other than 0. */
 export function checkDivisor(rule: string, value: unknown, option = 'value'): void {
   if (!Number.isFinite(value) || value === 0) {

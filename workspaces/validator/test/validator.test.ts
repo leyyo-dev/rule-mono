@@ -529,6 +529,20 @@ describe('[1.8] options', () => {
     );
     expect(wrongOption(() => IsUuid({ version: 4 }))).toBeUndefined();
   });
+
+  it('[1.8.4] relative times take whole amounts, known units and edges; ranges known parts', () => {
+    expect(wrongOption(() => After({ amount: 1.5, unit: 'hour' }))).toEqual(bad('After', 'amount'));
+    expect(wrongOption(() => Before({ amount: 1, unit: 'decade' as 'year' }))).toEqual(
+      bad('Before', 'unit'),
+    );
+    expect(
+      wrongOption(() => After({ amount: 1, unit: 'day', edge: ['middle' as 'start', 'day'] })),
+    ).toEqual(bad('After', 'edge'));
+    expect(wrongOption(() => InRange({ part: 'era' as 'year', equals: 1 }))).toEqual(
+      bad('InRange', 'part'),
+    );
+    expect(wrongOption(() => NotInRange({ part: 'hour', between: [0, 6] }))).toBeUndefined();
+  });
 });
 
 describe('[1.9] package', () => {

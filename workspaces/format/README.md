@@ -41,7 +41,7 @@ check (Base64, hexadecimal, hashes, MAC addresses), the validator asks zod throu
 `@leyyo/rule-zod` instead.
 
 ```bash
-npm install @leyyo/rule-format @leyyo/rule-validator @leyyo/rule-zod @leyyo/core
+npm install @leyyo/rule-format @leyyo/rule-validator @leyyo/rule-zod @leyyo/util-date @leyyo/core
 ```
 
 ```ts

@@ -38,7 +38,7 @@ Chained asserts for the Leyyo platform, on the types of `@leyyo/core` and the va
 per problem at its path, so messages and i18n keys are the same too.
 
 ```bash
-npm install @leyyo/rule-assert @leyyo/rule-format @leyyo/rule-validator @leyyo/rule-zod @leyyo/core
+npm install @leyyo/rule-assert @leyyo/rule-format @leyyo/rule-validator @leyyo/rule-zod @leyyo/util-date @leyyo/core
 ```
 
 ```ts

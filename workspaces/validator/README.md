@@ -39,7 +39,7 @@ of texts, sizes of arrays and sets, dates, classes), the validator asks zod thro
 `@leyyo/rule-zod`; the message and the params stay its own.
 
 ```bash
-npm install @leyyo/rule-validator @leyyo/rule-zod @leyyo/core
+npm install @leyyo/rule-validator @leyyo/rule-zod @leyyo/util-date @leyyo/core
 ```
 
 ```ts
@@ -69,6 +69,8 @@ class ProductDto {
   on a text.
 - `Equals`, `IsIn`, `ContainsAny`, `NotDuplicated`, ... compare deeply: dates by time, arrays,
   sets, maps and plain objects item by item; `5` equals `5n`.
+- The date math (units, edges, parts) is `dateTool` of `@leyyo/util-date`; amounts are whole
+  numbers, and a wrong amount, unit, edge or part fails where the rule is used.
 - Dates are UTC: `After({ amount: 1, unit: 'day', edge: ['start', 'day'] })` is tomorrow at
   00:00 UTC or later; weeks start on Monday; `InRange({ part: 'day-of-week', between: [1, 5] })`
   is Monday to Friday.

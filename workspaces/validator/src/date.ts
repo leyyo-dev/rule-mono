@@ -1,41 +1,34 @@
 import { defineValidator, type ErrorParams } from '@leyyo/core';
 import { z } from '@leyyo/rule-zod';
-import { checkDate, checkFinite } from './options.ts';
+import {
+  dateTool,
+  DatePartItems,
+  TimeEdgeItems,
+  TimeUnitItems,
+  type DatePart,
+  type TimeEdge,
+  type TimeUnit,
+} from '@leyyo/util-date';
+import { checkDate, checkInteger, failOption } from './options.ts';
 import { zodTest } from './zod-test.ts';
 
-/** A unit of time for `@After` and `@Before`. */
-export type TimeUnit =
-  'year' | 'quarter' | 'month' | 'week' | 'day' | 'hour' | 'minute' | 'second' | 'millisecond';
-
 /**
- * A part of a date for `@InRange` and `@NotInRange`, in UTC. Months, quarters and days count from
- * 1; `day-of-week` is ISO (1 Monday ... 7 Sunday); `week` is the ISO week of the year (1-53).
+ * The units of `@After` and `@Before` and the parts of `@InRange` and `@NotInRange`, in UTC, from
+ * `@leyyo/util-date`: months, quarters and days count from 1; `day-of-week` is ISO (1 Monday ...
+ * 7 Sunday); `week` is the ISO week of the year (1-53).
  */
-export type DatePart =
-  | 'year'
-  | 'quarter'
-  | 'month'
-  | 'month-of-quarter'
-  | 'week'
-  | 'week-of-month'
-  | 'day'
-  | 'day-of-week'
-  | 'day-of-year'
-  | 'hour'
-  | 'minute'
-  | 'second'
-  | 'millisecond';
+export type { DatePart, TimeUnit } from '@leyyo/util-date';
 
 /** Options of `@After` and `@Before`: a time measured from now, in UTC. */
 export interface RelativeTime {
-  /** How many units; 0 is now. */
+  /** How many units, a whole number; 0 is now. */
   readonly amount: number;
   readonly unit: TimeUnit;
   /**
    * Moves now to the start or the end of a unit first: `{ amount: 1, unit: 'day', edge:
    * ['start', 'day'] }` is tomorrow at 00:00.
    */
-  readonly edge?: readonly ['start' | 'end', TimeUnit];
+  readonly edge?: readonly [TimeEdge, TimeUnit];
 }
 
 /** How a part of a date is compared; exactly one of the fields. */
@@ -52,8 +45,6 @@ export type PartCondition =
 /** Options of `@InRange` and `@NotInRange`: a part of the date and how it is compared. */
 export type PartRange = { readonly part: DatePart } & PartCondition;
 
-const DAY_MS = 86_400_000;
-
 const isDate = (value: unknown): value is Date =>
   value instanceof Date && !Number.isNaN(value.getTime());
 
@@ -63,124 +54,34 @@ function date(test: (value: Date) => boolean, params: ErrorParams = {}) {
     isDate(value) && test(value) ? undefined : params;
 }
 
-/** Adds months in UTC, keeping the day inside the month: Jan 31 + 1 month is Feb 28 (or 29). */
-function addMonths(time: Date, months: number): Date {
-  const result = new Date(time);
-  const day = result.getUTCDate();
-  result.setUTCDate(1);
-  result.setUTCMonth(result.getUTCMonth() + months);
-  const last = new Date(
-    Date.UTC(result.getUTCFullYear(), result.getUTCMonth() + 1, 0),
-  ).getUTCDate();
-  result.setUTCDate(Math.min(day, last));
-  return result;
-}
-
-const FIXED_MS: Partial<Record<TimeUnit, number>> = {
-  week: 7 * DAY_MS,
-  day: DAY_MS,
-  hour: 3_600_000,
-  minute: 60_000,
-  second: 1000,
-  millisecond: 1,
-};
-
-function add(time: Date, amount: number, unit: TimeUnit): Date {
-  switch (unit) {
-    case 'year':
-      return addMonths(time, amount * 12);
-    case 'quarter':
-      return addMonths(time, amount * 3);
-    case 'month':
-      return addMonths(time, amount);
-    case 'week':
-    case 'day':
-    case 'hour':
-    case 'minute':
-    case 'second':
-    case 'millisecond':
-      return new Date(time.getTime() + amount * (FIXED_MS[unit] ?? 1));
+/** A whole amount, a known unit and, when given, a known edge. */
+function checkRelative(rule: string, time: RelativeTime): void {
+  checkInteger(rule, time.amount, 'amount');
+  if (!(TimeUnitItems as readonly string[]).includes(time.unit)) {
+    failOption(rule, 'unit', `one of ${TimeUnitItems.join(', ')}`);
+  }
+  const edge = time.edge;
+  if (
+    edge !== undefined &&
+    !(
+      (TimeEdgeItems as readonly string[]).includes(edge[0]) &&
+      (TimeUnitItems as readonly string[]).includes(edge[1])
+    )
+  ) {
+    failOption(rule, 'edge', '[start or end, a unit]');
   }
 }
 
-/** The start of the unit that holds `time`, in UTC; weeks start on Monday (ISO). */
-function startOf(time: Date, unit: TimeUnit): Date {
-  const y = time.getUTCFullYear();
-  const m = time.getUTCMonth();
-  const d = time.getUTCDate();
-  switch (unit) {
-    case 'year':
-      return new Date(Date.UTC(y, 0, 1));
-    case 'quarter':
-      return new Date(Date.UTC(y, m - (m % 3), 1));
-    case 'month':
-      return new Date(Date.UTC(y, m, 1));
-    case 'week':
-      return new Date(Date.UTC(y, m, d - ((time.getUTCDay() + 6) % 7)));
-    case 'day':
-    case 'hour':
-    case 'minute':
-    case 'second':
-    case 'millisecond': {
-      const size = FIXED_MS[unit] ?? 1;
-      return new Date(Math.floor(time.getTime() / size) * size);
-    }
+/** A known part of a date. */
+function checkPart(rule: string, range: PartRange): void {
+  if (!(DatePartItems as readonly string[]).includes(range.part)) {
+    failOption(rule, 'part', `one of ${DatePartItems.join(', ')}`);
   }
 }
 
-/** The last millisecond of the unit that holds `time`, in UTC. */
-function endOf(time: Date, unit: TimeUnit): Date {
-  return new Date(add(startOf(time, unit), 1, unit).getTime() - 1);
-}
-
-/** The time `relative` points at, from `now`; `sign` -1 goes back. */
-function resolve(relative: RelativeTime, sign: 1 | -1, now: Date): Date {
-  const edge = relative.edge;
-  const base =
-    edge === undefined ? now : edge[0] === 'start' ? startOf(now, edge[1]) : endOf(now, edge[1]);
-  return add(base, sign * relative.amount, relative.unit);
-}
-
-/** The ISO week of the year (1-53) of a date. */
-function isoWeek(time: Date): number {
-  // The week of the Thursday of the date's week is the date's week (ISO 8601).
-  const day = (time.getUTCDay() + 6) % 7;
-  const thursday = Date.UTC(time.getUTCFullYear(), time.getUTCMonth(), time.getUTCDate() - day + 3);
-  const yearStart = Date.UTC(new Date(thursday).getUTCFullYear(), 0, 1);
-  return Math.floor((thursday - yearStart) / DAY_MS / 7) + 1;
-}
-
-/** A part of a date, in UTC. */
-function datePart(time: Date, part: DatePart): number {
-  const month = time.getUTCMonth();
-  switch (part) {
-    case 'year':
-      return time.getUTCFullYear();
-    case 'quarter':
-      return Math.floor(month / 3) + 1;
-    case 'month':
-      return month + 1;
-    case 'month-of-quarter':
-      return (month % 3) + 1;
-    case 'week':
-      return isoWeek(time);
-    case 'week-of-month':
-      return Math.ceil(time.getUTCDate() / 7);
-    case 'day':
-      return time.getUTCDate();
-    case 'day-of-week':
-      return ((time.getUTCDay() + 6) % 7) + 1;
-    case 'day-of-year':
-      return Math.floor((time.getTime() - Date.UTC(time.getUTCFullYear(), 0, 1)) / DAY_MS) + 1;
-    case 'hour':
-      return time.getUTCHours();
-    case 'minute':
-      return time.getUTCMinutes();
-    case 'second':
-      return time.getUTCSeconds();
-    case 'millisecond':
-      return time.getUTCMilliseconds();
-  }
+/** The time `relative` points at, from now; `sign` -1 goes back. */
+function resolve(relative: RelativeTime, sign: 1 | -1): Date {
+  return dateTool.resolve({ ...relative, amount: sign * relative.amount });
 }
 
 /** Whether a number meets a condition. */
@@ -239,11 +140,11 @@ export const MaxDate = defineValidator<Date>({
 export const After = defineValidator<RelativeTime>({
   fqn: 'leyyo.rule.After',
   validate: (time) => {
-    checkFinite('leyyo.rule.After', time.amount, 'amount');
+    checkRelative('leyyo.rule.After', time);
   },
   message: 'Must be {{after}} or later',
   check: (value, relative) => {
-    const after = resolve(relative, 1, new Date());
+    const after = resolve(relative, 1);
     return date((v) => v.getTime() >= after.getTime(), { after: after.toISOString() })(value);
   },
 });
@@ -255,11 +156,11 @@ export const After = defineValidator<RelativeTime>({
 export const Before = defineValidator<RelativeTime>({
   fqn: 'leyyo.rule.Before',
   validate: (time) => {
-    checkFinite('leyyo.rule.Before', time.amount, 'amount');
+    checkRelative('leyyo.rule.Before', time);
   },
   message: 'Must be {{before}} or earlier',
   check: (value, relative) => {
-    const before = resolve(relative, -1, new Date());
+    const before = resolve(relative, -1);
     return date((v) => v.getTime() <= before.getTime(), { before: before.toISOString() })(value);
   },
 });
@@ -267,15 +168,21 @@ export const Before = defineValidator<RelativeTime>({
 /** A date whose part meets the condition: `@InRange({ part: 'day-of-week', between: [1, 5] })`. */
 export const InRange = defineValidator<PartRange>({
   fqn: 'leyyo.rule.InRange',
+  validate: (range) => {
+    checkPart('leyyo.rule.InRange', range);
+  },
   message: 'Its {{part}} must meet the condition',
   check: (value, range) =>
-    date((v) => meets(datePart(v, range.part), range), { part: range.part })(value),
+    date((v) => meets(dateTool.part(v, range.part), range), { part: range.part })(value),
 });
 
 /** A date whose part does not meet the condition: `@NotInRange({ part: 'hour', between: [0, 6] })`. */
 export const NotInRange = defineValidator<PartRange>({
   fqn: 'leyyo.rule.NotInRange',
+  validate: (range) => {
+    checkPart('leyyo.rule.NotInRange', range);
+  },
   message: 'Its {{part}} must not meet the condition',
   check: (value, range) =>
-    date((v) => !meets(datePart(v, range.part), range), { part: range.part })(value),
+    date((v) => !meets(dateTool.part(v, range.part), range), { part: range.part })(value),
 });

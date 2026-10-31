@@ -55,6 +55,19 @@ validator in `@leyyo/rule-validator` or `@leyyo/rule-format` gets its method the
 - DTO classes are found by their FQN, not by a short name (leyyo/core resolves short names of
   registered types only).
 
+## Shared utilities (leyyo/util-mono)
+
+Done: the date math of `@After`, `@Before`, `@InRange` and `@NotInRange` is `dateTool` of
+`@leyyo/util-date` (same results as the old code on every unit, edge and part); `TimeUnit` and
+`DatePart` come from there. Amounts are whole numbers now (util-date refuses fractions).
+
+- Kept: `isEqual` (validator and pipe) and the natural order of `@Sort`.
+  `collection.isEqual` of `@leyyo/util-collection` differs: `5` and `5n` are not equal, instances
+  of a class without `@ItemKey` and typed arrays compare by their fields, two invalid dates are
+  equal. `collection.sort` orders texts by code point (`B` before `a`), not `localeCompare`, and
+  mixed kinds differently. `collection.unique` compares by `SameValueZero`, `@Unique` deeply.
+  They move when util-collection can do the same (asked of leyyo/util-mono).
+
 ## Open
 
 - `Multiply` and `Divide` are not idempotent. leyyo/core runs every pipe of a field once per

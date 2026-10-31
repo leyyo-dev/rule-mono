@@ -33,10 +33,33 @@ comes from `@leyyo/rule-zod`, a peer dependency of `@leyyo/rule-validator`.
   MAC, ISO durations, JWT, ...) when a use needs them.
 - For the documents, `z.toJSONSchema` can give the `json-schema` named properties of the zod ones.
 
+## Formats on the validator library
+
+Done: `@leyyo/rule-format` (`workspaces/format`) ports leyyo's old `type-format` as validators and
+pipes, on the `validator` library (the only package that installs it); zod where it has the check
+(Base64, hexadecimal, hashes, MAC addresses). It uses the JSON Schema helpers and `zodTest` of
+`@leyyo/rule-validator` through their `$leyyo` exports.
+
+- Left out: `Folder` (own path code, no library), `Utf8` (buffers), `LocaleDate` (free date
+  formats), until a use needs them.
+- A Turkish citizen number (TCKN) is not in the validator library; with format-based PII types
+  later.
+
+## Asserts
+
+Done: `@leyyo/rule-assert` (`workspaces/assert`) replaces leyyo's old `assert` with one chain on
+the types of leyyo/core (`parseInput` with a root `path`) and the validators (`checkRule`), both
+from leyyo/core 4.1.24. The rule steps in `src/rules.ts` are one method per validator; a new
+validator in `@leyyo/rule-validator` or `@leyyo/rule-format` gets its method there too.
+
+- DTO classes are found by their FQN, not by a short name (leyyo/core resolves short names of
+  registered types only).
+
 ## Open
 
 - `Multiply` and `Divide` are not idempotent. leyyo/core runs every pipe of a field once per
   `parseInput`, so they are safe on plain fields; a DTO inside a union may be visited for more
   than one member, so keep them off fields of such DTOs. No `idempotent` flag for now.
 - `Plus` and `Minus`: not ported until a use needs them.
+- `Escape` and `Unescape` of `@leyyo/rule-format` are not idempotent either, like `Multiply`.
 - `Substring` and `Extract` may change their own result again (`Substring({ start: 1 })`).

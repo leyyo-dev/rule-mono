@@ -1,0 +1,75 @@
+{
+  "name": "@leyyo/rule-assert",
+  "version": "4.1.15",
+  "description": "Chained asserts for the Leyyo platform on the types of @leyyo/core and the validators of leyyo/rule-mono: the same errors as DTO validation",
+  "keywords": [
+    "leyyo",
+    "rule",
+    "assert",
+    "validation",
+    "typescript",
+    "x-be-component",
+    "x-mr-child"
+  ],
+  "homepage": "https://github.com/leyyonet/rule-mono#readme",
+  "bugs": {
+    "url": "https://github.com/leyyonet/rule-mono/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/leyyonet/rule-mono.git",
+    "directory": "workspaces/assert"
+  },
+  "license": "ISC",
+  "author": {
+    "name": "Mustafa Yelmer"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "@leyyo/rule-mono": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "build": "npm run clean && npm run x:build && npm run x:assets",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --check .",
+    "format:fix": "prettier --write .",
+    "test:fix": "vitest run --update",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "check": "npm run x:type && npm run lint && npm run format && npm run test",
+    "fix": "npm run format:fix && npm run lint:fix",
+    "clean": "rimraf dist",
+    "clean:all": "rimraf dist",
+    "publish:npm": "npm run x:prepublish && npm publish --registry https://registry.npmjs.org",
+    "publish:verdaccio": "npm run x:prepublish && npm publish --registry http://localhost:4873",
+    "x:build": "tsc -p tsconfig.build.json",
+    "x:type": "tsc --noEmit",
+    "x:banner": "node ../../commands/readme-banner.cjs",
+    "x:assets": "node ../../commands/copy-assets.cjs",
+    "x:prepublish": "node ../../commands/git-clean.cjs && npm test && npm run build"
+  },
+  "peerDependencies": {
+    "@leyyo/core": "^4.1.24",
+    "@leyyo/rule-format": "^4.1.14",
+    "@leyyo/rule-validator": "^4.1.14",
+    "@leyyo/rule-zod": "^4.1.11"
+  },
+  "devDependencies": {
+    "@leyyo/core": "^4.1.24",
+    "@leyyo/rule-format": "*",
+    "@leyyo/rule-validator": "*",
+    "@leyyo/rule-zod": "*"
+  }
+}

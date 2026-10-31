@@ -36,6 +36,8 @@ registry). All workspaces share one version.
 | zod       | `workspaces/zod`       | `@leyyo/rule-zod`       | zod, the only copy; its issues as validation errors (`x-be-component`)    |
 | validator | `workspaces/validator` | `@leyyo/rule-validator` | validators of numbers, texts, lists, objects and dates (`x-be-component`) |
 | pipe      | `workspaces/pipe`      | `@leyyo/rule-pipe`      | pipes of numbers, texts, lists and objects (`x-be-component`)             |
+| format    | `workspaces/format`    | `@leyyo/rule-format`    | format validators and pipes on the validator library (`x-be-component`)   |
+| assert    | `workspaces/assert`    | `@leyyo/rule-assert`    | chained asserts on the types and validators (`x-be-component`)            |
 
 ## Commands
 

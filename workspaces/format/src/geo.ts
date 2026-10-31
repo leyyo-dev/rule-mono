@@ -1,0 +1,53 @@
+import { defineValidator } from '@leyyo/core';
+import { $leyyoByKind as byKind } from '@leyyo/rule-validator';
+import validator from 'validator';
+import { checkFlag } from './options.ts';
+
+/** Options of `@IsLatLong`. */
+export interface LatLongOptions {
+  /** Degrees, minutes and seconds (`41° 0′ 36″ N, 28° 58′ 48″ E`) instead of decimals; `false` by default. */
+  readonly dms?: boolean;
+}
+
+/**
+ * A latitude (`limit` 90) or longitude (180): a number from `-limit` to `limit`, or a text the
+ * validator library takes as one, checked as half of a point.
+ */
+function inRange(value: unknown, limit: 90 | 180): boolean {
+  if (typeof value === 'number') {
+    return Number.isFinite(value) && Math.abs(value) <= limit;
+  }
+  if (typeof value !== 'string' || value.includes(',')) {
+    return false;
+  }
+  return validator.isLatLong(limit === 90 ? `${value},0` : `0,${value}`);
+}
+
+/** A point as one text, latitude then longitude: `41.0082,28.9784`, `(41.0082, 28.9784)`. */
+export const IsLatLong = defineValidator<LatLongOptions | undefined>({
+  fqn: 'leyyo.rule.IsLatLong',
+  validate: (options) => {
+    checkFlag('leyyo.rule.IsLatLong', options?.dms, 'dms');
+  },
+  message: 'Must be a latitude and longitude',
+  check: (value, options) =>
+    typeof value === 'string' && validator.isLatLong(value, { checkDMS: options?.dms === true })
+      ? undefined
+      : {},
+});
+
+/** A latitude in decimal degrees, from -90 to 90, as a number or a text (`41.0082`). */
+export const IsLatitude = defineValidator({
+  fqn: 'leyyo.rule.IsLatitude',
+  message: 'Must be a latitude',
+  properties: byKind({ number: () => ({ minimum: -90, maximum: 90 }) }),
+  check: (value) => (inRange(value, 90) ? undefined : {}),
+});
+
+/** A longitude in decimal degrees, from -180 to 180, as a number or a text (`28.9784`). */
+export const IsLongitude = defineValidator({
+  fqn: 'leyyo.rule.IsLongitude',
+  message: 'Must be a longitude',
+  properties: byKind({ number: () => ({ minimum: -180, maximum: 180 }) }),
+  check: (value) => (inRange(value, 180) ? undefined : {}),
+});

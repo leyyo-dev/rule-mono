@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/rule-zod",
-  "version": "4.1.14",
+  "version": "4.1.15",
   "description": "zod for the Leyyo platform: one copy of zod, with its issues as validation errors of @leyyo/core",
   "keywords": [
     "leyyo",
@@ -64,9 +64,9 @@
     "zod": "^4.6.7"
   },
   "peerDependencies": {
-    "@leyyo/core": "^4.1.15"
+    "@leyyo/core": "^4.1.24"
   },
   "devDependencies": {
-    "@leyyo/core": "^4.1.15"
+    "@leyyo/core": "^4.1.24"
   }
 }

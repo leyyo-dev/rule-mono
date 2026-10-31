@@ -24,7 +24,9 @@
   "workspaces": [
     "workspaces/zod",
     "workspaces/validator",
-    "workspaces/pipe"
+    "workspaces/pipe",
+    "workspaces/format",
+    "workspaces/assert"
   ],
   "engines": {
     "node": ">=26"

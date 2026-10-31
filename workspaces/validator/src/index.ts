@@ -101,3 +101,14 @@ export {
   type LengthRange,
   type TrimSide,
 } from './string.ts';
+/**
+ * The JSON Schema helpers of the validators, for the other rule packages of leyyo/rule-mono
+ * (`@leyyo/rule-format`); applications never call them.
+ * @internal
+ */
+export { byKind as $leyyoByKind, partOf as $leyyoPartOf } from './json-schema.ts';
+/**
+ * The cached zod test of the validators, for the other rule packages of leyyo/rule-mono.
+ * @internal
+ */
+export { zodTest as $leyyoZodTest } from './zod-test.ts';

@@ -2,7 +2,9 @@
 
 Leyyo monorepo of the field rules: the validators and the pipes of DTO fields (the leyyo `mon`
 rule). `workspaces/zod` is `@leyyo/rule-zod` (the only package that installs `zod`),
-`workspaces/validator` is `@leyyo/rule-validator`, `workspaces/pipe` is `@leyyo/rule-pipe`;
+`workspaces/validator` is `@leyyo/rule-validator`, `workspaces/pipe` is `@leyyo/rule-pipe`,
+`workspaces/format` is `@leyyo/rule-format` (the only package that installs `validator`),
+`workspaces/assert` is `@leyyo/rule-assert` (chained asserts on the types and the validators);
 the root `workspaces` field lists them in build order. `commands/` holds shared scripts copied
 verbatim; never edit them.
 

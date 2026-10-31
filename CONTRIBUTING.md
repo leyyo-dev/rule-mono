@@ -5,8 +5,8 @@ rule). `workspaces/zod` is `@leyyo/rule-zod` (the only package that installs `zo
 `workspaces/validator` is `@leyyo/rule-validator`, `workspaces/pipe` is `@leyyo/rule-pipe`,
 `workspaces/format` is `@leyyo/rule-format` (the only package that installs `validator`),
 `workspaces/assert` is `@leyyo/rule-assert` (chained asserts on the types and the validators);
-the root `workspaces` field lists them in build order. `commands/` holds shared scripts copied
-verbatim; never edit them.
+the root `workspaces` field lists them in build order. The developer tools (bump, commit, publish,
+banner) come from the global leyyo CLI (`npm i -g @leyyo/cli-runner`); nothing a CI runs needs it.
 
 ## Dependencies
 
@@ -50,6 +50,7 @@ standard TC39 decorators, `@leyyo/core` imported first.
 
 ## Before committing
 
-`npm run check` must pass. Every commit raises the version, the same in every workspace: run
-`npm run version:bump`. The pre-commit hook refuses a commit whose version is not greater than the
-one in `HEAD`.
+`npm run check` must pass. Every commit raises the version, the same in every workspace:
+`leyyo commit "<message>"` raises the build number when needed (`leyyo bump minor` and the like
+for a bigger step). The pre-commit hook (`leyyo guard`) refuses a commit whose version is not
+greater than the one in `HEAD`.

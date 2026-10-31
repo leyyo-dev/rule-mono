@@ -36,7 +36,7 @@ pipeline of `@leyyo/core`. Each pipe runs in one mode:
 | `response`       | on the copy that is sent              | `ToJsonString`                       |
 
 ```bash
-npm install @leyyo/rule-pipe @leyyo/core
+npm install @leyyo/rule-pipe @leyyo/util-collection @leyyo/core
 ```
 
 ```ts

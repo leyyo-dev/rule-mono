@@ -1,0 +1,15 @@
+{
+  "leyyo.rule.zod.error": {
+    "custom": "Is not valid",
+    "invalid_element": "Has an invalid item",
+    "invalid_format": "Must be a valid {{format}}",
+    "invalid_key": "Has an invalid key",
+    "invalid_type": "Must be {{expected}}",
+    "invalid_union": "Matches none of the allowed forms",
+    "invalid_value": "Must be one of {{values}}",
+    "not_multiple_of": "Must be a multiple of {{divisor}}",
+    "too_big": "Must be at most {{maximum}}",
+    "too_small": "Must be at least {{minimum}}",
+    "unrecognized_keys": "Has unknown keys {{keys}}"
+  }
+}

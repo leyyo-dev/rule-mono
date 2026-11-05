@@ -1,7 +1,5 @@
-// @leyyo/core first: errors and the package guard come from it.
-import { packageGuard } from '@leyyo/core';
-
-packageGuard.register('@leyyo/rule-zod');
+// The guard comes first: a second copy of the package fails before any of its code runs.
+import './guard.ts';
 
 /** zod itself; import it from here, never from `zod`, so the process holds one copy. */
 export { z } from 'zod';

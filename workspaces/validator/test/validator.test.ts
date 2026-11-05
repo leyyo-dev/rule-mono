@@ -5,6 +5,7 @@ import {
   fieldsOf,
   packageGuard,
   parseInput,
+  registry,
   scopeNodeOf,
   ValidationError,
 } from '@leyyo/core';
@@ -82,6 +83,8 @@ import {
   SingleLine,
   StartsWith,
 } from '@leyyo/rule-validator';
+import * as rules from '@leyyo/rule-validator';
+import en from '../src/assets/i18n/en.json' with { type: 'json' };
 
 type FieldDecorator = (value: undefined, context: ClassFieldDecoratorContext) => void;
 
@@ -650,5 +653,25 @@ describe('[1.10] json schema', () => {
     }
     expect(parseInput<Tags>({ tags: ['abc', 'abcd'] }, Tags).tags).toEqual(['abc', 'abcd']);
     expect(() => parseInput({ tags: ['abc', 'ab'] }, Tags)).toThrow(ValidationError);
+  });
+});
+
+describe('[1.11] texts', () => {
+  const texts =
+    (en as Record<string, Record<string, string> | undefined>)['leyyo.rule.error'] ?? {};
+  const fqns = Object.values(rules)
+    .map((v) =>
+      typeof v === 'function'
+        ? registry.find<{ fqn: string; category: string }>(v as never)
+        : undefined,
+    )
+    .filter((d) => d?.category === 'validator')
+    .map((d) => String(d?.fqn));
+
+  it('[1.11.1] every validator has an en text under its name, and no text is left over', () => {
+    expect(fqns.length).toBeGreaterThan(0);
+    expect(Object.keys(texts).sort()).toEqual(
+      fqns.map((f) => f.slice(f.lastIndexOf('.') + 1)).sort(),
+    );
   });
 });

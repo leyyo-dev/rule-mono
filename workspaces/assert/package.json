@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/rule-assert",
-  "version": "4.1.19",
+  "version": "4.1.20",
   "description": "Chained asserts for the Leyyo platform on the types of @leyyo/core and the validators of leyyo/rule-mono: the same errors as DTO validation",
   "keywords": [
     "leyyo",
@@ -55,13 +55,13 @@
     "x:type": "tsc --noEmit"
   },
   "peerDependencies": {
-    "@leyyo/core": "^4.1.24",
+    "@leyyo/core": "^4.1.37",
     "@leyyo/rule-format": "^4.1.14",
     "@leyyo/rule-validator": "^4.1.14",
     "@leyyo/rule-zod": "^4.1.11"
   },
   "devDependencies": {
-    "@leyyo/core": "^4.1.24",
+    "@leyyo/core": "^4.1.37",
     "@leyyo/rule-format": "*",
     "@leyyo/rule-validator": "*",
     "@leyyo/rule-zod": "*"

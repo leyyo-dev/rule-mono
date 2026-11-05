@@ -86,6 +86,9 @@ class ProductDto {
   cannot express (words, lines, dates, classes, regular expressions with flags, values JSON cannot
   write) gives none.
 
+- Texts: `src/assets/i18n/en.json` holds the message of every validator under `leyyo.rule.error`, by
+  its name (`MinLength`), the key leyyo/core looks up for a broken rule (the leyyo `txt` rule).
+
 ## Coming from `@leyyo/validator-mfu`
 
 - `type/*` (`IsString`, `IsInteger`, ...) are gone: the field's type casts and checks.

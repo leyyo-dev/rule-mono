@@ -47,6 +47,10 @@ const order = validator.parse(Order, input); // z.output<typeof Order>
 | A `ZodError` caught elsewhere (e.g. from a library)   | `validator.convert(error)`                           |
 | Own error for a custom rule (`refine`, `superRefine`) | `validator.onCustomError(callback)`, once at startup |
 
+- Texts: `src/assets/i18n/en.json` holds a text per zod issue code under `leyyo.rule.zod.error`
+  (`too_small`), the key leyyo/core looks up for a violation `leyyo.rule.zod.<code>` (the leyyo
+  `txt` rule).
+
 ## Errors
 
 - A value that does not fit throws `ValidationError` of `@leyyo/core` (422) with one

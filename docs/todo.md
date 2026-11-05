@@ -68,6 +68,14 @@ Done: the date math of `@After`, `@Before`, `@InRange` and `@NotInRange` is `dat
   puts numbers before texts) and `@Unique` on `isEqual` (`collection.deepKey` makes two invalid
   dates one).
 
+## Texts
+
+Done: `src/assets/i18n/en.json` in rule-zod (a text per zod issue code, `leyyo.rule.zod.error`),
+rule-validator and rule-format (the message of every validator, `leyyo.rule.error`), each
+registered with `packageGuard.register(name, import.meta.url)` in `src/guard.ts`, with a test that
+every validator (or issue code) has its text. rule-pipe and rule-assert have no literals and only
+developer errors, so no texts. Other languages later.
+
 ## Open
 
 - `Multiply` and `Divide` are not idempotent. leyyo/core runs every pipe of a field once per

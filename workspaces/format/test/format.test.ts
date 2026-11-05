@@ -5,6 +5,7 @@ import {
   fieldsOf,
   packageGuard,
   parseInput,
+  registry,
   scopeNodeOf,
   ValidationError,
 } from '@leyyo/core';
@@ -47,6 +48,8 @@ import {
   Unescape,
   validator,
 } from '@leyyo/rule-format';
+import * as rules from '@leyyo/rule-format';
+import en from '../src/assets/i18n/en.json' with { type: 'json' };
 
 type FieldDecorator = (value: undefined, context: ClassFieldDecoratorContext) => void;
 
@@ -389,5 +392,25 @@ describe('[4.9] package', () => {
 
   it('[4.9.3] re-exports the validator library', () => {
     expect(validator.isEmail('a@b.co')).toBe(true);
+  });
+});
+
+describe('[4.10] texts', () => {
+  const texts =
+    (en as Record<string, Record<string, string> | undefined>)['leyyo.rule.error'] ?? {};
+  const fqns = Object.values(rules)
+    .map((v) =>
+      typeof v === 'function'
+        ? registry.find<{ fqn: string; category: string }>(v as never)
+        : undefined,
+    )
+    .filter((d) => d?.category === 'validator')
+    .map((d) => String(d?.fqn));
+
+  it('[4.10.1] every validator has an en text under its name, and no text is left over', () => {
+    expect(fqns.length).toBeGreaterThan(0);
+    expect(Object.keys(texts).sort()).toEqual(
+      fqns.map((f) => f.slice(f.lastIndexOf('.') + 1)).sort(),
+    );
   });
 });

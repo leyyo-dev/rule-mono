@@ -1,7 +1,5 @@
-// @leyyo/core first: it loads the Symbol.metadata polyfill the decorators below need.
-import { packageGuard } from '@leyyo/core';
-
-packageGuard.register('@leyyo/rule-format');
+// The guard comes first: a second copy of the package fails before any of its code runs.
+import './guard.ts';
 
 export { IsCountry, IsCurrency, IsLocale, type CountryOptions } from './code.ts';
 export { IsHexColor, IsRgbColor, type RgbColorOptions } from './color.ts';

@@ -84,6 +84,9 @@ class ReleaseDto {
 - The library itself is re-exported, the only copy in the process:
   `import { validator } from '@leyyo/rule-format'`. Applications never install `validator`.
 
+- Texts: `src/assets/i18n/en.json` holds the message of every validator under `leyyo.rule.error`, by
+  its name (`IsSemVer`), the key leyyo/core looks up for a broken rule (the leyyo `txt` rule).
+
 ## Coming from `@leyyo/type-format`
 
 - The formats are validators now, used next to the field's type (`@Field('text') @IsSemVer()`);

@@ -7,6 +7,7 @@ import {
   ValidationError,
 } from '@leyyo/core';
 import { validator, z } from '@leyyo/rule-zod';
+import en from '../src/assets/i18n/en.json' with { type: 'json' };
 
 /** The ValidationError a failing call throws. */
 function failure(fn: () => unknown): ValidationError {
@@ -123,5 +124,39 @@ describe('[3.3] convert and custom errors', () => {
     expect(() => {
       validator.onCustomError(() => undefined);
     }).toThrow(DeveloperError);
+  });
+});
+
+describe('[3.4] texts', () => {
+  it('[3.4.1] every issue code of zod has an en text', () => {
+    const texts = (en as Record<string, Record<string, string> | undefined>)[
+      'leyyo.rule.zod.error'
+    ];
+    expect(Object.keys(texts ?? {}).sort()).toEqual([
+      'custom',
+      'invalid_element',
+      'invalid_format',
+      'invalid_key',
+      'invalid_type',
+      'invalid_union',
+      'invalid_value',
+      'not_multiple_of',
+      'too_big',
+      'too_small',
+      'unrecognized_keys',
+    ]);
+  });
+
+  it('[3.4.2] the rules of the violations are the keys of the texts', () => {
+    const error = failure(() =>
+      validator.parse(z.object({ a: z.string().min(3) }).strict(), { a: 'x', b: 1 }),
+    );
+    const texts =
+      (en as Record<string, Record<string, string> | undefined>)['leyyo.rule.zod.error'] ?? {};
+    for (const item of error.items) {
+      const rule = String((item as RuleViolationError).params['rule']);
+      expect(rule.startsWith('leyyo.rule.zod.')).toBe(true);
+      expect(texts[rule.slice('leyyo.rule.zod.'.length)]).toBeTypeOf('string');
+    }
   });
 });

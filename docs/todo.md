@@ -6,7 +6,8 @@ Done with leyyo/core 4.1.15: every validator gives its `json-schema` part (`json
 mapping of leyyo/doc-mono's `docs/mfu-mapping.md`); `Default` and `ToJsonString` among the pipes.
 Every rule works on `self`, `items`, `keys` and `values`; none limits its scopes.
 
-- Later: `graphql` named properties, in the GraphQL phase.
+- GraphQL: no `graphql` named properties; leyyo/graphql-mono reads the `json-schema` parts
+  (decided 2026-11-06, its `docs/design.md`, "Rules and documents").
 - Waiting for leyyo/core: a pipe's mode chosen at use, as `dir` was (`@Trim({ mode: 'response' })`),
   if needed; nested scopes (items of items).
 

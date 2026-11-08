@@ -54,3 +54,45 @@ standard TC39 decorators, `@leyyo/core` imported first.
 `leyyo commit "<message>"` raises the build number when needed (`leyyo bump minor` and the like
 for a bigger step). The pre-commit hook (`leyyo guard`) refuses a commit whose version is not
 greater than the one in `HEAD`.
+
+## Notes from the todo (2026-11-09)
+
+### Named properties and scopes
+
+- GraphQL: no `graphql` named properties; leyyo/graphql-mono reads the `json-schema` parts
+  (decided 2026-11-06, its `docs/design.md`, "Rules and documents").
+
+### Validators on zod
+
+- On zod: `Min`, `Max`, `IsPositive`, `IsNegative`, `NotPositive`, `NotNegative`,
+  `IsDivisibleBy`, `IsEven` (numbers; bigints stay own code, zod takes no fractional limits for
+  them), `GreaterThan`, `GreaterThanOrEqualTo`, `LessThan`, `LessThanOrEqualTo` (when value and
+  limit are numbers), `MinLength`, `MaxLength`, `BetweenLength`, `Matches`, `StartsWith`,
+  `EndsWith`, `Contains`, `MinItems`, `MaxItems` (arrays and sets), `IsInstanceOf`, `MinDate`,
+  `MaxDate`.
+- What changed with zod: infinities fail the number rules; `IsDivisibleBy(0.1)` accepts `0.3`
+  (zod's `multipleOf` allows for float error). Test `[1.2.4]`.
+- Own code: negations, `Equals` and `IsIn` (`5` equals `5n` and objects compare deeply, which
+  `z.literal` does not), objects and maps, lines and words, relative dates, date parts,
+  comparisons of texts, dates and bigints.
+- Format validators on zod's formats: `IsUuid`, `IsIp`, `IsPhoneNumber` (E.164), `IsIsoDate`,
+  `IsIsoTime`, `IsIsoDateTime` (UTC; an offset with `{ offset: true }`). leyyo/core already has
+  `Email`, `Url`, `Host` and `Port`; they are not repeated here.
+- For the documents, `z.toJSONSchema` can give the `json-schema` named properties of the zod ones.
+
+### Asserts
+
+- A new validator in `@leyyo/rule-validator` or `@leyyo/rule-format` gets its method in
+  `src/rules.ts` of `@leyyo/rule-assert` too (one method per validator).
+- DTO classes are found by their FQN, not by a short name (leyyo/core resolves short names of
+  registered types only).
+
+### Shared utilities (leyyo/util-mono)
+
+- `isEqual` (validator and pipe) is `collection.isEqual` of `@leyyo/util-collection` 4.1.5 with
+  `shouldMatchBigint`, `shouldCompareInstancesByReference` and a `compare` for invalid dates
+  (only themselves); the same answers as the old code on every pair tried.
+- Kept: the natural order of `@Sort` (mixed kinds by `String()` and `localeCompare`;
+  util-collection puts numbers before texts) and `@Unique` on `isEqual` (`collection.deepKey`
+  makes two invalid dates one).
+- Amounts of the date rules are whole numbers (util-date refuses fractions).

@@ -1,4 +1,4 @@
-import { DeveloperError } from '@leyyo/core';
+import { DeveloperError, testResets } from '@leyyo/core';
 import { AssertChain } from './chain.ts';
 import { assertFailures, type AssertErrorHandler } from './failure.ts';
 
@@ -58,3 +58,8 @@ export const assert: Assert = Object.assign(
     },
   },
 );
+
+// Back to the start in a test: testResets.$testRun() of @leyyo/core.
+testResets.register('leyyo.rule-assert.assert', () => {
+  assert.$testReset();
+});

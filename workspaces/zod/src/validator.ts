@@ -5,6 +5,7 @@ import {
   ValidationError,
   type BaseError,
   type ErrorParams,
+  testResets,
 } from '@leyyo/core';
 import { z } from 'zod';
 
@@ -134,3 +135,8 @@ export class Validator {
 
 /** The validator of the process. */
 export const validator: Validator = new Validator();
+
+// Back to the start in a test: testResets.$testRun() of @leyyo/core.
+testResets.register('leyyo.rule-zod.validator', () => {
+  validator.$testReset();
+});

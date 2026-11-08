@@ -1,0 +1,5 @@
+{
+  "leyyo.rule.error": {
+    "UnsafeKeyError": "The request has a field name that is not allowed: {{key}}"
+  }
+}

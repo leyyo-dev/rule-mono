@@ -26,7 +26,8 @@
     "workspaces/validator",
     "workspaces/pipe",
     "workspaces/format",
-    "workspaces/assert"
+    "workspaces/assert",
+    "workspaces/sanitize"
   ],
   "engines": {
     "node": ">=26"

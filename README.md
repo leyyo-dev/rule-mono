@@ -31,13 +31,14 @@ The field rules of the Leyyo platform for Node.js: validators that check a DTO f
 that change it, run by the input pipeline of `@leyyo/core` (leyyo/common-mono, installed from the
 registry). All workspaces share one version.
 
-| Workspace | Folder                 | Package                 | What it is                                                                |
-| --------- | ---------------------- | ----------------------- | ------------------------------------------------------------------------- |
-| zod       | `workspaces/zod`       | `@leyyo/rule-zod`       | zod, the only copy; its issues as validation errors (`x-be-component`)    |
-| validator | `workspaces/validator` | `@leyyo/rule-validator` | validators of numbers, texts, lists, objects and dates (`x-be-component`) |
-| pipe      | `workspaces/pipe`      | `@leyyo/rule-pipe`      | pipes of numbers, texts, lists and objects (`x-be-component`)             |
-| format    | `workspaces/format`    | `@leyyo/rule-format`    | format validators and pipes on the validator library (`x-be-component`)   |
-| assert    | `workspaces/assert`    | `@leyyo/rule-assert`    | chained asserts on the types and validators (`x-be-component`)            |
+| Workspace | Folder                 | Package                 | What it is                                                                                  |
+| --------- | ---------------------- | ----------------------- | ------------------------------------------------------------------------------------------- |
+| zod       | `workspaces/zod`       | `@leyyo/rule-zod`       | zod, the only copy; its issues as validation errors (`x-be-component`)                      |
+| validator | `workspaces/validator` | `@leyyo/rule-validator` | validators of numbers, texts, lists, objects and dates (`x-be-component`)                   |
+| pipe      | `workspaces/pipe`      | `@leyyo/rule-pipe`      | pipes of numbers, texts, lists and objects (`x-be-component`)                               |
+| sanitize  | `workspaces/sanitize`  | `@leyyo/rule-sanitize`  | `@SanitizeHtml` (sanitize-html) and `@NoOperators` (`$` and dotted keys) (`x-be-component`) |
+| format    | `workspaces/format`    | `@leyyo/rule-format`    | format validators and pipes on the validator library (`x-be-component`)                     |
+| assert    | `workspaces/assert`    | `@leyyo/rule-assert`    | chained asserts on the types and validators (`x-be-component`)                              |
 
 ## Commands
 

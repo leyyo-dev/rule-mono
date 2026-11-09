@@ -83,6 +83,8 @@ export class Validator {
     if (!(error instanceof z.ZodError)) {
       throw new DeveloperError('leyyo.rule.zod.not-zod-error', 'convert takes only a ZodError', {
         type: typeof error,
+        hint: 'convert turns the issues of a ZodError into a ValidationError; other errors have no issues to turn.',
+        fix: 'Convert only a ZodError and rethrow the rest: if (e instanceof z.ZodError) throw validator.convert(e); throw e;',
       });
     }
     return ValidationError.of(error.issues.map((i) => this._violationOf(i)));
@@ -97,6 +99,10 @@ export class Validator {
       throw new DeveloperError(
         'leyyo.rule.zod.custom-error-set',
         'onCustomError is called once, at startup',
+        {
+          hint: 'One callback decides the error of every failed custom rule, so a second call would silently replace the first.',
+          fix: 'Call validator.onCustomError(callback) once at startup, and handle every custom rule in that callback (return undefined for the default).',
+        },
       );
     }
     this._onCustom = callback;

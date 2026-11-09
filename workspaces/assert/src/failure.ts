@@ -39,10 +39,17 @@ class AssertFailures {
   /** Sets the handler once; a second call is a mistake in the setup. */
   set(handler: AssertErrorHandler): void {
     if (typeof handler !== 'function') {
-      throw new DeveloperError('leyyo.rule.assert.invalid-handler', { expected: 'a function' });
+      throw new DeveloperError('leyyo.rule.assert.invalid-handler', {
+        expected: 'a function',
+        hint: 'assert.onError calls the handler with the ValidationError and what failed, so it takes a function.',
+        fix: 'assert.onError((error, failure) => { throw new OrderInputError({ field: failure.name }); });',
+      });
     }
     if (this._handler !== undefined) {
-      throw new DeveloperError('leyyo.rule.assert.handler-set');
+      throw new DeveloperError('leyyo.rule.assert.handler-set', {
+        hint: 'One handler decides the error of every failed assert, so a second call would silently replace the first.',
+        fix: 'Call assert.onError(handler) once at startup and decide every case in that handler; tests remove it with assert.$testReset().',
+      });
     }
     this._handler = handler;
   }
@@ -70,6 +77,8 @@ class AssertFailures {
         }
         return DeveloperError.from(e, 'The handler of assert.onError threw a native error', {
           $code: 'leyyo.rule.assert.native-error',
+          hint: 'The handler throws an error of the platform, a BaseError subclass, so handlers and logs treat it like any other.',
+          fix: 'Throw a class that extends BaseError: throw new OrderInputError({ field: failure.name }); or return without throwing to keep the ValidationError.',
         });
       }
     }
@@ -91,6 +100,8 @@ class AssertFailures {
       kind: failure.kind,
       ...(failure.rule === undefined ? {} : { rule: failure.rule }),
       ...(failure.type === undefined ? {} : { type: failure.type }),
+      hint: 'assert.dev checks a value the code or its setup made, so a failed step is a mistake in the code, not in the input.',
+      fix: 'The cause (a ValidationError) names the path and the broken rule: correct the code or the setup that made the value; use assert(...) instead when the value comes from outside.',
     });
     error.$causes.push(
       ValidationError.of(problems, failure.name === undefined ? {} : { name: failure.name }),

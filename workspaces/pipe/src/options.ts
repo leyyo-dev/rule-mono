@@ -6,7 +6,25 @@ import { DeveloperError } from '@leyyo/core';
  * instead of failing every value.
  */
 export function failOption(rule: string, option: string, expected: string): never {
-  throw new DeveloperError('leyyo.rule.invalid-option', { rule, option, expected });
+  throw new DeveloperError('leyyo.rule.invalid-option', {
+    rule,
+    option,
+    expected,
+    ...optionGuide(rule, option, expected),
+  });
+}
+
+/** The hint and the fix of a wrong option of `rule`. */
+function optionGuide(
+  rule: string,
+  option: string,
+  expected: string,
+): { hint: string; fix: string } {
+  const short = rule.slice(rule.lastIndexOf('.') + 1);
+  return {
+    hint: `${short} checks its options where it is used, so a wrong ${option} fails when the class is defined, not on every value.`,
+    fix: `Give ${short} ${expected} as its ${option} where it is used.`,
+  };
 }
 
 /** A count or a length: an integer, 0 or more. */

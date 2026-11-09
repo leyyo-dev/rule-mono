@@ -34,6 +34,8 @@ function checkKey(key: unknown): void {
   if (typeof key !== 'string' || key.length === 0) {
     throw new DeveloperError('leyyo.rule.assert.invalid-key', {
       expected: 'a developer error key',
+      hint: 'assert.dev throws a DeveloperError with this key, so the key is a non-empty text.',
+      fix: "Pass the key first: assert.dev('sales.order.invalid-limit', limit, 'limit').integer();",
     });
   }
 }

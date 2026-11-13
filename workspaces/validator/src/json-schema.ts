@@ -108,6 +108,26 @@ export function byKind<O>(parts: KindParts<O>): { readonly 'json-schema': RulePr
   };
 }
 
+/**
+ * The `sample` property of a rule: values a document may show for a field it is used on, by the
+ * kind of value the field has (`samples({ string: () => ['TR'] })`), read as `{ values }` by
+ * `SampleBuilder` of `@leyyo/doc`. Every value passes the rule with its options; reserved and
+ * test values only (`example.com`, test card numbers), never real data. Spread it next to the
+ * `json-schema` property: `properties: { ...byKind({ ... }), ...samples({ ... }) }`.
+ */
+export function samples<O>(
+  values: Partial<Record<ValueKind, (options: O) => readonly unknown[]>>,
+): {
+  readonly sample: RuleProperty<O>;
+} {
+  return {
+    sample: (options: O, ctx: RulePropertyContext) => {
+      const given = values[kindOf(ctx.node)]?.(options) ?? [];
+      return given.length === 0 ? undefined : { values: given };
+    },
+  };
+}
+
 /** The named properties of a rule with one JSON Schema part, whatever the value is. */
 export function always<O>(part: (options: O) => SchemaPart | undefined): {
   readonly 'json-schema': RuleProperty<O>;

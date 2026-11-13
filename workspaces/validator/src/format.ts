@@ -1,7 +1,7 @@
 import { defineValidator } from '@leyyo/core';
 import { z } from '@leyyo/rule-zod';
 import { failOption } from './options.ts';
-import { byKind, partOf } from './json-schema.ts';
+import { byKind, partOf, samples } from './json-schema.ts';
 import { passes, zodTest } from './zod-test.ts';
 
 /** Options of `@IsIban`. */
@@ -114,6 +114,23 @@ const ipSchemaOf = (options: IpOptions | undefined): z.ZodType => {
 const isoDateTimeSchemaOf = (options: IsoDateTimeOptions | undefined): z.ZodType =>
   z.iso.datetime({ offset: options?.offset === true });
 
+/** Example IBANs that banks publish for tests; none is an account. */
+const SAMPLE_IBANS = [
+  'TR330006100519786457841326',
+  'DE89370400440532013000',
+  'GB82WEST12345698765432',
+  'NL91ABNA0417164300',
+];
+
+/** Two UUIDs of a version (4 by default), with the variant of RFC 9562. */
+const sampleUuidsOf = (options: UuidOptions | undefined): readonly string[] => {
+  const version = String(options?.version ?? 4);
+  return [
+    `3f2b8c1e-9d4a-${version}c7e-8b21-5a6d0e9f4c13`,
+    `a71e0c52-4b3f-${version}e98-9a10-2c4d6e8f0b17`,
+  ];
+};
+
 const uuidOf = zodTest(uuidSchemaOf);
 const ipOf = zodTest(ipSchemaOf);
 const isoDateTimeOf = zodTest(isoDateTimeSchemaOf);
@@ -131,9 +148,12 @@ export const IsUuid = defineValidator<UuidOptions | undefined>({
     checkUuidVersion('leyyo.rule.IsUuid', options);
   },
   message: 'Must be a UUID',
-  properties: byKind({
-    string: (options: UuidOptions | undefined) => partOf(uuidSchemaOf(options)),
-  }),
+  properties: {
+    ...byKind({
+      string: (options: UuidOptions | undefined) => partOf(uuidSchemaOf(options)),
+    }),
+    ...samples({ string: sampleUuidsOf }),
+  },
   check: (value, options) =>
     uuidOf(value, options) ? undefined : options?.version === undefined ? {} : { ...options },
 });
@@ -149,7 +169,16 @@ export const IsIp = defineValidator<IpOptions | undefined>({
     checkIpVersion('leyyo.rule.IsIp', options);
   },
   message: 'Must be an IP address',
-  properties: byKind({ string: (options: IpOptions | undefined) => partOf(ipSchemaOf(options)) }),
+  properties: {
+    ...byKind({ string: (options: IpOptions | undefined) => partOf(ipSchemaOf(options)) }),
+    // The documentation ranges of RFC 5737 and RFC 3849.
+    ...samples({
+      string: (options: IpOptions | undefined) =>
+        ['192.0.2.10', '198.51.100.7', '2001:db8::1', '2001:db8::8a2e:370:7334'].filter((ip) =>
+          ipOf(ip, options),
+        ),
+    }),
+  },
   check: (value, options) =>
     ipOf(value, options) ? undefined : options?.version === undefined ? {} : { ...options },
 });
@@ -162,7 +191,11 @@ export const IsIp = defineValidator<IpOptions | undefined>({
 export const IsPhoneNumber = defineValidator({
   fqn: 'leyyo.rule.IsPhoneNumber',
   message: 'Must be a phone number in the E.164 form',
-  properties: byKind({ string: () => partOf(E164) }),
+  properties: {
+    ...byKind({ string: () => partOf(E164) }),
+    // Numbers kept for fiction: 555-01xx in North America, 020 7946 0xxx in London.
+    ...samples({ string: () => ['+15555550123', '+442079460321'] }),
+  },
   check: (value) => (passes(E164, value) ? undefined : {}),
 });
 
@@ -170,7 +203,10 @@ export const IsPhoneNumber = defineValidator({
 export const IsIsoDate = defineValidator({
   fqn: 'leyyo.rule.IsIsoDate',
   message: 'Must be a date as YYYY-MM-DD',
-  properties: byKind({ string: () => partOf(ISO_DATE) }),
+  properties: {
+    ...byKind({ string: () => partOf(ISO_DATE) }),
+    ...samples({ string: () => ['2026-01-15', '2026-03-02'] }),
+  },
   check: (value) => (passes(ISO_DATE, value) ? undefined : {}),
 });
 
@@ -181,7 +217,10 @@ export const IsIsoDate = defineValidator({
 export const IsIsoTime = defineValidator({
   fqn: 'leyyo.rule.IsIsoTime',
   message: 'Must be a time as HH:MM:SS',
-  properties: byKind({ string: () => partOf(ISO_TIME) }),
+  properties: {
+    ...byKind({ string: () => partOf(ISO_TIME) }),
+    ...samples({ string: () => ['09:30:00', '13:45:10'] }),
+  },
   check: (value) => (passes(ISO_TIME, value) ? undefined : {}),
 });
 
@@ -196,9 +235,12 @@ export const IsIsoDateTime = defineValidator<IsoDateTimeOptions | undefined>({
     checkOffset('leyyo.rule.IsIsoDateTime', options);
   },
   message: 'Must be a date and time as ISO 8601 in UTC',
-  properties: byKind({
-    string: (options: IsoDateTimeOptions | undefined) => partOf(isoDateTimeSchemaOf(options)),
-  }),
+  properties: {
+    ...byKind({
+      string: (options: IsoDateTimeOptions | undefined) => partOf(isoDateTimeSchemaOf(options)),
+    }),
+    ...samples({ string: () => ['2026-01-15T09:30:00Z', '2026-03-02T13:45:10Z'] }),
+  },
   check: (value, options) => (isoDateTimeOf(value, options) ? undefined : {}),
 });
 
@@ -213,7 +255,16 @@ export const IsIban = defineValidator<IbanOptions | undefined>({
     checkCountries('leyyo.rule.IsIban', options);
   },
   message: 'Must be an IBAN',
-  properties: byKind({ string: () => ({ pattern: IBAN.source }) }),
+  properties: {
+    ...byKind({ string: () => ({ pattern: IBAN.source }) }),
+    ...samples({
+      string: (options: IbanOptions | undefined) =>
+        SAMPLE_IBANS.filter(
+          (iban) =>
+            options?.countries === undefined || options.countries.includes(iban.slice(0, 2)),
+        ),
+    }),
+  },
   check: (value, options) => {
     if (typeof value !== 'string' || !IBAN.test(value) || !ibanChecksumOk(value)) {
       return {};
@@ -232,7 +283,11 @@ export const IsIban = defineValidator<IbanOptions | undefined>({
 export const IsCardNumber = defineValidator({
   fqn: 'leyyo.rule.IsCardNumber',
   message: 'Must be a card number',
-  properties: byKind({ string: () => ({ pattern: '^\\d{12,19}$' }) }),
+  properties: {
+    ...byKind({ string: () => ({ pattern: '^\\d{12,19}$' }) }),
+    // The test numbers card schemes publish.
+    ...samples({ string: () => ['4111111111111111', '5555555555554444'] }),
+  },
   check: (value) =>
     typeof value === 'string' && /^\d{12,19}$/.test(value) && luhnOk(value) ? undefined : {},
 });

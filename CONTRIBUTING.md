@@ -39,6 +39,12 @@ standard TC39 decorators, `@leyyo/core` imported first.
   `z.toJSONSchema` (`partOf`). What JSON Schema cannot say gives `undefined`, never a keyword of
   its own. A pattern is tested with the `u` flag. The tests check that a pattern agrees with the
   validator.
+- A format validator also gives sample values for API documents as the named property `sample`
+  (`samples({ string: (options) => [...] })` of `json-schema.ts`, read as `{ values }` by
+  `SampleBuilder` of `@leyyo/doc`): values that pass it with its options (filter them by the
+  options when they matter), reserved or published test values only (`example.com`, test IBANs
+  and card numbers, documentation IP ranges), never real data. The tests check that every sample
+  passes its validator.
 - Every package registers itself with `packageGuard` of `@leyyo/core` in its `index.ts`.
 - Dates are UTC; weeks are ISO (Monday first).
 - FQNs are `leyyo.rule.<Name>`; the FQN tells a violation apart and is its i18n key.

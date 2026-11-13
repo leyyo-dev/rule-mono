@@ -2,6 +2,7 @@ import { defineValidator } from '@leyyo/core';
 import {
   $leyyoByKind as byKind,
   $leyyoPartOf as partOf,
+  $leyyoSamples as samples,
   $leyyoZodTest as zodTest,
 } from '@leyyo/rule-validator';
 import { z } from '@leyyo/rule-zod';
@@ -86,6 +87,34 @@ const fqdnOf = (options: FqdnOptions | undefined): validator.IsFQDNOptions => ({
   allow_wildcard: options?.allowWildcard ?? false,
 });
 
+/** The number of bytes of a hash of each algorithm. */
+const HASH_BYTES: Readonly<Record<HashAlgorithm, number>> = {
+  md5: 16,
+  sha1: 20,
+  sha256: 32,
+  sha384: 48,
+  sha512: 64,
+};
+
+/** A made-up hash of the length and encoding of `options`. */
+function sampleHashOf(options: HashOptions): string {
+  const bytes = Array.from(
+    { length: HASH_BYTES[options.algorithm] },
+    (_, i) => (i * 37 + 11) % 256,
+  );
+  const encoding = options.encoding ?? 'hex';
+  if (encoding === 'hex') {
+    return bytes.map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  const base64 = btoa(String.fromCharCode(...bytes));
+  return encoding === 'base64'
+    ? base64
+    : base64.replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
+}
+
+/** Passport numbers of the forms of a few countries; `@IsPassportNumber` keeps the fitting ones. */
+const SAMPLE_PASSPORTS = ['U12345678', '123456789', 'C01X00T47', '12AB34567', 'AB1234567'];
+
 const hashOf = zodTest(hashSchemaOf);
 const macOf = zodTest(macSchemaOf);
 const mongoId = onText((t) => validator.isMongoId(t));
@@ -115,7 +144,10 @@ export const IsHash = defineValidator<HashOptions>({
     checkOneOf(rule, options.encoding, 'encoding', HASH_ENCODINGS);
   },
   message: 'Must be a {{algorithm}} hash',
-  properties: byKind({ string: (options: HashOptions) => partOf(hashSchemaOf(options)) }),
+  properties: {
+    ...byKind({ string: (options: HashOptions) => partOf(hashSchemaOf(options)) }),
+    ...samples({ string: (options: HashOptions) => [sampleHashOf(options)] }),
+  },
   check: (value, options) => (hashOf(value, options) ? undefined : { ...options }),
 });
 
@@ -123,7 +155,10 @@ export const IsHash = defineValidator<HashOptions>({
 export const IsMongoId = defineValidator({
   fqn: 'leyyo.rule.IsMongoId',
   message: 'Must be a MongoDB ObjectId',
-  properties: byKind({ string: () => ({ pattern: '^[0-9a-fA-F]{24}$' }) }),
+  properties: {
+    ...byKind({ string: () => ({ pattern: '^[0-9a-fA-F]{24}$' }) }),
+    ...samples({ string: () => ['507f1f77bcf86cd799439011', '65a1b2c3d4e5f60718293a4b'] }),
+  },
   check: (value) => (mongoId(value) ? undefined : {}),
 });
 
@@ -131,6 +166,7 @@ export const IsMongoId = defineValidator({
 export const IsSemVer = defineValidator({
   fqn: 'leyyo.rule.IsSemVer',
   message: 'Must be a semantic version',
+  properties: samples({ string: () => ['1.2.3', '2.0.0-beta.1'] }),
   check: (value) => (semVer(value) ? undefined : {}),
 });
 
@@ -141,6 +177,7 @@ export const IsSemVer = defineValidator({
 export const IsMimeType = defineValidator({
   fqn: 'leyyo.rule.IsMimeType',
   message: 'Must be a MIME type',
+  properties: samples({ string: () => ['application/json', 'image/png'] }),
   check: (value) => (mimeType(value) ? undefined : {}),
 });
 
@@ -148,6 +185,7 @@ export const IsMimeType = defineValidator({
 export const IsIsrc = defineValidator({
   fqn: 'leyyo.rule.IsIsrc',
   message: 'Must be an ISRC',
+  properties: samples({ string: () => ['USRC17607839', 'GBAYE0601498'] }),
   check: (value) => (isrc(value) ? undefined : {}),
 });
 
@@ -158,6 +196,7 @@ export const IsIssn = defineValidator<IssnOptions | undefined>({
     checkFlags('leyyo.rule.IsIssn', options, ['requireHyphen', 'caseSensitive']);
   },
   message: 'Must be an ISSN',
+  properties: samples({ string: () => ['0378-5955', '2049-3630'] }),
   check: (value, options) =>
     typeof value === 'string' &&
     validator.isISSN(value, {
@@ -178,6 +217,13 @@ export const IsImei = defineValidator<ImeiOptions | undefined>({
     checkFlags('leyyo.rule.IsImei', options, ['allowHyphens']);
   },
   message: 'Must be an IMEI',
+  // The examples of the IMEI format; no device has them.
+  properties: samples({
+    string: (options: ImeiOptions | undefined) =>
+      ['490154203237518', '356938035643809', '49-015420-323751-8', '35-693803-564380-9'].filter(
+        (imei) => validator.isIMEI(imei, { allow_hyphens: options?.allowHyphens === true }),
+      ),
+  }),
   check: (value, options) =>
     typeof value === 'string' &&
     validator.isIMEI(value, { allow_hyphens: options?.allowHyphens === true })
@@ -192,9 +238,12 @@ export const IsImei = defineValidator<ImeiOptions | undefined>({
 export const IsBic = defineValidator({
   fqn: 'leyyo.rule.IsBic',
   message: 'Must be a BIC',
-  properties: byKind({
-    string: () => ({ pattern: '^[A-Za-z]{6}[A-Za-z0-9]{2}([A-Za-z0-9]{3})?$' }),
-  }),
+  properties: {
+    ...byKind({
+      string: () => ({ pattern: '^[A-Za-z]{6}[A-Za-z0-9]{2}([A-Za-z0-9]{3})?$' }),
+    }),
+    ...samples({ string: () => ['DEUTDEFF', 'TCZBTR2AXXX'] }),
+  },
   check: (value) => (bic(value) ? undefined : {}),
 });
 
@@ -214,6 +263,10 @@ export const IsPassportNumber = defineValidator<PassportOptions>({
     }
   },
   message: 'Must be a passport number of {{country}}',
+  properties: samples({
+    string: (options: PassportOptions) =>
+      SAMPLE_PASSPORTS.filter((p) => validator.isPassportNumber(p, options.country)),
+  }),
   check: (value, options) =>
     typeof value === 'string' && validator.isPassportNumber(value, options.country)
       ? undefined
@@ -236,13 +289,16 @@ export const IsFqdn = defineValidator<FqdnOptions | undefined>({
     ]);
   },
   message: 'Must be a domain name',
-  properties: byKind({
-    // `hostname` of JSON Schema allows neither underscores nor wildcards.
-    string: (options: FqdnOptions | undefined) =>
-      options?.allowUnderscores === true || options?.allowWildcard === true
-        ? undefined
-        : { format: 'hostname' },
-  }),
+  properties: {
+    ...byKind({
+      // `hostname` of JSON Schema allows neither underscores nor wildcards.
+      string: (options: FqdnOptions | undefined) =>
+        options?.allowUnderscores === true || options?.allowWildcard === true
+          ? undefined
+          : { format: 'hostname' },
+    }),
+    ...samples({ string: () => ['api.example.com', 'shop.example.org'] }),
+  },
   check: (value, options) =>
     typeof value === 'string' && validator.isFQDN(value, fqdnOf(options)) ? undefined : {},
 });
@@ -257,8 +313,16 @@ export const IsMacAddress = defineValidator<MacOptions | undefined>({
     checkOneOf('leyyo.rule.IsMacAddress', options?.delimiter, 'delimiter', [':', '-']);
   },
   message: 'Must be a MAC address',
-  properties: byKind({
-    string: (options: MacOptions | undefined) => partOf(macSchemaOf(options)),
-  }),
+  properties: {
+    ...byKind({
+      string: (options: MacOptions | undefined) => partOf(macSchemaOf(options)),
+    }),
+    ...samples({
+      string: (options: MacOptions | undefined) =>
+        ['00:1a:2b:3c:4d:5e', '02:00:5e:10:00:01'].map((m) =>
+          m.replaceAll(':', options?.delimiter ?? ':'),
+        ),
+    }),
+  },
   check: (value, options) => (macOf(value, options) ? undefined : {}),
 });

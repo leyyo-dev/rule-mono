@@ -104,7 +104,11 @@ export {
  * (`@leyyo/rule-format`); applications never call them.
  * @internal
  */
-export { byKind as $leyyoByKind, partOf as $leyyoPartOf } from './json-schema.ts';
+export {
+  byKind as $leyyoByKind,
+  partOf as $leyyoPartOf,
+  samples as $leyyoSamples,
+} from './json-schema.ts';
 /**
  * The cached zod test of the validators, for the other rule packages of leyyo/rule-mono.
  * @internal

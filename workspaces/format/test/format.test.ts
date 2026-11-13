@@ -414,3 +414,114 @@ describe('[4.10] texts', () => {
     );
   });
 });
+
+/** The `sample` values of a rule on a field of `type`, and whether each passes the rule there. */
+function checkedSamples(
+  rule: FieldDecorator,
+  type: string,
+): { readonly values: readonly unknown[]; readonly failing: readonly unknown[] } {
+  class Probe {
+    @Field(type) @rule value: unknown;
+  }
+  const [field] = fieldsOf(Probe);
+  const found = field?.validators[0];
+  if (field === undefined || found === undefined) {
+    throw new TypeError('no validator');
+  }
+  const given = found.spec.properties?.['sample']?.(found.options, {
+    direction: 'input',
+    owner: Probe,
+    field: 'value',
+    scope: found.scope,
+    node: field.node,
+  });
+  const values = Array.isArray(given?.['values']) ? (given['values'] as unknown[]) : [];
+  const failing = values.filter((value) => {
+    try {
+      parseInput<Probe>({ value }, Probe);
+      return false;
+    } catch (e) {
+      if (e instanceof ValidationError) {
+        return true;
+      }
+      throw e;
+    }
+  });
+  return { values, failing };
+}
+
+describe('[4.11] samples', () => {
+  it('[4.11.1] every sample of a rule passes the rule with its options', () => {
+    const cases: [FieldDecorator, string][] = [
+      [IsLocale(), 'text'],
+      [IsCountry(), 'text'],
+      [IsCountry({ alpha: 3 }), 'text'],
+      [IsCurrency(), 'text'],
+      [IsHexColor(), 'text'],
+      [IsRgbColor(), 'text'],
+      [IsRgbColor({ percent: false }), 'text'],
+      [IsLatLong(), 'text'],
+      [IsLatitude(), 'number'],
+      [IsLatitude(), 'text'],
+      [IsLongitude(), 'number'],
+      [IsLongitude(), 'text'],
+      [IsBase32(), 'text'],
+      [IsBase32({ crockford: true }), 'text'],
+      [IsBase58(), 'text'],
+      [IsBase64(), 'text'],
+      [IsBase64({ urlSafe: true }), 'text'],
+      [IsHexadecimal(), 'text'],
+      [IsDataUri(), 'text'],
+      [IsHash({ algorithm: 'md5' }), 'text'],
+      [IsHash({ algorithm: 'sha1', encoding: 'base64' }), 'text'],
+      [IsHash({ algorithm: 'sha256', encoding: 'base64url' }), 'text'],
+      [IsHash({ algorithm: 'sha384' }), 'text'],
+      [IsHash({ algorithm: 'sha512', encoding: 'base64' }), 'text'],
+      [IsMongoId(), 'text'],
+      [IsSemVer(), 'text'],
+      [IsMimeType(), 'text'],
+      [IsIsrc(), 'text'],
+      [IsIssn(), 'text'],
+      [IsIssn({ requireHyphen: true, caseSensitive: true }), 'text'],
+      [IsImei(), 'text'],
+      [IsImei({ allowHyphens: true }), 'text'],
+      [IsBic(), 'text'],
+      [IsPassportNumber({ country: 'TR' }), 'text'],
+      [IsPassportNumber({ country: 'US' }), 'text'],
+      [IsPassportNumber({ country: 'DE' }), 'text'],
+      [IsFqdn(), 'text'],
+      [IsFqdn({ allowWildcard: true }), 'text'],
+      [IsMacAddress(), 'text'],
+      [IsMacAddress({ delimiter: '-' }), 'text'],
+      [IsAlpha(), 'text'],
+      [IsAlpha({ locale: 'tr-TR' }), 'text'],
+      [IsAlphanumeric(), 'text'],
+      [IsAscii(), 'text'],
+      [IsMultibyte(), 'text'],
+      [IsLowercase(), 'text'],
+      [IsUppercase(), 'text'],
+      [IsDigits(), 'text'],
+      [IsDecimal(), 'text'],
+      [IsDecimal({ locale: 'tr-TR' }), 'text'],
+      [IsDecimal({ maxDecimals: 1 }), 'text'],
+      [IsByteLength({ min: 10 }), 'text'],
+      [IsByteLength({ max: 4 }), 'text'],
+    ];
+    // Each case by its index: one without samples, or with samples that fail.
+    const wrong = cases.flatMap(([rule, type], index) => {
+      const { values, failing } = checkedSamples(rule, type);
+      return values.length === 0 || failing.length > 0 ? [{ index, failing }] : [];
+    });
+    expect(wrong).toEqual([]);
+  });
+
+  it('[4.11.2] samples follow the options and the kind of the value', () => {
+    expect(checkedSamples(IsCountry({ alpha: 3 }), 'text').values).toEqual(['TUR', 'DEU', 'USA']);
+    expect(checkedSamples(IsLatitude(), 'number').values).toEqual([41.0082, 39.9334]);
+    expect(checkedSamples(IsMacAddress({ delimiter: '-' }), 'text').values).toEqual([
+      '00-1a-2b-3c-4d-5e',
+      '02-00-5e-10-00-01',
+    ]);
+    expect(checkedSamples(IsLatLong({ dms: true }), 'text').values).toEqual([]);
+  });
+});

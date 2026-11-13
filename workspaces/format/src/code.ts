@@ -1,5 +1,5 @@
 import { defineValidator } from '@leyyo/core';
-import { $leyyoByKind as byKind } from '@leyyo/rule-validator';
+import { $leyyoByKind as byKind, $leyyoSamples as samples } from '@leyyo/rule-validator';
 import validator from 'validator';
 import { checkOneOf } from './options.ts';
 import { onText } from './text-test.ts';
@@ -19,6 +19,7 @@ const isCurrency = onText((t) => validator.isISO4217(t));
 export const IsLocale = defineValidator({
   fqn: 'leyyo.rule.IsLocale',
   message: 'Must be a locale',
+  properties: samples({ string: () => ['en-US', 'tr-TR', 'de-DE'] }),
   check: (value) => (isLocale(value) ? undefined : {}),
 });
 
@@ -32,11 +33,17 @@ export const IsCountry = defineValidator<CountryOptions | undefined>({
     checkOneOf('leyyo.rule.IsCountry', options?.alpha, 'alpha', [2, 3]);
   },
   message: 'Must be a country code',
-  properties: byKind({
-    string: (options: CountryOptions | undefined) => ({
-      pattern: `^[A-Za-z]{${String(options?.alpha ?? 2)}}$`,
+  properties: {
+    ...byKind({
+      string: (options: CountryOptions | undefined) => ({
+        pattern: `^[A-Za-z]{${String(options?.alpha ?? 2)}}$`,
+      }),
     }),
-  }),
+    ...samples({
+      string: (options: CountryOptions | undefined) =>
+        options?.alpha === 3 ? ['TUR', 'DEU', 'USA'] : ['TR', 'DE', 'US'],
+    }),
+  },
   check: (value, options) =>
     (options?.alpha === 3 ? isAlpha3(value) : isAlpha2(value))
       ? undefined
@@ -47,6 +54,9 @@ export const IsCountry = defineValidator<CountryOptions | undefined>({
 export const IsCurrency = defineValidator({
   fqn: 'leyyo.rule.IsCurrency',
   message: 'Must be a currency code',
-  properties: byKind({ string: () => ({ pattern: '^[A-Za-z]{3}$' }) }),
+  properties: {
+    ...byKind({ string: () => ({ pattern: '^[A-Za-z]{3}$' }) }),
+    ...samples({ string: () => ['TRY', 'EUR', 'USD'] }),
+  },
   check: (value) => (isCurrency(value) ? undefined : {}),
 });

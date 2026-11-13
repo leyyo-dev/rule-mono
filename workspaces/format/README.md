@@ -81,6 +81,8 @@ class ReleaseDto {
 - API documents read each rule's JSON Schema keywords: `format: 'hostname'` of `IsFqdn`,
   `contentEncoding` of `IsBase64`, patterns where the check is one, limits of `IsLatitude` and
   `IsLongitude` on numbers.
+- Every format rule except `IsLatLong` with `dms` also gives sample values for the documents'
+  examples (`sample`), fitting its options: reserved or published test values only.
 - The library itself is re-exported, the only copy in the process:
   `import { validator } from '@leyyo/rule-format'`. Applications never install `validator`.
 

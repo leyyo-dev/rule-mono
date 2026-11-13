@@ -1,5 +1,5 @@
 import { defineValidator } from '@leyyo/core';
-import { $leyyoByKind as byKind } from '@leyyo/rule-validator';
+import { $leyyoByKind as byKind, $leyyoSamples as samples } from '@leyyo/rule-validator';
 import validator from 'validator';
 import { checkFlag } from './options.ts';
 
@@ -30,6 +30,10 @@ export const IsLatLong = defineValidator<LatLongOptions | undefined>({
     checkFlag('leyyo.rule.IsLatLong', options?.dms, 'dms');
   },
   message: 'Must be a latitude and longitude',
+  properties: samples({
+    string: (options: LatLongOptions | undefined) =>
+      options?.dms === true ? [] : ['41.0082,28.9784', '39.9334,32.8597'],
+  }),
   check: (value, options) =>
     typeof value === 'string' && validator.isLatLong(value, { checkDMS: options?.dms === true })
       ? undefined
@@ -40,7 +44,10 @@ export const IsLatLong = defineValidator<LatLongOptions | undefined>({
 export const IsLatitude = defineValidator({
   fqn: 'leyyo.rule.IsLatitude',
   message: 'Must be a latitude',
-  properties: byKind({ number: () => ({ minimum: -90, maximum: 90 }) }),
+  properties: {
+    ...byKind({ number: () => ({ minimum: -90, maximum: 90 }) }),
+    ...samples({ number: () => [41.0082, 39.9334], string: () => ['41.0082', '39.9334'] }),
+  },
   check: (value) => (inRange(value, 90) ? undefined : {}),
 });
 
@@ -48,6 +55,9 @@ export const IsLatitude = defineValidator({
 export const IsLongitude = defineValidator({
   fqn: 'leyyo.rule.IsLongitude',
   message: 'Must be a longitude',
-  properties: byKind({ number: () => ({ minimum: -180, maximum: 180 }) }),
+  properties: {
+    ...byKind({ number: () => ({ minimum: -180, maximum: 180 }) }),
+    ...samples({ number: () => [28.9784, 32.8597], string: () => ['28.9784', '32.8597'] }),
+  },
   check: (value) => (inRange(value, 180) ? undefined : {}),
 });

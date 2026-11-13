@@ -2,6 +2,7 @@ import { defineValidator } from '@leyyo/core';
 import {
   $leyyoByKind as byKind,
   $leyyoPartOf as partOf,
+  $leyyoSamples as samples,
   $leyyoZodTest as zodTest,
 } from '@leyyo/rule-validator';
 import { z } from '@leyyo/rule-zod';
@@ -37,6 +38,11 @@ export const IsBase32 = defineValidator<Base32Options | undefined>({
     checkFlag('leyyo.rule.IsBase32', options?.crockford, 'crockford');
   },
   message: 'Must be Base32',
+  properties: samples({
+    // `foobar` in each alphabet.
+    string: (options: Base32Options | undefined) =>
+      options?.crockford === true ? ['CSQPYRK1E8'] : ['MZXW6YTBOI======'],
+  }),
   check: (value, options) =>
     typeof value === 'string' &&
     validator.isBase32(value, { crockford: options?.crockford === true })
@@ -48,6 +54,7 @@ export const IsBase32 = defineValidator<Base32Options | undefined>({
 export const IsBase58 = defineValidator({
   fqn: 'leyyo.rule.IsBase58',
   message: 'Must be Base58',
+  properties: samples({ string: () => ['3mJr7AoUXx2Wqd', '5Hueck2zt'] }),
   check: (value) => (base58(value) ? undefined : {}),
 });
 
@@ -61,9 +68,18 @@ export const IsBase64 = defineValidator<Base64Options | undefined>({
     checkFlag('leyyo.rule.IsBase64', options?.urlSafe, 'urlSafe');
   },
   message: 'Must be Base64',
-  properties: byKind({
-    string: (options: Base64Options | undefined) => partOf(base64SchemaOf(options)),
-  }),
+  properties: {
+    ...byKind({
+      string: (options: Base64Options | undefined) => partOf(base64SchemaOf(options)),
+    }),
+    // `hello world` and `example`.
+    ...samples({
+      string: (options: Base64Options | undefined) =>
+        options?.urlSafe === true
+          ? ['aGVsbG8gd29ybGQ', 'ZXhhbXBsZQ']
+          : ['aGVsbG8gd29ybGQ=', 'ZXhhbXBsZQ=='],
+    }),
+  },
   check: (value, options) => (base64Of(value, options) ? undefined : {}),
 });
 
@@ -74,7 +90,10 @@ export const IsBase64 = defineValidator<Base64Options | undefined>({
 export const IsHexadecimal = defineValidator({
   fqn: 'leyyo.rule.IsHexadecimal',
   message: 'Must be hexadecimal',
-  properties: byKind({ string: () => partOf(HEX) }),
+  properties: {
+    ...byKind({ string: () => partOf(HEX) }),
+    ...samples({ string: () => ['deadbeef', '0a1b2c3d'] }),
+  },
   check: (value) => (HEX.safeParse(value).success ? undefined : {}),
 });
 
@@ -82,5 +101,6 @@ export const IsHexadecimal = defineValidator({
 export const IsDataUri = defineValidator({
   fqn: 'leyyo.rule.IsDataUri',
   message: 'Must be a data URI',
+  properties: samples({ string: () => ['data:text/plain;base64,aGVsbG8=', 'data:,Hello'] }),
   check: (value) => (dataUri(value) ? undefined : {}),
 });

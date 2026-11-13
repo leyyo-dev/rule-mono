@@ -85,6 +85,9 @@ class ProductDto {
   sees: `NotEmpty` is `minLength: 1` on a text, `minItems: 1` on an array. A validator JSON Schema
   cannot express (words, lines, dates, classes, regular expressions with flags, values JSON cannot
   write) gives none.
+- The format validators (`IsUuid`, `IsIp`, `IsPhoneNumber`, `IsIsoDate`, `IsIsoTime`,
+  `IsIsoDateTime`, `IsIban`, `IsCardNumber`) also give sample values for the documents' examples
+  (`sample`), fitting their options: test IBANs, test card numbers, documentation IP ranges.
 
 - Texts: `src/assets/i18n/en.json` holds the message of every validator under `leyyo.rule.error`, by
   its name (`MinLength`), the key leyyo/core looks up for a broken rule (the leyyo `txt` rule).

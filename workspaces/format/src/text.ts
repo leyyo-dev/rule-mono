@@ -1,5 +1,5 @@
 import { defineValidator } from '@leyyo/core';
-import { $leyyoByKind as byKind } from '@leyyo/rule-validator';
+import { $leyyoByKind as byKind, $leyyoSamples as samples } from '@leyyo/rule-validator';
 import validator from 'validator';
 import { checkByCall, checkFlag, failOption } from './options.ts';
 import { onText } from './text-test.ts';
@@ -77,6 +77,12 @@ export const IsAlpha = defineValidator<LetterOptions | undefined>({
     });
   },
   message: 'Must contain only letters',
+  properties: samples({
+    string: (options: LetterOptions | undefined) =>
+      ['sample', 'example'].filter((t) =>
+        validator.isAlpha(t, (options?.locale ?? 'en-US') as validator.AlphaLocale),
+      ),
+  }),
   check: (value, options) =>
     typeof value === 'string' &&
     validator.isAlpha(
@@ -97,6 +103,12 @@ export const IsAlphanumeric = defineValidator<LetterOptions | undefined>({
     });
   },
   message: 'Must contain only letters and digits',
+  properties: samples({
+    string: (options: LetterOptions | undefined) =>
+      ['sample1', 'example2'].filter((t) =>
+        validator.isAlphanumeric(t, (options?.locale ?? 'en-US') as validator.AlphanumericLocale),
+      ),
+  }),
   check: (value, options) =>
     typeof value === 'string' &&
     validator.isAlphanumeric(
@@ -112,7 +124,10 @@ export const IsAlphanumeric = defineValidator<LetterOptions | undefined>({
 export const IsAscii = defineValidator({
   fqn: 'leyyo.rule.IsAscii',
   message: 'Must contain only ASCII characters',
-  properties: byKind({ string: () => ({ pattern: '^[\\u0000-\\u007F]+$' }) }),
+  properties: {
+    ...byKind({ string: () => ({ pattern: '^[\\u0000-\\u007F]+$' }) }),
+    ...samples({ string: () => ['sample', 'example'] }),
+  },
   check: (value) => (ascii(value) ? undefined : {}),
 });
 
@@ -120,7 +135,10 @@ export const IsAscii = defineValidator({
 export const IsMultibyte = defineValidator({
   fqn: 'leyyo.rule.IsMultibyte',
   message: 'Must contain a character outside ASCII',
-  properties: byKind({ string: () => ({ pattern: '[^\\u0000-\\u007F]' }) }),
+  properties: {
+    ...byKind({ string: () => ({ pattern: '[^\\u0000-\\u007F]' }) }),
+    ...samples({ string: () => ['çiçek', '日本'] }),
+  },
   check: (value) => (multibyte(value) ? undefined : {}),
 });
 
@@ -131,6 +149,7 @@ export const IsMultibyte = defineValidator({
 export const IsLowercase = defineValidator({
   fqn: 'leyyo.rule.IsLowercase',
   message: 'Must be in lower case',
+  properties: samples({ string: () => ['sample', 'example'] }),
   check: (value) => (lowercase(value) ? undefined : {}),
 });
 
@@ -141,6 +160,7 @@ export const IsLowercase = defineValidator({
 export const IsUppercase = defineValidator({
   fqn: 'leyyo.rule.IsUppercase',
   message: 'Must be in upper case',
+  properties: samples({ string: () => ['SAMPLE', 'EXAMPLE'] }),
   check: (value) => (uppercase(value) ? undefined : {}),
 });
 
@@ -148,7 +168,10 @@ export const IsUppercase = defineValidator({
 export const IsDigits = defineValidator({
   fqn: 'leyyo.rule.IsDigits',
   message: 'Must contain only digits',
-  properties: byKind({ string: () => ({ pattern: '^[0-9]+$' }) }),
+  properties: {
+    ...byKind({ string: () => ({ pattern: '^[0-9]+$' }) }),
+    ...samples({ string: () => ['007', '12345'] }),
+  },
   check: (value) => (digits(value) ? undefined : {}),
 });
 
@@ -172,6 +195,10 @@ export const IsDecimal = defineValidator<DecimalOptions | undefined>({
     }
   },
   message: 'Must be a decimal number',
+  properties: samples({
+    string: (options: DecimalOptions | undefined) =>
+      ['12.5', '3.75', '12,5', '3,75'].filter((t) => validator.isDecimal(t, decimalOf(options))),
+  }),
   check: (value, options) =>
     typeof value === 'string' && validator.isDecimal(value, decimalOf(options)) ? undefined : {},
 });
@@ -194,6 +221,11 @@ export const IsByteLength = defineValidator<ByteLengthOptions>({
     }
   },
   message: 'Must be {{min}} to {{max}} bytes long',
+  properties: samples({
+    string: (options: ByteLengthOptions) => [
+      'x'.repeat(Math.max(options.min ?? 0, Math.min(8, options.max ?? 8))),
+    ],
+  }),
   check: (value, options) =>
     typeof value === 'string' &&
     validator.isByteLength(value, {

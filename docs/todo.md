@@ -28,4 +28,3 @@
   `idempotent` flag for now.
   - `Escape` and `Unescape` of `@leyyo/rule-format` are not idempotent either, like `Multiply`.
   - `Substring` and `Extract` may change their own result again (`Substring({ start: 1 })`).
-- [7][low] Port `Plus` and `Minus`: not ported until a use needs them.

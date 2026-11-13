@@ -122,9 +122,15 @@ const SAMPLE_IBANS = [
   'NL91ABNA0417164300',
 ];
 
-/** Two UUIDs of a version (4 by default), with the variant of RFC 9562. */
+/**
+ * Two UUIDs of the version of `options`, with the variant of RFC 9562; none without a version:
+ * the `uuid` format of the schema says enough, and a document makes a new one per field.
+ */
 const sampleUuidsOf = (options: UuidOptions | undefined): readonly string[] => {
-  const version = String(options?.version ?? 4);
+  if (options?.version === undefined) {
+    return [];
+  }
+  const version = String(options.version);
   return [
     `3f2b8c1e-9d4a-${version}c7e-8b21-5a6d0e9f4c13`,
     `a71e0c52-4b3f-${version}e98-9a10-2c4d6e8f0b17`,
@@ -169,16 +175,8 @@ export const IsIp = defineValidator<IpOptions | undefined>({
     checkIpVersion('leyyo.rule.IsIp', options);
   },
   message: 'Must be an IP address',
-  properties: {
-    ...byKind({ string: (options: IpOptions | undefined) => partOf(ipSchemaOf(options)) }),
-    // The documentation ranges of RFC 5737 and RFC 3849.
-    ...samples({
-      string: (options: IpOptions | undefined) =>
-        ['192.0.2.10', '198.51.100.7', '2001:db8::1', '2001:db8::8a2e:370:7334'].filter((ip) =>
-          ipOf(ip, options),
-        ),
-    }),
-  },
+  // No samples: the `ipv4` and `ipv6` formats say enough.
+  properties: byKind({ string: (options: IpOptions | undefined) => partOf(ipSchemaOf(options)) }),
   check: (value, options) =>
     ipOf(value, options) ? undefined : options?.version === undefined ? {} : { ...options },
 });
@@ -203,10 +201,8 @@ export const IsPhoneNumber = defineValidator({
 export const IsIsoDate = defineValidator({
   fqn: 'leyyo.rule.IsIsoDate',
   message: 'Must be a date as YYYY-MM-DD',
-  properties: {
-    ...byKind({ string: () => partOf(ISO_DATE) }),
-    ...samples({ string: () => ['2026-01-15', '2026-03-02'] }),
-  },
+  // No samples: the `date` format says enough.
+  properties: byKind({ string: () => partOf(ISO_DATE) }),
   check: (value) => (passes(ISO_DATE, value) ? undefined : {}),
 });
 
@@ -219,6 +215,7 @@ export const IsIsoTime = defineValidator({
   message: 'Must be a time as HH:MM:SS',
   properties: {
     ...byKind({ string: () => partOf(ISO_TIME) }),
+    // The schema has no format (JSON Schema's `time` needs an offset this rule refuses).
     ...samples({ string: () => ['09:30:00', '13:45:10'] }),
   },
   check: (value) => (passes(ISO_TIME, value) ? undefined : {}),
@@ -235,12 +232,10 @@ export const IsIsoDateTime = defineValidator<IsoDateTimeOptions | undefined>({
     checkOffset('leyyo.rule.IsIsoDateTime', options);
   },
   message: 'Must be a date and time as ISO 8601 in UTC',
-  properties: {
-    ...byKind({
-      string: (options: IsoDateTimeOptions | undefined) => partOf(isoDateTimeSchemaOf(options)),
-    }),
-    ...samples({ string: () => ['2026-01-15T09:30:00Z', '2026-03-02T13:45:10Z'] }),
-  },
+  // No samples: the `date-time` format says enough.
+  properties: byKind({
+    string: (options: IsoDateTimeOptions | undefined) => partOf(isoDateTimeSchemaOf(options)),
+  }),
   check: (value, options) => (isoDateTimeOf(value, options) ? undefined : {}),
 });
 

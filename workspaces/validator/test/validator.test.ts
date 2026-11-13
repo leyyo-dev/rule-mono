@@ -714,16 +714,9 @@ function checkedSamples(
 describe('[1.12] samples', () => {
   it('[1.12.1] every sample of a format rule passes the rule with its options', () => {
     const cases: [FieldDecorator, string][] = [
-      [IsUuid(), 'text'],
       [IsUuid({ version: 7 }), 'text'],
-      [IsIp(), 'text'],
-      [IsIp({ version: 4 }), 'text'],
-      [IsIp({ version: 6 }), 'text'],
       [IsPhoneNumber(), 'text'],
-      [IsIsoDate(), 'text'],
       [IsIsoTime(), 'text'],
-      [IsIsoDateTime(), 'text'],
-      [IsIsoDateTime({ offset: true }), 'text'],
       [IsIban(), 'text'],
       [IsIban({ countries: ['TR'] }), 'text'],
       [IsCardNumber(), 'text'],
@@ -741,10 +734,10 @@ describe('[1.12] samples', () => {
       'TR330006100519786457841326',
     ]);
     expect(checkedSamples(IsIban({ countries: ['FR'] }), 'text').values).toEqual([]);
-    expect(checkedSamples(IsIp({ version: 6 }), 'text').values).toEqual([
-      '2001:db8::1',
-      '2001:db8::8a2e:370:7334',
-    ]);
-    expect(checkedSamples(IsUuid(), 'string[]').values).toEqual([]);
+    // A standard format says enough: the document makes a value per field.
+    expect(checkedSamples(IsUuid(), 'text').values).toEqual([]);
+    expect(checkedSamples(IsIp(), 'text').values).toEqual([]);
+    expect(checkedSamples(IsIsoDateTime(), 'text').values).toEqual([]);
+    expect(checkedSamples(IsUuid({ version: 7 }), 'string[]').values).toEqual([]);
   });
 });

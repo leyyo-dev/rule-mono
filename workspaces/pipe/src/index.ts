@@ -1,7 +1,5 @@
-// @leyyo/core first: it loads the Symbol.metadata polyfill the decorators below need.
-import { packageGuard } from '@leyyo/core';
-
-packageGuard.register('@leyyo/rule-pipe');
+// The guard comes first: a second copy of the package fails before any of its code runs.
+import './guard.ts';
 
 export { Default, FromJsonString, ToJsonString } from './general.ts';
 export {

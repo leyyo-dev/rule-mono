@@ -1,6 +1,6 @@
 import { definePipe } from '@leyyo/core';
 import { checkCount, checkList, checkText } from './options.ts';
-import { isEqual, isPlainObject } from './values.ts';
+import { firstOfEqual, isEqual, isPlainObject } from './values.ts';
 
 /** Options of `@Unique`. */
 export interface UniqueOptions {
@@ -65,9 +65,8 @@ export const Unique = definePipe<UniqueOptions | undefined>({
   transform: (value, options) =>
     list((items) => {
       const marks = items.map((item) => (options?.by === undefined ? item : options.by(item)));
-      return items.filter(
-        (_item, index) => marks.findIndex((m) => isEqual(m, marks[index])) === index,
-      );
+      const isFirst = firstOfEqual(marks);
+      return items.filter((_item, index) => isFirst[index]);
     })(value),
 });
 

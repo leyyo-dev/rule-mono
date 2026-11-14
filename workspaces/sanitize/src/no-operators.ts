@@ -4,10 +4,16 @@ import { UnsafeKeyError } from './errors.ts';
 /** The deepest level of an input that is looked into. */
 const MAX_DEPTH = 32;
 
-/** The path of the first key of `value` that starts with `$` or holds a `.`; `undefined` when none. */
+/**
+ * The path of the first key of `value` that starts with `$` or holds a `.`; `undefined` when none.
+ * An object deeper than `MAX_DEPTH` cannot be looked into, so its path is answered as unsafe.
+ */
 function unsafeKeyOf(value: unknown, path: string, depth: number): string | undefined {
-  if (depth > MAX_DEPTH || typeof value !== 'object' || value === null) {
+  if (typeof value !== 'object' || value === null) {
     return undefined;
+  }
+  if (depth > MAX_DEPTH) {
+    return path;
   }
   if (Array.isArray(value)) {
     for (const [index, item] of value.entries()) {
@@ -48,7 +54,7 @@ def.setCallback((ctx) => {
 
 /**
  * Middleware that refuses an input with a key that starts with `$` or holds a `.` anywhere in it,
- * so a MongoDB operator (`{ "password": { "$ne": "" } }`) never reaches a query; it runs after the
+ * or with objects nested deeper than 32 levels (they are not looked into), so a MongoDB operator (`{ "password": { "$ne": "" } }`) never reaches a query; it runs after the
  * input is parsed. Typed fields refuse such values already; it guards the free-form ones
  * (`Record<...>`, JSON objects): `@NoOperators()` on a route, or `pipeline.use(registry.get(NoOperators))`.
  */

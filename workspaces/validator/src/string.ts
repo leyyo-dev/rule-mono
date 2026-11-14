@@ -2,6 +2,7 @@ import { defineValidator, type ErrorParams } from '@leyyo/core';
 import { z } from '@leyyo/rule-zod';
 import { checkCount, checkCountRange, checkPattern, checkText, failOption } from './options.ts';
 import { byKind, escapePattern, sourceOf, type SchemaPart } from './json-schema.ts';
+import { TrimSideItems, type TrimSide } from './trim-side.ts';
 import { zodTest } from './zod-test.ts';
 import { hasLineBreak, linesOf, wordCount } from './values.ts';
 
@@ -18,9 +19,6 @@ export interface CharAtOptions {
   /** Its index, from 0. */
   readonly index: number;
 }
-
-/** Which ends of a text `@IsTrimmed` checks; `both` by default. */
-export type TrimSide = 'start' | 'end' | 'both';
 
 /** Checks a text; any other value fails. */
 function text(test: (value: string) => boolean, params: ErrorParams = {}) {
@@ -225,6 +223,11 @@ export const NotCharAt = defineValidator<CharAtOptions>({
 /** A text without white space at its start, its end or both (the default). */
 export const IsTrimmed = defineValidator<TrimSide | undefined>({
   fqn: 'leyyo.rule.IsTrimmed',
+  validate: (side) => {
+    if (side !== undefined && !(TrimSideItems as readonly unknown[]).includes(side)) {
+      failOption('leyyo.rule.IsTrimmed', 'value', `one of ${TrimSideItems.join(', ')}`);
+    }
+  },
   message: 'Must have no white space at the {{side}}',
   properties: byKind({
     string: (side: TrimSide | undefined) => ({ pattern: TRIMMED[side ?? 'both'] }),

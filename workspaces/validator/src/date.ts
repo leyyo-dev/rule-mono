@@ -72,10 +72,40 @@ function checkRelative(rule: string, time: RelativeTime): void {
   }
 }
 
-/** A known part of a date. */
+/** The fields of a condition, by the number of values each takes. */
+const ONE_NUMBER = ['equals', 'not', 'greaterThan', 'lessThan'] as const;
+const NUMBER_LIST = ['in', 'notIn'] as const;
+const NUMBER_PAIR = ['between', 'notBetween'] as const;
+const CONDITIONS: readonly string[] = [...ONE_NUMBER, ...NUMBER_LIST, ...NUMBER_PAIR];
+
+/** A known part of a date and exactly one condition with values of its shape. */
 function checkPart(rule: string, range: PartRange): void {
   if (!(DatePartItems as readonly string[]).includes(range.part)) {
     failOption(rule, 'part', `one of ${DatePartItems.join(', ')}`);
+  }
+  const record = range as unknown as Readonly<Record<string, unknown>>;
+  const given = CONDITIONS.filter((c) => record[c] !== undefined);
+  const [condition] = given;
+  if (condition === undefined || given.length > 1) {
+    failOption(rule, 'condition', `exactly one of ${CONDITIONS.join(', ')}`);
+  }
+  const value = record[condition];
+  const isNumber = (v: unknown): boolean => typeof v === 'number' && Number.isFinite(v);
+  if ((ONE_NUMBER as readonly string[]).includes(condition)) {
+    if (!isNumber(value)) {
+      failOption(rule, condition, 'a finite number');
+    }
+  } else if ((NUMBER_LIST as readonly string[]).includes(condition)) {
+    if (!Array.isArray(value) || value.length === 0 || !value.every(isNumber)) {
+      failOption(rule, condition, 'a list of finite numbers with at least one item');
+    }
+  } else if (
+    !Array.isArray(value) ||
+    value.length !== 2 ||
+    !value.every(isNumber) ||
+    (value[0] as number) > (value[1] as number)
+  ) {
+    failOption(rule, condition, 'two finite numbers, the first not above the second');
   }
 }
 

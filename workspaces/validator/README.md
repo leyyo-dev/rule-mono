@@ -73,7 +73,8 @@ class ProductDto {
   numbers, and a wrong amount, unit, edge or part fails where the rule is used.
 - Dates are UTC: `After({ amount: 1, unit: 'day', edge: ['start', 'day'] })` is tomorrow at
   00:00 UTC or later; weeks start on Monday; `InRange({ part: 'day-of-week', between: [1, 5] })`
-  is Monday to Friday.
+  is Monday to Friday. `InRange` and `NotInRange` take exactly one condition, with finite numbers
+  (`between` and `notBetween` in order); a wrong one fails where the rule is used.
 - The format validators check texts. `IsIsoDateTime` takes UTC (`...Z`) only, an offset with
   `{ offset: true }`; a `date` field is cast to a `Date` before the validators run, so use them on
   `text` fields. E-mail addresses, URLs, hosts and ports are checked by `Email`, `Url`, `Host` and

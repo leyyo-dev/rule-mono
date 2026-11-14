@@ -1,14 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  DeveloperError,
-  Field,
-  fieldsOf,
-  packageGuard,
-  parseInput,
-  registry,
-  scopeNodeOf,
-  ValidationError,
-} from '@leyyo/core';
+import { Field, parseInput, registry, resolveType, ValidationError } from '@leyyo/core';
 import {
   After,
   BanKeysAny,
@@ -84,79 +75,21 @@ import {
   StartsWith,
 } from '@leyyo/rule-validator';
 import * as rules from '@leyyo/rule-validator';
+import { $leyyoZodTest } from '@leyyo/rule-validator';
+import { z } from '@leyyo/rule-zod';
+import { collection } from '@leyyo/util-collection';
 import en from '../src/assets/i18n/en.json' with { type: 'json' };
-
-type FieldDecorator = (value: undefined, context: ClassFieldDecoratorContext) => void;
-
-/**
- * Runs one validator on one value through the input pipeline of leyyo/core; gives the message
- * of the violation, `undefined` when the value passes.
- */
-function run(rule: FieldDecorator, value: unknown): string | undefined {
-  class Probe {
-    @Field('unknown') @rule value: unknown;
-  }
-  try {
-    parseInput({ value }, Probe);
-    return undefined;
-  } catch (e) {
-    if (e instanceof ValidationError) {
-      return e.items[0]?.message;
-    }
-    throw e;
-  }
-}
-
-/** The values among `values` that the validator lets through. */
-function passing(rule: FieldDecorator, values: readonly unknown[]): unknown[] {
-  return values.filter((v) => run(rule, v) === undefined);
-}
-
-/** The `json-schema` part the only validator of a field of `type` gives. */
-function part(rule: FieldDecorator, type: string): Readonly<Record<string, unknown>> | undefined {
-  class Probe {
-    @Field(type) @rule value: unknown;
-  }
-  const [field] = fieldsOf(Probe);
-  const validator = field?.validators[0];
-  const node =
-    field === undefined || validator === undefined
-      ? undefined
-      : scopeNodeOf(field.node, validator.scope);
-  if (validator === undefined || node === undefined) {
-    throw new TypeError('no validator');
-  }
-  return validator.spec.properties?.['json-schema']?.(validator.options, {
-    direction: 'input',
-    owner: Probe,
-    field: 'value',
-    scope: validator.scope,
-    node,
-  });
-}
-
-/** Whether the `pattern` of a part matches `text`, as a JSON Schema validator would test it. */
-function patternMatches(
-  schema: Readonly<Record<string, unknown>> | undefined,
-  text: string,
-): boolean {
-  return new RegExp(String(schema?.['pattern']), 'u').test(text);
-}
-
-/** The rule and the option a wrong option names when the decorator is made; `undefined` when it is fine. */
-function wrongOption(
-  make: () => FieldDecorator,
-): { code: string; rule: unknown; option: unknown } | undefined {
-  try {
-    make();
-    return undefined;
-  } catch (e) {
-    if (e instanceof DeveloperError) {
-      return { code: e.code, rule: e.params['rule'], option: e.params['option'] };
-    }
-    throw e;
-  }
-}
+import {
+  badOption as bad,
+  guardTests,
+  checkedSamples,
+  part,
+  passing,
+  patternMatches,
+  run,
+  wrongOption,
+  type FieldDecorator,
+} from '../../../test/rules.ts';
 
 describe('[1.1] general', () => {
   it('[1.1.1] NotEmpty refuses missing values, blank texts and empty collections', () => {
@@ -495,12 +428,6 @@ describe('[1.7] format', () => {
 });
 
 describe('[1.8] options', () => {
-  const bad = (rule: string, option = 'value') => ({
-    code: 'leyyo.rule.invalid-option',
-    rule: `leyyo.rule.${rule}`,
-    option,
-  });
-
   it('[1.8.1] counts, numbers and divisors are checked where the rule is used', () => {
     expect(wrongOption(() => MinLength(-1))).toEqual(bad('MinLength'));
     expect(wrongOption(() => MaxItems(1.5))).toEqual(bad('MaxItems'));
@@ -549,25 +476,10 @@ describe('[1.8] options', () => {
 });
 
 describe('[1.9] package', () => {
-  it('[1.9.1] sets its key on globalThis under the shared symbol', () => {
-    expect(
-      (globalThis as Record<symbol, unknown>)[Symbol.for('@leyyo/rule-validator/registry')],
-    ).toBe(true);
-    expect(packageGuard.has('@leyyo/rule-validator')).toBe(true);
-  });
-
-  it('[1.9.2] importing it again throws the duplicate error with its name', async () => {
-    vi.resetModules();
-    for (const name of ['@leyyo/core', '@leyyo/rule-zod']) {
-      packageGuard.$testReset(name);
-    }
-    const error = await import('@leyyo/rule-validator').then(
-      () => undefined,
-      (e: unknown) => e,
-    );
-    expect((error as DeveloperError).code).toBe('leyyo.core.package.duplicate');
-    expect((error as DeveloperError).params['packageName']).toBe('@leyyo/rule-validator');
-  });
+  guardTests('1.9', '@leyyo/rule-validator', () => import('@leyyo/rule-validator'), [
+    '@leyyo/core',
+    '@leyyo/rule-zod',
+  ]);
 });
 
 describe('[1.10] json schema', () => {
@@ -674,42 +586,15 @@ describe('[1.11] texts', () => {
       fqns.map((f) => f.slice(f.lastIndexOf('.') + 1)).sort(),
     );
   });
-});
 
-/** The `sample` values of a rule on a field of `type`, and whether each passes the rule there. */
-function checkedSamples(
-  rule: FieldDecorator,
-  type: string,
-): { readonly values: readonly unknown[]; readonly failing: readonly unknown[] } {
-  class Probe {
-    @Field(type) @rule value: unknown;
-  }
-  const [field] = fieldsOf(Probe);
-  const found = field?.validators[0];
-  if (field === undefined || found === undefined) {
-    throw new TypeError('no validator');
-  }
-  const given = found.spec.properties?.['sample']?.(found.options, {
-    direction: 'input',
-    owner: Probe,
-    field: 'value',
-    scope: found.scope,
-    node: field.node,
+  it('[1.11.2] every literal is registered under its FQN and has an en text for each value', () => {
+    const all = en as Record<string, Record<string, string> | undefined>;
+    expect(resolveType('leyyo.rule.TrimSide').name).toBe('leyyo.rule.TrimSide');
+    expect(Object.keys(all['leyyo.rule.TrimSide'] ?? {}).sort()).toEqual(
+      [...rules.TrimSideItems].sort(),
+    );
   });
-  const values = Array.isArray(given?.['values']) ? (given['values'] as unknown[]) : [];
-  const failing = values.filter((value) => {
-    try {
-      parseInput<Probe>({ value }, Probe);
-      return false;
-    } catch (e) {
-      if (e instanceof ValidationError) {
-        return true;
-      }
-      throw e;
-    }
-  });
-  return { values, failing };
-}
+});
 
 describe('[1.12] samples', () => {
   it('[1.12.1] every sample of a format rule passes the rule with its options', () => {
@@ -739,5 +624,61 @@ describe('[1.12] samples', () => {
     expect(checkedSamples(IsIp(), 'text').values).toEqual([]);
     expect(checkedSamples(IsIsoDateTime(), 'text').values).toEqual([]);
     expect(checkedSamples(IsUuid({ version: 7 }), 'string[]').values).toEqual([]);
+  });
+});
+
+describe('[1.13] hardening', () => {
+  it('[1.13.1] the zod schemas are kept by equal options, at most 256 of them', () => {
+    const build = vi.fn((range: { min: number }) => z.number().gte(range.min));
+    const test = $leyyoZodTest(build);
+    for (let index = 0; index < 1000; index++) {
+      expect(test(5, { min: 1 })).toBe(true);
+    }
+    expect(build).toHaveBeenCalledTimes(1);
+    for (let index = 0; index < 300; index++) {
+      test(5, { min: index + 2 });
+    }
+    expect(build).toHaveBeenCalledTimes(301);
+    test(5, { min: 1 });
+    expect(build).toHaveBeenCalledTimes(302);
+  });
+
+  it('[1.13.2] NotDuplicated compares in one pass, also for objects', () => {
+    const list = Array.from({ length: 2000 }, (_v, index) => ({ id: index }));
+    const isEqual = vi.spyOn(collection, 'isEqual');
+    try {
+      expect(run(NotDuplicated(), list)).toBeUndefined();
+      expect(isEqual.mock.calls.length).toBeLessThan(list.length);
+      expect(run(NotDuplicated(), [...list, { id: 7 }])).toBe('Must not have duplicate items');
+    } finally {
+      isEqual.mockRestore();
+    }
+    // Two invalid dates share a deep key, yet differ.
+    expect(run(NotDuplicated(), [new Date(Number.NaN), new Date(Number.NaN)])).toBeUndefined();
+    expect(run(NotDuplicated(), [5, 5n])).toBe('Must not have duplicate items');
+  });
+
+  it('[1.13.3] messages show bigints, sets and maps inside objects without failing', () => {
+    expect(run(ContainsAny([{ a: 1n, s: new Set([1]), m: new Map([['k', 2]]) }]), [])).toBe(
+      'Must contain one of {"a":"1","s":[1],"m":[["k",2]]}',
+    );
+  });
+
+  it('[1.13.4] InRange and NotInRange take exactly one condition of the right shape', () => {
+    const range = (options: object) => () => InRange({ part: 'hour', ...options } as never);
+    expect(wrongOption(range({}))).toEqual(bad('InRange', 'condition'));
+    expect(wrongOption(range({ equals: 1, not: 2 }))).toEqual(bad('InRange', 'condition'));
+    expect(wrongOption(range({ equals: '1' }))).toEqual(bad('InRange', 'equals'));
+    expect(wrongOption(range({ in: [] }))).toEqual(bad('InRange', 'in'));
+    expect(wrongOption(range({ between: [6, 1] }))).toEqual(bad('InRange', 'between'));
+    expect(wrongOption(() => NotInRange({ part: 'hour', notBetween: [1] as never }))).toEqual(
+      bad('NotInRange', 'notBetween'),
+    );
+    expect(wrongOption(range({ notIn: [1, 2] }))).toBeUndefined();
+  });
+
+  it('[1.13.5] IsTrimmed takes only start, end or both', () => {
+    expect(wrongOption(() => IsTrimmed('x' as never))).toEqual(bad('IsTrimmed', 'value'));
+    expect(wrongOption(() => IsTrimmed('start'))).toBeUndefined();
   });
 });

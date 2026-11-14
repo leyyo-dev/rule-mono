@@ -62,7 +62,7 @@ export const Divide = definePipe<number>({
     checkDivisor('leyyo.rule.Divide', divisor);
   },
   mode: 'beforeValidate',
-  transform: (value, divisor) => (isNumber(value) && divisor !== 0 ? value / divisor : value),
+  transform: (value, divisor) => (isNumber(value) ? value / divisor : value),
 });
 
 /** Drops the fraction of a number (`2.7` → `2`, `-2.7` → `-2`). */

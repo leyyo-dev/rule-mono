@@ -1,7 +1,5 @@
-// @leyyo/core first: it loads the Symbol.metadata polyfill the decorators of the rules need.
-import { packageGuard } from '@leyyo/core';
-
-packageGuard.register('@leyyo/rule-assert');
+// The guard comes first: a second copy of the package fails before any of its code runs.
+import './guard.ts';
 
 export { assert, type Assert } from './assert.ts';
 export { AssertChain, type AssertMode, type AssertTypeOptions } from './chain.ts';

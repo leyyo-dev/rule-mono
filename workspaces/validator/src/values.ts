@@ -77,18 +77,70 @@ export function isEqual(a: unknown, b: unknown): boolean {
   return collection.isEqual(a, b, EQUAL);
 }
 
+/**
+ * For each value, whether it is the first of the values equal to it (`isEqual`). Values are put
+ * in buckets by `collection.deepKey`, the same for values `isEqual` finds equal, so a list is one
+ * pass; `isEqual` decides only inside a bucket (two invalid dates share a key yet differ).
+ */
+export function firstOfEqual(values: readonly unknown[]): boolean[] {
+  const key = collection.deepKey(EQUAL);
+  const buckets = new Map<string, unknown[]>();
+  return values.map((value) => {
+    const mark = String(key(value));
+    const bucket = buckets.get(mark);
+    if (bucket === undefined) {
+      buckets.set(mark, [value]);
+      return true;
+    }
+    if (bucket.some((other) => isEqual(other, value))) {
+      return false;
+    }
+    bucket.push(value);
+    return true;
+  });
+}
+
 /** Whether a list holds a value equal to `value` (`isEqual`). */
 export function includesEqual(list: readonly unknown[], value: unknown): boolean {
   return list.some((item) => isEqual(item, value));
 }
 
-/** A value as it can be shown in a message: dates as ISO text, the rest as text. */
+/**
+ * A value as it can be shown in a message: dates as ISO text, the rest as text; objects as JSON
+ * with bigints as their digits, sets and maps as lists, and a repeated object as `[Circular]`.
+ * It never throws.
+ */
 export function show(value: unknown): string {
   if (value instanceof Date) {
-    return value.toISOString();
+    return Number.isNaN(value.getTime()) ? 'Invalid Date' : value.toISOString();
   }
   if (Array.isArray(value)) {
     return value.map(show).join(', ');
   }
-  return typeof value === 'object' && value !== null ? JSON.stringify(value) : String(value);
+  if (typeof value !== 'object' || value === null) {
+    return String(value);
+  }
+  const seen = new WeakSet<object>();
+  try {
+    return JSON.stringify(value, (_key, item: unknown) => {
+      if (typeof item === 'bigint') {
+        return item.toString();
+      }
+      if (item instanceof Set) {
+        return [...(item as Set<unknown>)];
+      }
+      if (item instanceof Map) {
+        return [...(item as Map<unknown, unknown>)];
+      }
+      if (typeof item === 'object' && item !== null) {
+        if (seen.has(item)) {
+          return '[Circular]';
+        }
+        seen.add(item);
+      }
+      return item;
+    });
+  } catch {
+    return Object.prototype.toString.call(value);
+  }
 }

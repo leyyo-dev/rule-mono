@@ -1,13 +1,13 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import {
   DeveloperError,
-  packageGuard,
   RuleViolationError,
   UnprocessableContentError,
   ValidationError,
 } from '@leyyo/core';
 import { validator, z } from '@leyyo/rule-zod';
 import en from '../src/assets/i18n/en.json' with { type: 'json' };
+import { guardTests } from '../../../test/rules.ts';
 
 /** The ValidationError a failing call throws. */
 function failure(fn: () => unknown): ValidationError {
@@ -27,23 +27,7 @@ afterEach(() => {
 });
 
 describe('[3.1] package', () => {
-  it('[3.1.1] sets its key on globalThis under the shared symbol', () => {
-    expect((globalThis as Record<symbol, unknown>)[Symbol.for('@leyyo/rule-zod/registry')]).toBe(
-      true,
-    );
-    expect(packageGuard.has('@leyyo/rule-zod')).toBe(true);
-  });
-
-  it('[3.1.2] importing it again throws the duplicate error with its name', async () => {
-    vi.resetModules();
-    packageGuard.$testReset('@leyyo/core');
-    const error = await import('@leyyo/rule-zod').then(
-      () => undefined,
-      (e: unknown) => e,
-    );
-    expect((error as DeveloperError).code).toBe('leyyo.core.package.duplicate');
-    expect((error as DeveloperError).params['packageName']).toBe('@leyyo/rule-zod');
-  });
+  guardTests('3.1', '@leyyo/rule-zod', () => import('@leyyo/rule-zod'));
 });
 
 describe('[3.2] parse', () => {

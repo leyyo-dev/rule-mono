@@ -1,6 +1,9 @@
 // The guard comes first: a second copy of the package fails before any of its code runs.
 import './guard.ts';
+import './literals.ts';
 
+export { HashAlgorithmItems, type HashAlgorithm } from './hash-algorithm.ts';
+export { HashEncodingItems, type HashEncoding } from './hash-encoding.ts';
 export { IsCountry, IsCurrency, IsLocale, type CountryOptions } from './code.ts';
 export { IsHexColor, IsRgbColor, type RgbColorOptions } from './color.ts';
 export {
@@ -26,8 +29,6 @@ export {
   IsPassportNumber,
   IsSemVer,
   type FqdnOptions,
-  type HashAlgorithm,
-  type HashEncoding,
   type HashOptions,
   type ImeiOptions,
   type IssnOptions,

@@ -30,3 +30,26 @@ const EQUAL: EqualOptions = {
 export function isEqual(a: unknown, b: unknown): boolean {
   return collection.isEqual(a, b, EQUAL);
 }
+
+/**
+ * For each value, whether it is the first of the values equal to it (`isEqual`). Values are put
+ * in buckets by `collection.deepKey`, the same for values `isEqual` finds equal, so a list is one
+ * pass; `isEqual` decides only inside a bucket (two invalid dates share a key yet differ).
+ */
+export function firstOfEqual(values: readonly unknown[]): boolean[] {
+  const key = collection.deepKey(EQUAL);
+  const buckets = new Map<string, unknown[]>();
+  return values.map((value) => {
+    const mark = String(key(value));
+    const bucket = buckets.get(mark);
+    if (bucket === undefined) {
+      buckets.set(mark, [value]);
+      return true;
+    }
+    if (bucket.some((other) => isEqual(other, value))) {
+      return false;
+    }
+    bucket.push(value);
+    return true;
+  });
+}

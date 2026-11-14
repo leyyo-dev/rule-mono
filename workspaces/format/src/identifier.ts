@@ -7,14 +7,10 @@ import {
 } from '@leyyo/rule-validator';
 import { z } from '@leyyo/rule-zod';
 import validator from 'validator';
+import { HashAlgorithmItems, type HashAlgorithm } from './hash-algorithm.ts';
+import { HashEncodingItems, type HashEncoding } from './hash-encoding.ts';
 import { checkFlag, checkOneOf, failOption } from './options.ts';
 import { onText } from './text-test.ts';
-
-/** The hash algorithms `@IsHash` knows. */
-export type HashAlgorithm = 'md5' | 'sha1' | 'sha256' | 'sha384' | 'sha512';
-
-/** How a hash is written. */
-export type HashEncoding = 'hex' | 'base64' | 'base64url';
 
 /** Options of `@IsHash`. */
 export interface HashOptions {
@@ -60,9 +56,6 @@ export interface MacOptions {
   /** What separates the six pairs: `:` (the default) or `-`. */
   readonly delimiter?: ':' | '-';
 }
-
-const HASH_ALGORITHMS: readonly HashAlgorithm[] = ['md5', 'sha1', 'sha256', 'sha384', 'sha512'];
-const HASH_ENCODINGS: readonly HashEncoding[] = ['hex', 'base64', 'base64url'];
 
 /**
  * The countries the validator library knows passport numbers of. Its types leave the list out;
@@ -138,10 +131,10 @@ export const IsHash = defineValidator<HashOptions>({
   fqn: 'leyyo.rule.IsHash',
   validate: (options) => {
     const rule = 'leyyo.rule.IsHash';
-    if (!HASH_ALGORITHMS.includes(options.algorithm)) {
-      failOption(rule, 'algorithm', `one of ${HASH_ALGORITHMS.join(', ')}`);
+    if (!(HashAlgorithmItems as readonly unknown[]).includes(options.algorithm)) {
+      failOption(rule, 'algorithm', `one of ${HashAlgorithmItems.join(', ')}`);
     }
-    checkOneOf(rule, options.encoding, 'encoding', HASH_ENCODINGS);
+    checkOneOf(rule, options.encoding, 'encoding', HashEncodingItems);
   },
   message: 'Must be a {{algorithm}} hash',
   properties: {

@@ -1,14 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
-import {
-  DeveloperError,
-  Field,
-  fieldsOf,
-  packageGuard,
-  parseInput,
-  registry,
-  scopeNodeOf,
-  ValidationError,
-} from '@leyyo/core';
+import { describe, expect, it } from 'vitest';
+import { registry, resolveType } from '@leyyo/core';
 import {
   Escape,
   IsAlpha,
@@ -50,76 +41,17 @@ import {
 } from '@leyyo/rule-format';
 import * as rules from '@leyyo/rule-format';
 import en from '../src/assets/i18n/en.json' with { type: 'json' };
-
-type FieldDecorator = (value: undefined, context: ClassFieldDecoratorContext) => void;
-
-/** Runs one rule on one value through the input pipeline of leyyo/core. */
-function parse(rule: FieldDecorator, value: unknown): unknown {
-  class Probe {
-    @Field('unknown') @rule value: unknown;
-  }
-  return parseInput<Probe>({ value }, Probe).value;
-}
-
-/** The message of the violation of one validator, `undefined` when the value passes. */
-function run(rule: FieldDecorator, value: unknown): string | undefined {
-  try {
-    parse(rule, value);
-    return undefined;
-  } catch (e) {
-    if (e instanceof ValidationError) {
-      return e.items[0]?.message;
-    }
-    throw e;
-  }
-}
-
-/** The values among `values` that the validator lets through. */
-function passing(rule: FieldDecorator, values: readonly unknown[]): unknown[] {
-  return values.filter((v) => run(rule, v) === undefined);
-}
-
-/** The `json-schema` part the only validator of a field of `type` gives. */
-function part(rule: FieldDecorator, type: string): Readonly<Record<string, unknown>> | undefined {
-  class Probe {
-    @Field(type) @rule value: unknown;
-  }
-  const [field] = fieldsOf(Probe);
-  const only = field?.validators[0];
-  const node =
-    field === undefined || only === undefined ? undefined : scopeNodeOf(field.node, only.scope);
-  if (only === undefined || node === undefined) {
-    throw new TypeError('no validator');
-  }
-  return only.spec.properties?.['json-schema']?.(only.options, {
-    direction: 'input',
-    owner: Probe,
-    field: 'value',
-    scope: only.scope,
-    node,
-  });
-}
-
-/** The rule and the option a wrong option names when the decorator is made; `undefined` when it is fine. */
-function wrongOption(
-  make: () => FieldDecorator,
-): { code: string; rule: unknown; option: unknown } | undefined {
-  try {
-    make();
-    return undefined;
-  } catch (e) {
-    if (e instanceof DeveloperError) {
-      return { code: e.code, rule: e.params['rule'], option: e.params['option'] };
-    }
-    throw e;
-  }
-}
-
-const bad = (rule: string, option: string) => ({
-  code: 'leyyo.rule.invalid-option',
-  rule: `leyyo.rule.${rule}`,
-  option,
-});
+import {
+  badOption as bad,
+  guardTests,
+  checkedSamples,
+  parse,
+  part,
+  passing,
+  run,
+  wrongOption,
+  type FieldDecorator,
+} from '../../../test/rules.ts';
 
 describe('[4.1] codes', () => {
   it('[4.1.1] IsLocale takes BCP 47 tags', () => {
@@ -370,25 +302,11 @@ describe('[4.8] json schema', () => {
 });
 
 describe('[4.9] package', () => {
-  it('[4.9.1] sets its key on globalThis under the shared symbol', () => {
-    expect((globalThis as Record<symbol, unknown>)[Symbol.for('@leyyo/rule-format/registry')]).toBe(
-      true,
-    );
-    expect(packageGuard.has('@leyyo/rule-format')).toBe(true);
-  });
-
-  it('[4.9.2] importing it again throws the duplicate error with its name', async () => {
-    vi.resetModules();
-    for (const name of ['@leyyo/core', '@leyyo/rule-zod', '@leyyo/rule-validator']) {
-      packageGuard.$testReset(name);
-    }
-    const error = await import('@leyyo/rule-format').then(
-      () => undefined,
-      (e: unknown) => e,
-    );
-    expect((error as DeveloperError).code).toBe('leyyo.core.package.duplicate');
-    expect((error as DeveloperError).params['packageName']).toBe('@leyyo/rule-format');
-  });
+  guardTests('4.9', '@leyyo/rule-format', () => import('@leyyo/rule-format'), [
+    '@leyyo/core',
+    '@leyyo/rule-zod',
+    '@leyyo/rule-validator',
+  ]);
 
   it('[4.9.3] re-exports the validator library', () => {
     expect(validator.isEmail('a@b.co')).toBe(true);
@@ -413,42 +331,19 @@ describe('[4.10] texts', () => {
       fqns.map((f) => f.slice(f.lastIndexOf('.') + 1)).sort(),
     );
   });
-});
 
-/** The `sample` values of a rule on a field of `type`, and whether each passes the rule there. */
-function checkedSamples(
-  rule: FieldDecorator,
-  type: string,
-): { readonly values: readonly unknown[]; readonly failing: readonly unknown[] } {
-  class Probe {
-    @Field(type) @rule value: unknown;
-  }
-  const [field] = fieldsOf(Probe);
-  const found = field?.validators[0];
-  if (field === undefined || found === undefined) {
-    throw new TypeError('no validator');
-  }
-  const given = found.spec.properties?.['sample']?.(found.options, {
-    direction: 'input',
-    owner: Probe,
-    field: 'value',
-    scope: found.scope,
-    node: field.node,
-  });
-  const values = Array.isArray(given?.['values']) ? (given['values'] as unknown[]) : [];
-  const failing = values.filter((value) => {
-    try {
-      parseInput<Probe>({ value }, Probe);
-      return false;
-    } catch (e) {
-      if (e instanceof ValidationError) {
-        return true;
-      }
-      throw e;
+  it('[4.10.2] every literal is registered under its FQN and has an en text for each value', () => {
+    const all = en as Record<string, Record<string, string> | undefined>;
+    const literals: [string, readonly string[]][] = [
+      ['leyyo.rule.HashAlgorithm', rules.HashAlgorithmItems],
+      ['leyyo.rule.HashEncoding', rules.HashEncodingItems],
+    ];
+    for (const [fqn, items] of literals) {
+      expect(resolveType(fqn).name, fqn).toBe(fqn);
+      expect(Object.keys(all[fqn] ?? {}).sort(), fqn).toEqual([...items].sort());
     }
   });
-  return { values, failing };
-}
+});
 
 describe('[4.11] samples', () => {
   it('[4.11.1] every sample of a rule passes the rule with its options', () => {

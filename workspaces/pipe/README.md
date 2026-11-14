@@ -61,6 +61,9 @@ class SearchQuery {
 - The `text` type of `@leyyo/core` trims already; `Trim('start')` and `Trim('end')` matter on
   `string` fields.
 - Every pipe also changes the parts of a collection: `@Trim.items()`, `@Lowercase.keys()`.
+- `Default` copies an object default for every use (`structuredClone`); it takes a primitive or a
+  plain object, array, date, map or set. The locale of `Lowercase` and `Uppercase` is a BCP 47
+  tag; a wrong one fails where the pipe is used.
 - In API documents (`@leyyo/doc`) `Default` gives the `default` of the input and `ToJsonString`
   makes the answer a JSON text; the other pipes correct values and give nothing.
 

@@ -4,14 +4,16 @@ Leyyo monorepo of the field rules: the validators and the pipes of DTO fields (t
 rule). `workspaces/zod` is `@leyyo/rule-zod` (the only package that installs `zod`),
 `workspaces/validator` is `@leyyo/rule-validator`, `workspaces/pipe` is `@leyyo/rule-pipe`,
 `workspaces/format` is `@leyyo/rule-format` (the only package that installs `validator`),
-`workspaces/assert` is `@leyyo/rule-assert` (chained asserts on the types and the validators);
+`workspaces/assert` is `@leyyo/rule-assert` (chained asserts on the types and the validators),
+`workspaces/sanitize` is `@leyyo/rule-sanitize` (`@SanitizeHtml`, `@NoOperators`; the only
+package that installs `sanitize-html`);
 the root `workspaces` field lists them in build order. The developer tools (bump, commit, publish,
 banner) come from the global leyyo CLI (`npm i -g @leyyo/cli-runner`); nothing a CI runs needs it.
 
 ## Dependencies
 
 - `@leyyo/core` comes from the registry (leyyo/common-mono publishes it); it is a peer dependency
-  of both packages and a dev dependency for their tests. Validators are defined with its
+  of every package and a dev dependency for their tests. Validators are defined with its
   `defineValidator`, pipes with its `definePipe`; the input pipeline that runs them is in the core.
 - Inside this repository packages resolve to their source through the `@leyyo/rule-mono`
   condition (tsconfig `customConditions`, Vitest `resolve.conditions`), in builds to `dist/`.
@@ -45,7 +47,14 @@ standard TC39 decorators, `@leyyo/core` imported first.
   options when they matter), reserved or published test values only (`example.com`, test IBANs
   and card numbers, documentation IP ranges), never real data. The tests check that every sample
   passes its validator.
-- Every package registers itself with `packageGuard` of `@leyyo/core` in its `index.ts`.
+- Every package registers itself with `packageGuard` of `@leyyo/core` in `src/guard.ts`, the
+  first import of its `index.ts`.
+- Literals have a file of their own and are registered in the package's `src/literals.ts` under
+  `leyyo.rule.*` (`TrimSide` in `@leyyo/rule-validator`, `HashAlgorithm` and `HashEncoding` in
+  `@leyyo/rule-format`), with their texts in its `en.json`. `@leyyo/rule-pipe` keeps the same
+  values of `TrimSide` unregistered: the pipes and the validators do not depend on each other, so
+  the option checks (`options.ts`) and a few small helpers are copies in the packages that need
+  them.
 - Dates are UTC; weeks are ISO (Monday first).
 - FQNs are `leyyo.rule.<Name>`; the FQN tells a violation apart and is its i18n key.
 
@@ -53,6 +62,9 @@ standard TC39 decorators, `@leyyo/core` imported first.
 
 - Vitest; tests live in each package's `test/` folder as `*.test.ts`, with hierarchical ids
   (`[1.1.2] ...`). Rules run through `parseInput` of leyyo/core, as in an application.
+- The helpers every package's tests share (`run`, `parse`, `passing`, `part`, `wrongOption`,
+  `badOption`, `checkedSamples`, `guardTests`) are in `test/rules.ts` at the root; no test file
+  declares its own.
 
 ## Before committing
 

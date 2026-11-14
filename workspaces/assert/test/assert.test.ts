@@ -9,12 +9,12 @@ import {
   Dto,
   Field,
   Fqn,
-  packageGuard,
   RuleViolationError,
   ValidationError,
 } from '@leyyo/core';
 import { assert, type AssertFailure } from '@leyyo/rule-assert';
 import { MinLength } from '@leyyo/rule-validator';
+import { guardTests } from '../../../test/rules.ts';
 
 defineLiteral(['open', 'closed'], 'com.test.assert.OrderStatus');
 
@@ -287,27 +287,10 @@ describe('[5.6] onError', () => {
 });
 
 describe('[5.7] package', () => {
-  it('[5.7.1] sets its key on globalThis under the shared symbol', () => {
-    expect((globalThis as Record<symbol, unknown>)[Symbol.for('@leyyo/rule-assert/registry')]).toBe(
-      true,
-    );
-  });
-
-  it('[5.7.2] importing it again throws the duplicate error with its name', async () => {
-    vi.resetModules();
-    for (const name of [
-      '@leyyo/core',
-      '@leyyo/rule-zod',
-      '@leyyo/rule-validator',
-      '@leyyo/rule-format',
-    ]) {
-      packageGuard.$testReset(name);
-    }
-    const error = await import('@leyyo/rule-assert').then(
-      () => undefined,
-      (e: unknown) => e,
-    );
-    expect((error as DeveloperError).code).toBe('leyyo.core.package.duplicate');
-    expect((error as DeveloperError).params['packageName']).toBe('@leyyo/rule-assert');
-  });
+  guardTests('5.7', '@leyyo/rule-assert', () => import('@leyyo/rule-assert'), [
+    '@leyyo/core',
+    '@leyyo/rule-zod',
+    '@leyyo/rule-validator',
+    '@leyyo/rule-format',
+  ]);
 });

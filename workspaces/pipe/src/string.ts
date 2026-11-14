@@ -1,8 +1,14 @@
 import { definePipe } from '@leyyo/core';
 import { checkCount, checkText, failOption } from './options.ts';
 
+/**
+ * The sides `@Trim` takes. The same values as `TrimSide` of `@leyyo/rule-validator`, which
+ * registers them as a literal; the two packages do not depend on each other.
+ */
+const TRIM_SIDES = ['start', 'end', 'both'] as const;
+
 /** Which ends of a text `@Trim` trims; `both` by default. */
-export type TrimSide = 'start' | 'end' | 'both';
+export type TrimSide = (typeof TRIM_SIDES)[number];
 
 /** Options of `@Replace`. */
 export interface ReplaceOptions {
@@ -60,6 +66,11 @@ function checkPad(rule: string, options: PadOptions): void {
 /** Removes white space from the start, the end or both (the default) of a text. */
 export const Trim = definePipe<TrimSide | undefined>({
   fqn: 'leyyo.rule.Trim',
+  validate: (side) => {
+    if (side !== undefined && !(TRIM_SIDES as readonly unknown[]).includes(side)) {
+      failOption('leyyo.rule.Trim', 'value', `one of ${TRIM_SIDES.join(', ')}`);
+    }
+  },
   mode: 'beforeValidate',
   transform: (value, side = 'both') =>
     text((v) => (side === 'start' ? v.trimStart() : side === 'end' ? v.trimEnd() : v.trim()))(
@@ -67,9 +78,30 @@ export const Trim = definePipe<TrimSide | undefined>({
     ),
 });
 
+/** A locale, when given, is a BCP 47 language tag. */
+function checkLocale(rule: string, locale: unknown): void {
+  if (locale === undefined) {
+    return;
+  }
+  let isValid = typeof locale === 'string' && locale !== '';
+  if (isValid) {
+    try {
+      Intl.getCanonicalLocales(locale as string);
+    } catch {
+      isValid = false;
+    }
+  }
+  if (!isValid) {
+    failOption(rule, 'value', "a BCP 47 language tag, e.g. 'tr'");
+  }
+}
+
 /** Turns a text to lower case, in a locale when given (`'tr'`: `I` → `ı`). */
 export const Lowercase = definePipe<string | undefined>({
   fqn: 'leyyo.rule.Lowercase',
+  validate: (locale) => {
+    checkLocale('leyyo.rule.Lowercase', locale);
+  },
   mode: 'beforeValidate',
   transform: (value, locale) =>
     text((v) => (locale === undefined ? v.toLowerCase() : v.toLocaleLowerCase(locale)))(value),
@@ -78,6 +110,9 @@ export const Lowercase = definePipe<string | undefined>({
 /** Turns a text to upper case, in a locale when given (`'tr'`: `i` → `İ`). */
 export const Uppercase = definePipe<string | undefined>({
   fqn: 'leyyo.rule.Uppercase',
+  validate: (locale) => {
+    checkLocale('leyyo.rule.Uppercase', locale);
+  },
   mode: 'beforeValidate',
   transform: (value, locale) =>
     text((v) => (locale === undefined ? v.toUpperCase() : v.toLocaleUpperCase(locale)))(value),

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { DeveloperError, Field, fieldsOf, packageGuard, parseInput, transform } from '@leyyo/core';
+import { Field, fieldsOf, parseInput, transform } from '@leyyo/core';
 import {
   AddItems,
   AddKeys,
@@ -34,16 +34,14 @@ import {
   Unique,
   Uppercase,
 } from '@leyyo/rule-pipe';
-
-type FieldDecorator = (value: undefined, context: ClassFieldDecoratorContext) => void;
-
-/** Runs one pipe on one value through the input pipeline of leyyo/core, with the field's type. */
-function run(pipe: FieldDecorator, value: unknown, type = 'unknown'): unknown {
-  class Probe {
-    @Field(type) @pipe value: unknown;
-  }
-  return parseInput<Probe>({ value }, Probe).value;
-}
+import { collection } from '@leyyo/util-collection';
+import {
+  badOption as bad,
+  guardTests,
+  parse as run,
+  wrongOption,
+  type FieldDecorator,
+} from '../../../test/rules.ts';
 
 /** Runs one pipe on every value; a pipe runs again on its own result without a change. */
 function each(pipe: FieldDecorator, values: readonly unknown[], type = 'unknown'): unknown[] {
@@ -52,21 +50,6 @@ function each(pipe: FieldDecorator, values: readonly unknown[], type = 'unknown'
     expect(run(pipe, once, type), 'idempotent').toEqual(once);
     return once;
   });
-}
-
-/** The rule and the option a wrong option names when the decorator is made; `undefined` when it is fine. */
-function wrongOption(
-  make: () => FieldDecorator,
-): { code: string; rule: unknown; option: unknown } | undefined {
-  try {
-    make();
-    return undefined;
-  } catch (e) {
-    if (e instanceof DeveloperError) {
-      return { code: e.code, rule: e.params['rule'], option: e.params['option'] };
-    }
-    throw e;
-  }
 }
 
 describe('[2.1] general', () => {
@@ -229,11 +212,6 @@ describe('[2.4] list', () => {
 
 describe('[2.5] options', () => {
   it('[2.5.1] wrong options are refused where the pipe is used', () => {
-    const bad = (rule: string, option = 'value') => ({
-      code: 'leyyo.rule.invalid-option',
-      rule: `leyyo.rule.${rule}`,
-      option,
-    });
     expect(wrongOption(() => Divide(0))).toEqual(bad('Divide'));
     expect(wrongOption(() => CropLength(-1))).toEqual(bad('CropLength'));
     expect(wrongOption(() => Substring({ start: 3, end: 1 }))).toEqual(bad('Substring', 'end'));
@@ -244,23 +222,7 @@ describe('[2.5] options', () => {
 });
 
 describe('[2.6] package', () => {
-  it('[2.6.1] sets its key on globalThis under the shared symbol', () => {
-    expect((globalThis as Record<symbol, unknown>)[Symbol.for('@leyyo/rule-pipe/registry')]).toBe(
-      true,
-    );
-    expect(packageGuard.has('@leyyo/rule-pipe')).toBe(true);
-  });
-
-  it('[2.6.2] importing it again throws the duplicate error with its name', async () => {
-    vi.resetModules();
-    packageGuard.$testReset('@leyyo/core');
-    const error = await import('@leyyo/rule-pipe').then(
-      () => undefined,
-      (e: unknown) => e,
-    );
-    expect((error as DeveloperError).code).toBe('leyyo.core.package.duplicate');
-    expect((error as DeveloperError).params['packageName']).toBe('@leyyo/rule-pipe');
-  });
+  guardTests('2.6', '@leyyo/rule-pipe', () => import('@leyyo/rule-pipe'));
 });
 
 describe('[2.7] json schema', () => {
@@ -293,5 +255,52 @@ describe('[2.7] json schema', () => {
     });
     expect(part(ToJsonString(), 'input')).toBeUndefined();
     expect(part(Trim.items(), 'input')).toBeUndefined();
+  });
+});
+
+describe('[2.8] hardening', () => {
+  it('[2.8.1] Default gives every use its own copy of an object default', () => {
+    const pipe = Default({ tags: ['a'] });
+    const first = run(pipe, undefined) as { tags: string[] };
+    first.tags.push('changed');
+    expect(run(pipe, null)).toEqual({ tags: ['a'] });
+    expect(run(pipe, undefined)).not.toBe(first);
+    expect(wrongOption(() => Default(new Map([['a', 1]])))).toBeUndefined();
+    expect(wrongOption(() => Default(() => 1))).toEqual(bad('Default'));
+    expect(
+      wrongOption(() =>
+        Default(
+          new (class Box {
+            size = 1;
+          })(),
+        ),
+      ),
+    ).toEqual(bad('Default'));
+  });
+
+  it('[2.8.2] Unique compares in one pass, also for objects', () => {
+    const list = Array.from({ length: 2000 }, (_v, index) => ({ id: index % 1000 }));
+    const isEqual = vi.spyOn(collection, 'isEqual');
+    try {
+      expect(run(Unique(), list)).toHaveLength(1000);
+      expect(isEqual.mock.calls.length).toBeLessThanOrEqual(1000);
+    } finally {
+      isEqual.mockRestore();
+    }
+    const invalid = [new Date(Number.NaN), new Date(Number.NaN)];
+    expect(run(Unique(), invalid)).toHaveLength(2);
+  });
+
+  it('[2.8.3] Lowercase and Uppercase take a BCP 47 locale', () => {
+    expect(wrongOption(() => Lowercase('not a locale!'))).toEqual(bad('Lowercase'));
+    expect(wrongOption(() => Uppercase(''))).toEqual(bad('Uppercase'));
+    expect(wrongOption(() => Lowercase('tr'))).toBeUndefined();
+    expect(run(Uppercase('tr'), 'i')).toBe('İ');
+  });
+
+  it('[2.8.4] Trim takes only start, end or both', () => {
+    expect(wrongOption(() => Trim('x' as never))).toEqual(bad('Trim'));
+    expect(wrongOption(() => Trim('end'))).toBeUndefined();
+    expect(wrongOption(() => Trim())).toBeUndefined();
   });
 });

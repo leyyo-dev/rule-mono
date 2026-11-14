@@ -3,7 +3,7 @@ import { z } from '@leyyo/rule-zod';
 import { checkCount, checkList } from './options.ts';
 import { byKind, isJsonValue, type SchemaPart } from './json-schema.ts';
 import { zodTest } from './zod-test.ts';
-import { includesEqual, isEqual, itemsOf, keysOf, show, sizeOf } from './values.ts';
+import { firstOfEqual, includesEqual, itemsOf, keysOf, show, sizeOf } from './values.ts';
 
 /** Options of `@NotDuplicated`. */
 export interface NotDuplicatedOptions {
@@ -108,7 +108,7 @@ export const NotDuplicated = defineValidator<NotDuplicatedOptions | undefined>({
   check: (value, options) =>
     items((list) => {
       const marks = list.map((item) => (options?.by === undefined ? item : options.by(item)));
-      return marks.every((mark, index) => marks.findIndex((m) => isEqual(m, mark)) === index);
+      return firstOfEqual(marks).every(Boolean);
     })(value),
 });
 

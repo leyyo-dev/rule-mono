@@ -9,6 +9,7 @@ import {
   Output,
 } from '@leyyo/core';
 import { NoOperators, SanitizeHtml, UnsafeKeyError } from '@leyyo/rule-sanitize';
+import { guardTests } from '../../../test/rules.ts';
 
 const hostDef = defineHost({ fqn: 'sanitize-test.Host', context: 'http' });
 const Host = hostDef.factory(() => hostDef.decorate());
@@ -78,4 +79,22 @@ describe('[1.2] NoOperators', () => {
       body: 'status,tags',
     });
   });
+
+  it('[1.2.3] refuses an input nested deeper than it looks', async () => {
+    let deep: Record<string, unknown> = { $where: 'sleep(1000)' };
+    for (let index = 0; index < 40; index++) {
+      deep = { a: deep };
+    }
+    const result = await plan('filter').invoke({ filter: deep });
+    expect(!result.ok && result.error).toBeInstanceOf(UnsafeKeyError);
+    let shallow: Record<string, unknown> = { b: 1 };
+    for (let index = 0; index < 20; index++) {
+      shallow = { a: shallow };
+    }
+    expect((await plan('filter').invoke({ filter: shallow })).ok).toBe(true);
+  });
+});
+
+describe('[1.3] package', () => {
+  guardTests('1.3', '@leyyo/rule-sanitize', () => import('@leyyo/rule-sanitize'));
 });

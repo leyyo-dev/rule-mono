@@ -44,5 +44,6 @@ pipeline.use(registry.get(NoOperators)); // every call; or @NoOperators() on a r
   schemes are `http`, `https` and `mailto` unless `allowedSchemes` says otherwise.
 - `@NoOperators()` is a check that runs after the input is parsed: a key that starts with `$` or
   holds a `.` anywhere in the input (`{ "password": { "$ne": "" } }`) is refused with
-  `UnsafeKeyError` (400, `{ key }`). Typed fields refuse such values already; it guards the
+  `UnsafeKeyError` (400, `{ key }`); so is an object nested deeper than 32 levels, which is not
+  looked into (`key` is its path). Typed fields refuse such values already; it guards the
   free-form ones (`Record<...>`, JSON objects) that reach a document store.

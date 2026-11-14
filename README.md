@@ -29,7 +29,7 @@
 
 The field rules of the Leyyo platform for Node.js: validators that check a DTO field and pipes
 that change it, run by the input pipeline of `@leyyo/core` (leyyo/common-mono, installed from the
-registry). All workspaces share one version.
+registry). Each workspace versions on its own.
 
 | Workspace | Folder                 | Package                 | What it is                                                                                                |
 | --------- | ---------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------- |

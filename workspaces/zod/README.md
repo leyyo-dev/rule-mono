@@ -47,6 +47,10 @@ const order = validator.parse(Order, input); // z.output<typeof Order>
 | A `ZodError` caught elsewhere (e.g. from a library)   | `validator.convert(error)`                           |
 | Own error for a custom rule (`refine`, `superRefine`) | `validator.onCustomError(callback)`, once at startup |
 
+- For the rule packages: `zodTest(build)` is a pass-or-fail test on a schema built once per
+  options value (at most 256 kept), `zodPasses(schema, value)` the same on a fixed schema, and
+  `zodSchemaPart(schema)` the JSON Schema zod writes for it without `$schema`, `type` and zod's own
+  formats; a rule keeps its own message and asks zod only to decide.
 - Texts: `src/assets/i18n/en.json` holds a text per zod issue code under `leyyo.rule.zod.error`
   (`too_small`), the key leyyo/core looks up for a violation `leyyo.rule.zod.<code>` (the leyyo
   `txt` rule).

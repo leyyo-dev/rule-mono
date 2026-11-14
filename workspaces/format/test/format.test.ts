@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { registry, resolveType } from '@leyyo/core';
 import {
@@ -304,12 +305,23 @@ describe('[4.8] json schema', () => {
 describe('[4.9] package', () => {
   guardTests('4.9', '@leyyo/rule-format', () => import('@leyyo/rule-format'), [
     '@leyyo/core',
+    '@leyyo/rule',
     '@leyyo/rule-zod',
-    '@leyyo/rule-validator',
   ]);
 
   it('[4.9.3] re-exports the validator library', () => {
     expect(validator.isEmail('a@b.co')).toBe(true);
+  });
+
+  it('[4.9.4] takes its shared code from @leyyo/rule, not from the validators', () => {
+    const manifest = JSON.parse(
+      readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
+    ) as { peerDependencies?: Record<string, string> };
+    expect(Object.keys(manifest.peerDependencies ?? {}).sort()).toEqual([
+      '@leyyo/core',
+      '@leyyo/rule',
+      '@leyyo/rule-zod',
+    ]);
   });
 });
 

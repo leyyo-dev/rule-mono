@@ -1,5 +1,5 @@
 import { definePipe } from '@leyyo/core';
-import { checkDivisor, checkFinite } from './options.ts';
+import { checkDivisor, checkFinite } from '@leyyo/rule';
 
 const isNumber = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value);

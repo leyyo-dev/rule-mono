@@ -1,6 +1,5 @@
 // The guard comes first: a second copy of the package fails before any of its code runs.
 import './guard.ts';
-import './literals.ts';
 
 export {
   Between,
@@ -99,19 +98,3 @@ export {
   type CharAtOptions,
   type LengthRange,
 } from './string.ts';
-/**
- * The JSON Schema helpers of the validators, for the other rule packages of leyyo/rule-mono
- * (`@leyyo/rule-format`); applications never call them.
- * @internal
- */
-export {
-  byKind as $leyyoByKind,
-  partOf as $leyyoPartOf,
-  samples as $leyyoSamples,
-} from './json-schema.ts';
-/**
- * The cached zod test of the validators, for the other rule packages of leyyo/rule-mono.
- * @internal
- */
-export { zodTest as $leyyoZodTest } from './zod-test.ts';
-export { TrimSideItems, type TrimSide } from './trim-side.ts';

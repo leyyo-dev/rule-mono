@@ -1,6 +1,12 @@
 import { definePipe } from '@leyyo/core';
-import { checkCount, checkList, checkText } from './options.ts';
-import { firstOfEqual, isEqual, isPlainObject } from './values.ts';
+import {
+  checkCount,
+  checkList,
+  checkText,
+  firstOfEqual,
+  isEqual,
+  isPlainObject,
+} from '@leyyo/rule';
 
 /** Options of `@Unique`. */
 export interface UniqueOptions {

@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/rule-sanitize",
-  "version": "4.1.32",
+  "version": "4.1.33",
   "description": "Input sanitizing rules of Leyyo: HTML cleaned by an allow list (sanitize-html), and inputs with MongoDB operators or dotted keys refused",
   "keywords": [
     "leyyo",

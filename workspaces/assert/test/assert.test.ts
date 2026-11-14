@@ -289,6 +289,7 @@ describe('[5.6] onError', () => {
 describe('[5.7] package', () => {
   guardTests('5.7', '@leyyo/rule-assert', () => import('@leyyo/rule-assert'), [
     '@leyyo/core',
+    '@leyyo/rule',
     '@leyyo/rule-zod',
     '@leyyo/rule-validator',
     '@leyyo/rule-format',

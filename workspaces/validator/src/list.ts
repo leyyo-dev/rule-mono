@@ -1,9 +1,14 @@
 import { defineValidator, type AnyClass, type ErrorParams } from '@leyyo/core';
-import { z } from '@leyyo/rule-zod';
-import { checkCount, checkList } from './options.ts';
-import { byKind, isJsonValue, type SchemaPart } from './json-schema.ts';
-import { zodTest } from './zod-test.ts';
-import { firstOfEqual, includesEqual, itemsOf, keysOf, show, sizeOf } from './values.ts';
+import { z, zodTest } from '@leyyo/rule-zod';
+import {
+  byKind,
+  checkCount,
+  checkList,
+  firstOfEqual,
+  isJsonValue,
+  type SchemaPart,
+} from '@leyyo/rule';
+import { includesEqual, itemsOf, keysOf, show, sizeOf } from './values.ts';
 
 /** Options of `@NotDuplicated`. */
 export interface NotDuplicatedOptions {

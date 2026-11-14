@@ -1,5 +1,5 @@
 import { defineValidator } from '@leyyo/core';
-import { byKind } from './json-schema.ts';
+import { byKind } from '@leyyo/rule';
 import { sizeOf } from './values.ts';
 
 /**

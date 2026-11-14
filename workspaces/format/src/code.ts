@@ -1,7 +1,6 @@
 import { defineValidator } from '@leyyo/core';
-import { $leyyoByKind as byKind, $leyyoSamples as samples } from '@leyyo/rule-validator';
+import { byKind, checkOneOf, samples } from '@leyyo/rule';
 import validator from 'validator';
-import { checkOneOf } from './options.ts';
 import { onText } from './text-test.ts';
 
 /** Options of `@IsCountry`. */

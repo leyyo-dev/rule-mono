@@ -1,5 +1,4 @@
-// The comparison of leyyo/rule-validator (workspaces/validator/src/values.ts), so pipes and
-// validators agree on what is equal.
+// The comparison every rule package uses, so pipes and validators agree on what is equal.
 import { collection, type EqualOptions } from '@leyyo/util-collection';
 
 /** Whether a value is a plain object (`{}` or `Object.create(null)`), not an array, map or class. */

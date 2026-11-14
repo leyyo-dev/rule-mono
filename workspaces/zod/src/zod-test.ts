@@ -1,4 +1,5 @@
-import type { z } from '@leyyo/rule-zod';
+// The zod tests of the rule packages of leyyo/rule-mono: zod decides, the rule keeps its message.
+import type { z } from 'zod';
 
 /** The most schemas one test keeps; the least recently used one goes first. */
 const MAX_SCHEMAS = 256;
@@ -93,6 +94,6 @@ export function zodTest<O>(
 }
 
 /** Whether `value` fits a fixed zod schema. */
-export function passes(schema: z.ZodType, value: unknown): boolean {
+export function zodPasses(schema: z.ZodType, value: unknown): boolean {
   return schema.safeParse(value).success;
 }

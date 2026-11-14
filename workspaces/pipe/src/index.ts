@@ -34,5 +34,4 @@ export {
   type PadOptions,
   type ReplaceOptions,
   type SubstringOptions,
-  type TrimSide,
 } from './string.ts';

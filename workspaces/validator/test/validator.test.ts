@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Field, parseInput, registry, resolveType, ValidationError } from '@leyyo/core';
+import { Field, parseInput, registry, ValidationError } from '@leyyo/core';
 import {
   After,
   BanKeysAny,
@@ -75,8 +75,7 @@ import {
   StartsWith,
 } from '@leyyo/rule-validator';
 import * as rules from '@leyyo/rule-validator';
-import { $leyyoZodTest } from '@leyyo/rule-validator';
-import { z } from '@leyyo/rule-zod';
+import { z, zodTest } from '@leyyo/rule-zod';
 import { collection } from '@leyyo/util-collection';
 import en from '../src/assets/i18n/en.json' with { type: 'json' };
 import {
@@ -478,6 +477,7 @@ describe('[1.8] options', () => {
 describe('[1.9] package', () => {
   guardTests('1.9', '@leyyo/rule-validator', () => import('@leyyo/rule-validator'), [
     '@leyyo/core',
+    '@leyyo/rule',
     '@leyyo/rule-zod',
   ]);
 });
@@ -586,14 +586,6 @@ describe('[1.11] texts', () => {
       fqns.map((f) => f.slice(f.lastIndexOf('.') + 1)).sort(),
     );
   });
-
-  it('[1.11.2] every literal is registered under its FQN and has an en text for each value', () => {
-    const all = en as Record<string, Record<string, string> | undefined>;
-    expect(resolveType('leyyo.rule.TrimSide').name).toBe('leyyo.rule.TrimSide');
-    expect(Object.keys(all['leyyo.rule.TrimSide'] ?? {}).sort()).toEqual(
-      [...rules.TrimSideItems].sort(),
-    );
-  });
 });
 
 describe('[1.12] samples', () => {
@@ -630,7 +622,7 @@ describe('[1.12] samples', () => {
 describe('[1.13] hardening', () => {
   it('[1.13.1] the zod schemas are kept by equal options, at most 256 of them', () => {
     const build = vi.fn((range: { min: number }) => z.number().gte(range.min));
-    const test = $leyyoZodTest(build);
+    const test = zodTest(build);
     for (let index = 0; index < 1000; index++) {
       expect(test(5, { min: 1 })).toBe(true);
     }

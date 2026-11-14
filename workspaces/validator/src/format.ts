@@ -1,8 +1,6 @@
 import { defineValidator } from '@leyyo/core';
-import { z } from '@leyyo/rule-zod';
-import { failOption } from './options.ts';
-import { byKind, partOf, samples } from './json-schema.ts';
-import { passes, zodTest } from './zod-test.ts';
+import { z, zodPasses as passes, zodSchemaPart as partOf, zodTest } from '@leyyo/rule-zod';
+import { byKind, failOption, samples } from '@leyyo/rule';
 
 /** Options of `@IsIban`. */
 export interface IbanOptions {

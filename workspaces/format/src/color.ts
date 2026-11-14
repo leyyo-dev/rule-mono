@@ -1,7 +1,6 @@
 import { defineValidator } from '@leyyo/core';
-import { $leyyoByKind as byKind, $leyyoSamples as samples } from '@leyyo/rule-validator';
+import { byKind, checkFlag, samples } from '@leyyo/rule';
 import validator from 'validator';
-import { checkFlag } from './options.ts';
 import { onText } from './text-test.ts';
 
 /** Options of `@IsRgbColor`. */

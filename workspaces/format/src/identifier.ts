@@ -1,15 +1,9 @@
 import { defineValidator } from '@leyyo/core';
-import {
-  $leyyoByKind as byKind,
-  $leyyoPartOf as partOf,
-  $leyyoSamples as samples,
-  $leyyoZodTest as zodTest,
-} from '@leyyo/rule-validator';
-import { z } from '@leyyo/rule-zod';
+import { byKind, checkFlag, checkOneOf, failOption, samples } from '@leyyo/rule';
+import { z, zodSchemaPart as partOf, zodTest } from '@leyyo/rule-zod';
 import validator from 'validator';
 import { HashAlgorithmItems, type HashAlgorithm } from './hash-algorithm.ts';
 import { HashEncodingItems, type HashEncoding } from './hash-encoding.ts';
-import { checkFlag, checkOneOf, failOption } from './options.ts';
 import { onText } from './text-test.ts';
 
 /** Options of `@IsHash`. */

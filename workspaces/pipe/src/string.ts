@@ -1,14 +1,5 @@
 import { definePipe } from '@leyyo/core';
-import { checkCount, checkText, failOption } from './options.ts';
-
-/**
- * The sides `@Trim` takes. The same values as `TrimSide` of `@leyyo/rule-validator`, which
- * registers them as a literal; the two packages do not depend on each other.
- */
-const TRIM_SIDES = ['start', 'end', 'both'] as const;
-
-/** Which ends of a text `@Trim` trims; `both` by default. */
-export type TrimSide = (typeof TRIM_SIDES)[number];
+import { checkCount, checkText, failOption, TrimSideItems, type TrimSide } from '@leyyo/rule';
 
 /** Options of `@Replace`. */
 export interface ReplaceOptions {
@@ -67,8 +58,8 @@ function checkPad(rule: string, options: PadOptions): void {
 export const Trim = definePipe<TrimSide | undefined>({
   fqn: 'leyyo.rule.Trim',
   validate: (side) => {
-    if (side !== undefined && !(TRIM_SIDES as readonly unknown[]).includes(side)) {
-      failOption('leyyo.rule.Trim', 'value', `one of ${TRIM_SIDES.join(', ')}`);
+    if (side !== undefined && !(TrimSideItems as readonly unknown[]).includes(side)) {
+      failOption('leyyo.rule.Trim', 'value', `one of ${TrimSideItems.join(', ')}`);
     }
   },
   mode: 'beforeValidate',

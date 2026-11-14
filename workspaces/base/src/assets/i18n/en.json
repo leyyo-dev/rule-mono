@@ -1,0 +1,7 @@
+{
+  "leyyo.rule.TrimSide": {
+    "start": "Start",
+    "end": "End",
+    "both": "Both ends"
+  }
+}

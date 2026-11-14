@@ -1,9 +1,15 @@
 import { defineValidator, type ErrorParams } from '@leyyo/core';
-import { z } from '@leyyo/rule-zod';
-import { always, byKind, isJsonValue, type SchemaPart } from './json-schema.ts';
-import { checkList, failOption } from './options.ts';
-import { zodTest } from './zod-test.ts';
-import { includesEqual, isEqual, show } from './values.ts';
+import { z, zodTest } from '@leyyo/rule-zod';
+import {
+  always,
+  byKind,
+  checkList,
+  failOption,
+  isEqual,
+  isJsonValue,
+  type SchemaPart,
+} from '@leyyo/rule';
+import { includesEqual, show } from './values.ts';
 
 /** A value that can be ordered: a number or bigint, a text, or a date. */
 export type Comparable = number | bigint | string | Date;

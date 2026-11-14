@@ -1,6 +1,6 @@
 import { definePipe } from '@leyyo/core';
 import validator from 'validator';
-import { checkFlag } from './options.ts';
+import { checkFlag } from '@leyyo/rule';
 
 /** Options of `@StripLow`. */
 export interface StripLowOptions {

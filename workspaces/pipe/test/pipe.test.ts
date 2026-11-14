@@ -34,6 +34,7 @@ import {
   Unique,
   Uppercase,
 } from '@leyyo/rule-pipe';
+import { TrimSideItems } from '@leyyo/rule';
 import { collection } from '@leyyo/util-collection';
 import {
   badOption as bad,
@@ -222,7 +223,17 @@ describe('[2.5] options', () => {
 });
 
 describe('[2.6] package', () => {
-  guardTests('2.6', '@leyyo/rule-pipe', () => import('@leyyo/rule-pipe'));
+  guardTests('2.6', '@leyyo/rule-pipe', () => import('@leyyo/rule-pipe'), [
+    '@leyyo/core',
+    '@leyyo/rule',
+  ]);
+
+  it('[2.6.3] Trim takes the sides of TrimSide of @leyyo/rule, and nothing else', () => {
+    for (const side of TrimSideItems) {
+      expect(wrongOption(() => Trim(side))).toBeUndefined();
+    }
+    expect(wrongOption(() => Trim('middle' as never))).toEqual(bad('Trim'));
+  });
 });
 
 describe('[2.7] json schema', () => {

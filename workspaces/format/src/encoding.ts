@@ -1,13 +1,7 @@
 import { defineValidator } from '@leyyo/core';
-import {
-  $leyyoByKind as byKind,
-  $leyyoPartOf as partOf,
-  $leyyoSamples as samples,
-  $leyyoZodTest as zodTest,
-} from '@leyyo/rule-validator';
-import { z } from '@leyyo/rule-zod';
+import { byKind, checkFlag, samples } from '@leyyo/rule';
+import { z, zodSchemaPart as partOf, zodTest } from '@leyyo/rule-zod';
 import validator from 'validator';
-import { checkFlag } from './options.ts';
 import { onText } from './text-test.ts';
 
 /** Options of `@IsBase32`. */

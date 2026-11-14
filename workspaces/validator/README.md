@@ -39,7 +39,7 @@ of texts, sizes of arrays and sets, dates, classes), the validator asks zod thro
 `@leyyo/rule-zod`; the message and the params stay its own.
 
 ```bash
-npm install @leyyo/rule-validator @leyyo/rule-zod @leyyo/util-date @leyyo/util-collection @leyyo/core
+npm install @leyyo/rule-validator @leyyo/rule @leyyo/rule-zod @leyyo/util-date @leyyo/util-collection @leyyo/core
 ```
 
 ```ts

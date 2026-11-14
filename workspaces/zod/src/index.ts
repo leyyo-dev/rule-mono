@@ -10,3 +10,5 @@ export {
   type ZodCustomIssue,
   type ZodIssue,
 } from './validator.ts';
+export { zodSchemaPart } from './schema-part.ts';
+export { zodPasses, zodTest } from './zod-test.ts';

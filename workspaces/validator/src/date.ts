@@ -1,5 +1,5 @@
 import { defineValidator, type ErrorParams } from '@leyyo/core';
-import { z } from '@leyyo/rule-zod';
+import { z, zodTest } from '@leyyo/rule-zod';
 import {
   dateTool,
   DatePartItems,
@@ -9,8 +9,7 @@ import {
   type TimeEdge,
   type TimeUnit,
 } from '@leyyo/util-date';
-import { checkDate, checkInteger, failOption } from './options.ts';
-import { zodTest } from './zod-test.ts';
+import { checkDate, checkInteger, failOption } from '@leyyo/rule';
 
 /**
  * The units of `@After` and `@Before` and the parts of `@InRange` and `@NotInRange`, in UTC, from

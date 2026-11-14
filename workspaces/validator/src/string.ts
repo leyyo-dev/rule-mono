@@ -1,9 +1,17 @@
 import { defineValidator, type ErrorParams } from '@leyyo/core';
-import { z } from '@leyyo/rule-zod';
-import { checkCount, checkCountRange, checkPattern, checkText, failOption } from './options.ts';
-import { byKind, escapePattern, sourceOf, type SchemaPart } from './json-schema.ts';
-import { TrimSideItems, type TrimSide } from './trim-side.ts';
-import { zodTest } from './zod-test.ts';
+import { z, zodTest } from '@leyyo/rule-zod';
+import {
+  byKind,
+  checkCount,
+  checkCountRange,
+  checkPattern,
+  checkText,
+  failOption,
+  TrimSideItems,
+  type SchemaPart,
+  type TrimSide,
+} from '@leyyo/rule';
+import { escapePattern, sourceOf } from './json-schema.ts';
 import { hasLineBreak, linesOf, wordCount } from './values.ts';
 
 /** Options of `@BetweenLength`; both ends belong to the range. */

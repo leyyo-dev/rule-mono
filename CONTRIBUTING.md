@@ -1,7 +1,10 @@
 # Contributing
 
 Leyyo monorepo of the field rules: the validators and the pipes of DTO fields (the leyyo `mon`
-rule). `workspaces/zod` is `@leyyo/rule-zod` (the only package that installs `zod`),
+rule). `workspaces/base` is the base package `@leyyo/rule` (`mon.3.11`): what the packages share,
+the option checks (`options.ts`), the comparison (`isEqual`, `firstOfEqual`, `isPlainObject`), the
+JSON Schema and sample properties (`byKind`, `samples`, `always`, `isJsonValue`) and the
+`TrimSide` literal; it depends on no other workspace. `workspaces/zod` is `@leyyo/rule-zod` (the only package that installs `zod`),
 `workspaces/validator` is `@leyyo/rule-validator`, `workspaces/pipe` is `@leyyo/rule-pipe`,
 `workspaces/format` is `@leyyo/rule-format` (the only package that installs `validator`),
 `workspaces/assert` is `@leyyo/rule-assert` (chained asserts on the types and the validators),
@@ -15,6 +18,12 @@ banner) come from the global leyyo CLI (`npm i -g @leyyo/cli-runner`); nothing a
 - `@leyyo/core` comes from the registry (leyyo/common-mono publishes it); it is a peer dependency
   of every package and a dev dependency for their tests. Validators are defined with its
   `defineValidator`, pipes with its `definePipe`; the input pipeline that runs them is in the core.
+- `@leyyo/rule` is a peer dependency of `@leyyo/rule-validator`, `@leyyo/rule-pipe` and
+  `@leyyo/rule-format`, linked with `"*"` as a dev dependency. Code two packages need goes into
+  the base, never copied into each, and no package depends on another non-base package only to
+  reach shared code: `@leyyo/rule-format` takes its helpers from the base and from
+  `@leyyo/rule-zod` (`zodTest`, `zodPasses`, `zodSchemaPart`), not from the validators. What needs
+  zod stays in `@leyyo/rule-zod`, since the base depends on no workspace.
 - Inside this repository packages resolve to their source through the `@leyyo/rule-mono`
   condition (tsconfig `customConditions`, Vitest `resolve.conditions`), in builds to `dist/`.
 
@@ -27,22 +36,22 @@ standard TC39 decorators, `@leyyo/core` imported first.
 - A validator checks the value after the cast and returns the params of its message, or
   `undefined`; a value of a kind it does not check (a number for `@MinLength`) fails, never
   passes silently.
-- Where zod has the check, a validator asks zod through `zodTest` (`zod-test.ts`) and keeps its
-  own message and params; `z` comes from `@leyyo/rule-zod`, never from `zod`.
+- Where zod has the check, a validator asks zod through `zodTest` of `@leyyo/rule-zod` and keeps
+  its own message and params; `z` comes from `@leyyo/rule-zod`, never from `zod`.
 - A pipe never changes its input (it returns a new array, set, map or object), never throws, and
   is idempotent: running it again on its own result changes nothing. The tests check it. The
   only exceptions are `Multiply` and `Divide`, which say so in their JSDoc and README.
-- A rule with options checks them in `validate` of its spec (`options.ts`): a wrong option
+- A rule with options checks them in `validate` of its spec, with the checks of `@leyyo/rule`: a wrong option
   (`@MinLength(-1)`, `@Divide(0)`) is the developer error `leyyo.rule.invalid-option` with
   `rule`, `option` and `expected`, thrown where the decorator is made.
 - Every validator gives its JSON Schema keywords as the named property `json-schema`
-  (`json-schema.ts`): `byKind` picks them by the kind of the type the rule sees (text, number,
+  (`json-schema.ts` of `@leyyo/rule`): `byKind` picks them by the kind of the type the rule sees (text, number,
   array, object), `always` gives them whatever it is; zod's validators take them from
-  `z.toJSONSchema` (`partOf`). What JSON Schema cannot say gives `undefined`, never a keyword of
+  `z.toJSONSchema` (`zodSchemaPart` of `@leyyo/rule-zod`). What JSON Schema cannot say gives `undefined`, never a keyword of
   its own. A pattern is tested with the `u` flag. The tests check that a pattern agrees with the
   validator.
 - A format validator also gives sample values for API documents as the named property `sample`
-  (`samples({ string: (options) => [...] })` of `json-schema.ts`, read as `{ values }` by
+  (`samples({ string: (options) => [...] })` of `@leyyo/rule`, read as `{ values }` by
   `SampleBuilder` of `@leyyo/doc`): values that pass it with its options (filter them by the
   options when they matter), reserved or published test values only (`example.com`, test IBANs
   and card numbers, documentation IP ranges), never real data. The tests check that every sample
@@ -50,11 +59,8 @@ standard TC39 decorators, `@leyyo/core` imported first.
 - Every package registers itself with `packageGuard` of `@leyyo/core` in `src/guard.ts`, the
   first import of its `index.ts`.
 - Literals have a file of their own and are registered in the package's `src/literals.ts` under
-  `leyyo.rule.*` (`TrimSide` in `@leyyo/rule-validator`, `HashAlgorithm` and `HashEncoding` in
-  `@leyyo/rule-format`), with their texts in its `en.json`. `@leyyo/rule-pipe` keeps the same
-  values of `TrimSide` unregistered: the pipes and the validators do not depend on each other, so
-  the option checks (`options.ts`) and a few small helpers are copies in the packages that need
-  them.
+  `leyyo.rule.*` (`TrimSide` in `@leyyo/rule`, used by `@IsTrimmed` and `@Trim`; `HashAlgorithm`
+  and `HashEncoding` in `@leyyo/rule-format`), with their texts in its `en.json`.
 - Dates are UTC; weeks are ISO (Monday first).
 - FQNs are `leyyo.rule.<Name>`; the FQN tells a violation apart and is its i18n key.
 
@@ -107,7 +113,7 @@ greater than the one in `HEAD`.
 
 ### Shared utilities (leyyo/util-mono)
 
-- `isEqual` (validator and pipe) is `collection.isEqual` of `@leyyo/util-collection` 4.1.5 with
+- `isEqual` (of `@leyyo/rule`, used by validator and pipe) is `collection.isEqual` of `@leyyo/util-collection` 4.1.5 with
   `shouldMatchBigint`, `shouldCompareInstancesByReference` and a `compare` for invalid dates
   (only themselves); the same answers as the old code on every pair tried.
 - Kept: the natural order of `@Sort` (mixed kinds by `String()` and `localeCompare`;

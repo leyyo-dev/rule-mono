@@ -1,8 +1,6 @@
 import { defineValidator, type ErrorParams } from '@leyyo/core';
-import { z } from '@leyyo/rule-zod';
-import { byKind } from './json-schema.ts';
-import { checkDivisor, checkFinite } from './options.ts';
-import { passes, zodTest } from './zod-test.ts';
+import { z, zodPasses as passes, zodTest } from '@leyyo/rule-zod';
+import { byKind, checkDivisor, checkFinite } from '@leyyo/rule';
 
 type Numeric = number | bigint;
 

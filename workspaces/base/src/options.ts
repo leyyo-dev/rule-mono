@@ -1,5 +1,7 @@
 import { DeveloperError } from '@leyyo/core';
 
+// The option checks of every rule package of leyyo/rule-mono: a wrong option fails where the rule
+// is used, as the developer error `leyyo.rule.invalid-option`.
 /**
  * Stops a wrong option where the rule is used, so `@MinLength(-1)` fails when the class is defined
  * instead of failing every value.
@@ -104,4 +106,47 @@ export function checkPattern(rule: string, value: unknown): void {
     }
   }
   failOption(rule, 'value', 'a regular expression');
+}
+
+/** A boolean, when given. */
+export function checkFlag(rule: string, value: unknown, option: string): void {
+  if (value !== undefined && typeof value !== 'boolean') {
+    failOption(rule, option, 'a boolean');
+  }
+}
+
+/** One of `values`, when given. */
+export function checkOneOf(
+  rule: string,
+  value: unknown,
+  option: string,
+  values: readonly unknown[],
+): void {
+  if (value !== undefined && !values.includes(value)) {
+    failOption(rule, option, `one of ${values.map(String).join(', ')}`);
+  }
+}
+
+/**
+ * Options a library checks itself: it throws on a wrong one (an unknown locale of the validator
+ * library), so a test call with a sample value tells it, and the throw becomes the rule's
+ * developer error.
+ */
+export function checkByCall(
+  rule: string,
+  option: string,
+  expected: string,
+  call: () => void,
+): void {
+  try {
+    call();
+  } catch (e) {
+    throw DeveloperError.from(e, `${rule} got a wrong ${option}`, {
+      $code: 'leyyo.rule.invalid-option',
+      rule,
+      option,
+      expected,
+      ...optionGuide(rule, option, expected),
+    });
+  }
 }

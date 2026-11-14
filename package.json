@@ -22,6 +22,7 @@
   },
   "type": "module",
   "workspaces": [
+    "workspaces/base",
     "workspaces/zod",
     "workspaces/validator",
     "workspaces/pipe",

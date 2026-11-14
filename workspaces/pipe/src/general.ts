@@ -1,23 +1,5 @@
 import { definePipe } from '@leyyo/core';
-import { failOption } from './options.ts';
-
-/** Whether a value can be written in JSON as it is: no dates, bigints, classes or functions. */
-function isJsonValue(value: unknown): boolean {
-  if (value === null || typeof value === 'string' || typeof value === 'boolean') {
-    return true;
-  }
-  if (typeof value === 'number') {
-    return Number.isFinite(value);
-  }
-  if (Array.isArray(value)) {
-    return value.every(isJsonValue);
-  }
-  if (typeof value !== 'object') {
-    return false;
-  }
-  const proto: unknown = Object.getPrototypeOf(value);
-  return (proto === null || proto === Object.prototype) && Object.values(value).every(isJsonValue);
-}
+import { failOption, isJsonValue } from '@leyyo/rule';
 
 /** Whether `structuredClone` copies a value as it is: a primitive or a structured value, no class. */
 function isCloneable(value: unknown): boolean {

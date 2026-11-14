@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DeveloperError, resolveType } from '@leyyo/core';
+import { guardSuite } from '@leyyo/test/vitest';
 import {
   always,
   byKind,
@@ -19,7 +20,6 @@ import {
   TrimSideItems,
 } from '@leyyo/rule';
 import en from '../src/assets/i18n/en.json' with { type: 'json' };
-import { guardTests } from '../../../test/rules.ts';
 
 /** The params of the developer error `call` throws; `undefined` when it does not throw. */
 function failed(call: () => void): Readonly<Record<string, unknown>> | undefined {
@@ -34,9 +34,9 @@ function failed(call: () => void): Readonly<Record<string, unknown>> | undefined
   }
 }
 
-describe('[6.1] package', () => {
-  guardTests('6.1', '@leyyo/rule', () => import('@leyyo/rule'));
+guardSuite(6, '@leyyo/rule', () => import('@leyyo/rule'));
 
+describe('[6.1] package', () => {
   it('[6.1.3] depends on no other workspace of the repository', () => {
     const manifest = JSON.parse(
       readFileSync(new URL('../package.json', import.meta.url), 'utf8'),

@@ -70,7 +70,9 @@ standard TC39 decorators, `@leyyo/core` imported first.
   (`[1.1.2] ...`). Rules run through `parseInput` of leyyo/core, as in an application.
 - The helpers every package's tests share (`run`, `parse`, `passing`, `part`, `wrongOption`,
   `badOption`, `checkedSamples`, `guardTests`) are in `test/rules.ts` at the root; no test file
-  declares its own.
+  declares its own. A guard section that is `[file.1]` of its file uses `guardSuite` of
+  `@leyyo/test/vitest` instead (zod, base); `guardTests` keeps the ids of the others. The errors a
+  call throws are read with `testTool` of `@leyyo/core/testing`.
 
 ## Before committing
 

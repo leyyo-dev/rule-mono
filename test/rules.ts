@@ -10,6 +10,7 @@ import {
   scopeNodeOf,
   ValidationError,
 } from '@leyyo/core';
+import { testTool } from '@leyyo/core/testing';
 
 /** A field rule (a validator or a pipe) as the tests use it. */
 export type FieldDecorator = (value: undefined, context: ClassFieldDecoratorContext) => void;
@@ -155,10 +156,7 @@ export function guardTests(
     for (const name of resets) {
       packageGuard.$testReset(name);
     }
-    const error = await load().then(
-      () => undefined,
-      (e: unknown) => e,
-    );
+    const error = await testTool.rejectionOf(load);
     expect(error).toBeInstanceOf(DeveloperError);
     expect((error as DeveloperError).code).toBe('leyyo.core.package.duplicate');
     expect((error as DeveloperError).params['packageName']).toBe(packageName);

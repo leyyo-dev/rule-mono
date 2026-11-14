@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/rule-validator",
-  "version": "4.1.33",
+  "version": "4.1.34",
   "description": "Validators of DTO fields for the Leyyo platform: numbers, strings, lists, objects and dates",
   "keywords": [
     "leyyo",
@@ -61,7 +61,7 @@
     "@leyyo/util-date": "^4.1.18"
   },
   "devDependencies": {
-    "@leyyo/core": "^4.1.220",
+    "@leyyo/core": "^4.1.221",
     "@leyyo/rule": "*",
     "@leyyo/rule-zod": "*",
     "@leyyo/util-collection": "^4.1.18",

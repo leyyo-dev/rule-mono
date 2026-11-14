@@ -5,9 +5,9 @@ import {
   UnprocessableContentError,
   ValidationError,
 } from '@leyyo/core';
+import { guardSuite } from '@leyyo/test/vitest';
 import { validator, z } from '@leyyo/rule-zod';
 import en from '../src/assets/i18n/en.json' with { type: 'json' };
-import { guardTests } from '../../../test/rules.ts';
 
 /** The ValidationError a failing call throws. */
 function failure(fn: () => unknown): ValidationError {
@@ -26,9 +26,7 @@ afterEach(() => {
   validator.$testReset();
 });
 
-describe('[3.1] package', () => {
-  guardTests('3.1', '@leyyo/rule-zod', () => import('@leyyo/rule-zod'));
-});
+guardSuite(3, '@leyyo/rule-zod', () => import('@leyyo/rule-zod'));
 
 describe('[3.2] parse', () => {
   const User = z.object({

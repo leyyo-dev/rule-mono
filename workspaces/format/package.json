@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/rule-format",
-  "version": "4.1.36",
+  "version": "2.0.0",
   "description": "Format validators and pipes of DTO fields for the Leyyo platform, on the validator library: codes, encodings, identifiers, colors and coordinates",
   "keywords": [
     "leyyo",
@@ -55,12 +55,12 @@
     "x:type": "tsc --noEmit"
   },
   "peerDependencies": {
-    "@leyyo/core": "^4.1.220",
-    "@leyyo/rule": "^4.1.32",
-    "@leyyo/rule-zod": "^4.1.11"
+    "@leyyo/core": "^2.0.0",
+    "@leyyo/rule": "^2.0.0",
+    "@leyyo/rule-zod": "^2.0.0"
   },
   "devDependencies": {
-    "@leyyo/core": "^4.1.223",
+    "@leyyo/core": "^2.0.0",
     "@leyyo/rule": "*",
     "@leyyo/rule-zod": "*"
   },

@@ -69,7 +69,10 @@ export const Trim = definePipe<TrimSide | undefined>({
     ),
 });
 
-/** A locale, when given, is a BCP 47 language tag. */
+/**
+ * A locale, when given, is a BCP 47 language tag.
+ * @see BCP 47
+ */
 function checkLocale(rule: string, locale: unknown): void {
   if (locale === undefined) {
     return;

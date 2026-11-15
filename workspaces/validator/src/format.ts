@@ -10,7 +10,10 @@ export interface IbanOptions {
 
 /** Options of `@IsUuid`. */
 export interface UuidOptions {
-  /** The version the UUID must have, 1 to 8 (RFC 9562); any by default. */
+  /**
+   * The version the UUID must have, 1 to 8 (RFC 9562); any by default.
+   * @see RFC 9562
+   */
   readonly version?: number;
 }
 
@@ -28,7 +31,10 @@ export interface IsoDateTimeOptions {
 
 const IBAN = /^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/;
 
-/** Whether an IBAN's check digits are right (ISO 13616: the number mod 97 is 1). */
+/**
+ * Whether an IBAN's check digits are right (ISO 13616: the number mod 97 is 1).
+ * @see ISO 13616
+ */
 function ibanChecksumOk(iban: string): boolean {
   const moved = iban.slice(4) + iban.slice(0, 4);
   let rest = 0;
@@ -123,6 +129,7 @@ const SAMPLE_IBANS = [
 /**
  * Two UUIDs of the version of `options`, with the variant of RFC 9562; none without a version:
  * the `uuid` format of the schema says enough, and a document makes a new one per field.
+ * @see RFC 9562
  */
 const sampleUuidsOf = (options: UuidOptions | undefined): readonly string[] => {
   if (options?.version === undefined) {
@@ -145,6 +152,7 @@ const ISO_TIME = z.iso.time();
 /**
  * A UUID in its text form (`550e8400-e29b-41d4-a716-446655440000`, either case) with the variant
  * of RFC 9562; optionally of one `version`. The nil and max UUIDs pass when no version is given.
+ * @see RFC 9562
  */
 export const IsUuid = defineValidator<UuidOptions | undefined>({
   fqn: 'leyyo.rule.IsUuid',
@@ -183,6 +191,7 @@ export const IsIp = defineValidator<IpOptions | undefined>({
  * A phone number in the E.164 form: `+`, the country code and the number, 7 to 15 digits, no
  * spaces (`+905321234567`). Remove the spaces and dashes with a pipe first. It says nothing about
  * whether the number exists.
+ * @see ITU-T E.164
  */
 export const IsPhoneNumber = defineValidator({
   fqn: 'leyyo.rule.IsPhoneNumber',
@@ -195,7 +204,10 @@ export const IsPhoneNumber = defineValidator({
   check: (value) => (passes(E164, value) ? undefined : {}),
 });
 
-/** A day as ISO 8601 text, `YYYY-MM-DD`, that exists in the calendar (`2024-02-29`, not `2025-02-29`). */
+/**
+ * A day as ISO 8601 text, `YYYY-MM-DD`, that exists in the calendar (`2024-02-29`, not `2025-02-29`).
+ * @see ISO 8601
+ */
 export const IsIsoDate = defineValidator({
   fqn: 'leyyo.rule.IsIsoDate',
   message: 'Must be a date as YYYY-MM-DD',
@@ -207,6 +219,7 @@ export const IsIsoDate = defineValidator({
 /**
  * A time of day as ISO 8601 text, `HH:MM`, `HH:MM:SS` or with fractions of a second
  * (`13:45:10.123`), without an offset.
+ * @see ISO 8601
  */
 export const IsIsoTime = defineValidator({
   fqn: 'leyyo.rule.IsIsoTime',
@@ -223,6 +236,7 @@ export const IsIsoTime = defineValidator({
  * A moment as ISO 8601 text in UTC, `2026-10-30T13:45:10Z`, with optional fractions of a second;
  * with `offset`, also `2026-10-30T13:45:10+03:00`. A text without `Z` or an offset fails: it
  * names no moment.
+ * @see ISO 8601
  */
 export const IsIsoDateTime = defineValidator<IsoDateTimeOptions | undefined>({
   fqn: 'leyyo.rule.IsIsoDateTime',

@@ -7,7 +7,10 @@ import {
   type ErrorParams,
 } from '@leyyo/core';
 
-/** What failed, as `assert.onError` gets it; never the value itself, which may be personal data. */
+/**
+ * What failed, as `assert.onError` gets it; never the value itself, which may be personal data.
+ * @see GDPR
+ */
 export interface AssertFailure {
   /** The name given to `assert`, e.g. `limit`; `undefined` without one. */
   readonly name: string | undefined;

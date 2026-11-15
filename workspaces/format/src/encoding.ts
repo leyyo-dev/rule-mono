@@ -6,13 +6,19 @@ import { onText } from './text-test.ts';
 
 /** Options of `@IsBase32`. */
 export interface Base32Options {
-  /** Crockford's alphabet (`0-9`, `A-Z` without `I`, `L`, `O`, `U`) instead of RFC 4648's. */
+  /**
+   * Crockford's alphabet (`0-9`, `A-Z` without `I`, `L`, `O`, `U`) instead of RFC 4648's.
+   * @see RFC 4648
+   */
   readonly crockford?: boolean;
 }
 
 /** Options of `@IsBase64`. */
 export interface Base64Options {
-  /** The URL-safe alphabet (`-` and `_`, padding optional) of RFC 4648; `false` by default. */
+  /**
+   * The URL-safe alphabet (`-` and `_`, padding optional) of RFC 4648; `false` by default.
+   * @see RFC 4648
+   */
   readonly urlSafe?: boolean;
 }
 
@@ -25,7 +31,10 @@ const HEX = z.hex();
 const base58 = onText((t) => validator.isBase58(t));
 const dataUri = onText((t) => validator.isDataURI(t));
 
-/** Base32 text of RFC 4648 (`MZXW6===`), padded to a multiple of 8; or of Crockford's alphabet. */
+/**
+ * Base32 text of RFC 4648 (`MZXW6===`), padded to a multiple of 8; or of Crockford's alphabet.
+ * @see RFC 4648
+ */
 export const IsBase32 = defineValidator<Base32Options | undefined>({
   fqn: 'leyyo.rule.IsBase32',
   validate: (options) => {
@@ -55,6 +64,7 @@ export const IsBase58 = defineValidator({
 /**
  * Base64 text of RFC 4648 with its padding (`aGk=`); the URL-safe form with `urlSafe`. An empty
  * text passes (it encodes no bytes); add `@NotEmpty()` when there must be some.
+ * @see RFC 4648
  */
 export const IsBase64 = defineValidator<Base64Options | undefined>({
   fqn: 'leyyo.rule.IsBase64',
@@ -91,7 +101,10 @@ export const IsHexadecimal = defineValidator({
   check: (value) => (HEX.safeParse(value).success ? undefined : {}),
 });
 
-/** A data URI of RFC 2397: `data:image/png;base64,iVBORw0...`, `data:,Hello`. */
+/**
+ * A data URI of RFC 2397: `data:image/png;base64,iVBORw0...`, `data:,Hello`.
+ * @see RFC 2397
+ */
 export const IsDataUri = defineValidator({
   fqn: 'leyyo.rule.IsDataUri',
   message: 'Must be a data URI',

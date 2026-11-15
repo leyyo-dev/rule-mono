@@ -160,6 +160,7 @@ export const IsSemVer = defineValidator({
 /**
  * A media type of RFC 2045 (`application/json`, `text/html; charset=utf-8`): its form only, not
  * whether it is registered.
+ * @see RFC 2045
  */
 export const IsMimeType = defineValidator({
   fqn: 'leyyo.rule.IsMimeType',
@@ -168,7 +169,10 @@ export const IsMimeType = defineValidator({
   check: (value) => (mimeType(value) ? undefined : {}),
 });
 
-/** An International Standard Recording Code (ISO 3901): `USRC17607839`, without hyphens. */
+/**
+ * An International Standard Recording Code (ISO 3901): `USRC17607839`, without hyphens.
+ * @see ISO 3901
+ */
 export const IsIsrc = defineValidator({
   fqn: 'leyyo.rule.IsIsrc',
   message: 'Must be an ISRC',
@@ -197,6 +201,7 @@ export const IsIssn = defineValidator<IssnOptions | undefined>({
 /**
  * An IMEI of a mobile device: 15 digits with a right last digit (Luhn). Never log it as it is
  * (`@Pii`): it identifies a device and so its owner.
+ * @see GDPR
  */
 export const IsImei = defineValidator<ImeiOptions | undefined>({
   fqn: 'leyyo.rule.IsImei',
@@ -221,6 +226,7 @@ export const IsImei = defineValidator<ImeiOptions | undefined>({
 /**
  * A bank's BIC (SWIFT code, ISO 9362): 8 or 11 characters with an assigned country
  * (`TCZBTR2A`, `TCZBTR2AXXX`).
+ * @see ISO 9362
  */
 export const IsBic = defineValidator({
   fqn: 'leyyo.rule.IsBic',
@@ -237,6 +243,7 @@ export const IsBic = defineValidator({
 /**
  * A passport number in the form `country` issues (`TR`: `U12345678`): the form only, not whether
  * it exists. Personal data: never log it as it is (`@Pii`).
+ * @see GDPR
  */
 export const IsPassportNumber = defineValidator<PassportOptions>({
   fqn: 'leyyo.rule.IsPassportNumber',

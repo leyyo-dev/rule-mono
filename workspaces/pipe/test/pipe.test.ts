@@ -1,7 +1,7 @@
 import { describe, test, vi } from 'vitest';
 import { strict as assert } from 'node:assert';
-import { testMatch } from '@leyyo/core/testing';
-import { DeveloperError, Field, fieldsOf, parseInput, transform } from '@leyyo/core';
+import { testMatch, testTool } from '@leyyo/core/testing';
+import { Field, fieldsOf, parseInput, transform } from '@leyyo/core';
 import {
   AddItems,
   AddKeys,
@@ -377,13 +377,9 @@ describe('[2.8] hardening', () => {
     testMatch.same(transform(counted, 'response'), { filter: '{"total":"12345678901234567890"}' });
     const cycle: Record<string, unknown> = {};
     cycle['self'] = cycle;
-    let thrown: unknown;
-    try {
-      transform(Object.assign(new Answer(), { filter: cycle }), 'response');
-    } catch (e) {
-      thrown = e;
-    }
-    assert.ok(thrown instanceof DeveloperError);
-    assert.equal(thrown.code, 'leyyo.core.pipe.failed');
+    assert.equal(
+      testTool.codeOf(() => transform(Object.assign(new Answer(), { filter: cycle }), 'response')),
+      'leyyo.core.pipe.failed',
+    );
   });
 });

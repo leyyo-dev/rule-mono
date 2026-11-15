@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, test } from 'vitest';
 import { strict as assert } from 'node:assert';
-import { testMatch } from '@leyyo/core/testing';
+import { testMatch, testTool } from '@leyyo/core/testing';
 import { DeveloperError, resolveType } from '@leyyo/core';
 import { guardSuite } from '@leyyo/test/vitest';
 import {
@@ -25,15 +25,12 @@ import en from '../src/assets/i18n/en.json' with { type: 'json' };
 
 /** The params of the developer error `call` throws; `undefined` when it does not throw. */
 function failed(call: () => void): Readonly<Record<string, unknown>> | undefined {
-  try {
-    call();
+  const error = testTool.errorOf(call);
+  if (error === undefined) {
     return undefined;
-  } catch (e) {
-    if (e instanceof DeveloperError) {
-      return { code: e.code, ...e.params };
-    }
-    throw e;
   }
+  assert.ok(error instanceof DeveloperError, 'expected a DeveloperError');
+  return { code: error.code, ...error.params };
 }
 
 guardSuite(6, '@leyyo/rule', () => import('@leyyo/rule'));

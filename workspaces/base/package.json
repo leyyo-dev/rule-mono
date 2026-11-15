@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/rule",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "The base of the Leyyo field rules: the option checks, the comparison, the JSON Schema parts and the TrimSide literal that the rule packages share",
   "keywords": [
     "leyyo",

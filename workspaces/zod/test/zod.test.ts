@@ -1,6 +1,6 @@
 import { afterEach, describe, test } from 'vitest';
 import { strict as assert } from 'node:assert';
-import { testMatch } from '@leyyo/core/testing';
+import { testMatch, testTool } from '@leyyo/core/testing';
 import {
   DeveloperError,
   RuleViolationError,
@@ -13,15 +13,9 @@ import en from '../src/assets/i18n/en.json' with { type: 'json' };
 
 /** The ValidationError a failing call throws. */
 function failure(fn: () => unknown): ValidationError {
-  try {
-    fn();
-  } catch (e) {
-    if (e instanceof ValidationError) {
-      return e;
-    }
-    throw e;
-  }
-  throw new DeveloperError('test.no-failure');
+  const error = testTool.errorOf(fn);
+  assert.ok(error instanceof ValidationError, 'expected a ValidationError');
+  return error;
 }
 
 afterEach(() => {

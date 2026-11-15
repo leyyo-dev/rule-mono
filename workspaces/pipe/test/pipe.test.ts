@@ -1,4 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, test, vi } from 'vitest';
+import { strict as assert } from 'node:assert';
+import { testMatch } from '@leyyo/core/testing';
 import { DeveloperError, Field, fieldsOf, parseInput, transform } from '@leyyo/core';
 import {
   AddItems,
@@ -48,117 +50,117 @@ import {
 function each(pipe: FieldDecorator, values: readonly unknown[], type = 'unknown'): unknown[] {
   return values.map((v) => {
     const once = run(pipe, v, type);
-    expect(run(pipe, once, type), 'idempotent').toEqual(once);
+    testMatch.same(run(pipe, once, type), once, 'idempotent');
     return once;
   });
 }
 
 describe('[2.1] general', () => {
-  it('[2.1.1] Default fills undefined and null before the cast', () => {
-    expect(each(Default(5), [undefined, null, 0, 7], 'integer')).toEqual([5, 5, 0, 7]);
+  test('[2.1.1] Default fills undefined and null before the cast', () => {
+    testMatch.same(each(Default(5), [undefined, null, 0, 7], 'integer'), [5, 5, 0, 7]);
   });
 
-  it('[2.1.2] FromJsonString reads JSON texts and leaves the rest to the cast', () => {
-    expect(run(FromJsonString(), '{"a":[1]}')).toEqual({ a: [1] });
-    expect(run(FromJsonString(), '[1,2]', 'integer[]')).toEqual([1, 2]);
-    expect(run(FromJsonString(), 'not json')).toBe('not json');
+  test('[2.1.2] FromJsonString reads JSON texts and leaves the rest to the cast', () => {
+    testMatch.same(run(FromJsonString(), '{"a":[1]}'), { a: [1] });
+    testMatch.same(run(FromJsonString(), '[1,2]', 'integer[]'), [1, 2]);
+    assert.equal(run(FromJsonString(), 'not json'), 'not json');
   });
 
-  it('[2.1.3] ToJsonString writes the value as JSON in the answer only', () => {
+  test('[2.1.3] ToJsonString writes the value as JSON in the answer only', () => {
     class Answer {
       @Field('unknown') @ToJsonString() filter: unknown;
     }
     const answer = Object.assign(new Answer(), { filter: { a: 1 } });
-    expect(transform(answer, 'response')).toEqual({ filter: '{"a":1}' });
-    expect(parseInput<Answer>({ filter: { a: 1 } }, Answer).filter).toEqual({ a: 1 });
+    testMatch.same(transform(answer, 'response'), { filter: '{"a":1}' });
+    testMatch.same(parseInput<Answer>({ filter: { a: 1 } }, Answer).filter, { a: 1 });
   });
 });
 
 describe('[2.2] number', () => {
-  it('[2.2.1] crops into a range instead of refusing', () => {
-    expect(each(CropMin(0), [-5, 3], 'number')).toEqual([0, 3]);
-    expect(each(CropMax(10), [50, 3], 'number')).toEqual([10, 3]);
+  test('[2.2.1] crops into a range instead of refusing', () => {
+    testMatch.same(each(CropMin(0), [-5, 3], 'number'), [0, 3]);
+    testMatch.same(each(CropMax(10), [50, 3], 'number'), [10, 3]);
   });
 
-  it('[2.2.2] rounds', () => {
-    expect(each(Floor(), [2.7, -2.2], 'number')).toEqual([2, -3]);
-    expect(each(Round(), [2.5, 2.4, -2.5], 'number')).toEqual([3, 2, -2]);
-    expect(each(Trunc(), [2.7, -2.7], 'number')).toEqual([2, -2]);
+  test('[2.2.2] rounds', () => {
+    testMatch.same(each(Floor(), [2.7, -2.2], 'number'), [2, -3]);
+    testMatch.same(each(Round(), [2.5, 2.4, -2.5], 'number'), [3, 2, -2]);
+    testMatch.same(each(Trunc(), [2.7, -2.7], 'number'), [2, -2]);
   });
 
-  it('[2.2.3] Multiply and Divide convert units; they are not idempotent', () => {
-    expect(run(Multiply(1000), 1.5, 'number')).toBe(1500);
-    expect(run(Divide(100), 5000, 'number')).toBe(50);
-    expect(run(Divide(100), run(Divide(100), 5000, 'number'), 'number')).toBe(0.5);
-    expect(run(Multiply(2), 'x')).toBe('x');
+  test('[2.2.3] Multiply and Divide convert units; they are not idempotent', () => {
+    assert.equal(run(Multiply(1000), 1.5, 'number'), 1500);
+    assert.equal(run(Divide(100), 5000, 'number'), 50);
+    assert.equal(run(Divide(100), run(Divide(100), 5000, 'number'), 'number'), 0.5);
+    assert.equal(run(Multiply(2), 'x'), 'x');
   });
 });
 
 describe('[2.3] string', () => {
-  it('[2.3.1] trims and changes case', () => {
-    expect(each(Trim(), [' a ', 'b'], 'text')).toEqual(['a', 'b']);
-    expect(each(Trim('start'), [' a '], 'string')).toEqual(['a ']);
-    expect(each(Trim('end'), [' a '], 'string')).toEqual([' a']);
-    expect(each(Lowercase(), ['AbC'], 'text')).toEqual(['abc']);
-    expect(each(Lowercase('tr'), ['IŞIK'], 'text')).toEqual(['ışık']);
-    expect(each(Uppercase('tr'), ['istanbul'], 'text')).toEqual(['İSTANBUL']);
+  test('[2.3.1] trims and changes case', () => {
+    testMatch.same(each(Trim(), [' a ', 'b'], 'text'), ['a', 'b']);
+    testMatch.same(each(Trim('start'), [' a '], 'string'), ['a ']);
+    testMatch.same(each(Trim('end'), [' a '], 'string'), [' a']);
+    testMatch.same(each(Lowercase(), ['AbC'], 'text'), ['abc']);
+    testMatch.same(each(Lowercase('tr'), ['IŞIK'], 'text'), ['ışık']);
+    testMatch.same(each(Uppercase('tr'), ['istanbul'], 'text'), ['İSTANBUL']);
   });
 
-  it('[2.3.2] replaces, extracts and cuts', () => {
-    expect(each(Replace({ search: '-' }), ['a-b-c'], 'text')).toEqual(['abc']);
-    expect(each(Replace({ search: '-', replacement: '+' }), ['a-b'], 'text')).toEqual(['a+b']);
-    expect(run(Extract({ start: '[', end: ']' }), 'x[ab]y', 'text')).toBe('ab');
-    expect(run(Extract({ start: '[', end: ']' }), 'xab', 'text')).toBe('xab');
-    expect(run(Substring({ start: 0, end: 2 }), 'abcd', 'text')).toBe('ab');
-    expect(each(CropLength(3), ['abcdef', 'ab'], 'text')).toEqual(['abc', 'ab']);
+  test('[2.3.2] replaces, extracts and cuts', () => {
+    testMatch.same(each(Replace({ search: '-' }), ['a-b-c'], 'text'), ['abc']);
+    testMatch.same(each(Replace({ search: '-', replacement: '+' }), ['a-b'], 'text'), ['a+b']);
+    assert.equal(run(Extract({ start: '[', end: ']' }), 'x[ab]y', 'text'), 'ab');
+    assert.equal(run(Extract({ start: '[', end: ']' }), 'xab', 'text'), 'xab');
+    assert.equal(run(Substring({ start: 0, end: 2 }), 'abcd', 'text'), 'ab');
+    testMatch.same(each(CropLength(3), ['abcdef', 'ab'], 'text'), ['abc', 'ab']);
   });
 
-  it('[2.3.3] pads and appends once', () => {
-    expect(each(PadStart({ length: 4, fill: '0' }), ['7', '12345'], 'text')).toEqual([
+  test('[2.3.3] pads and appends once', () => {
+    testMatch.same(each(PadStart({ length: 4, fill: '0' }), ['7', '12345'], 'text'), [
       '0007',
       '12345',
     ]);
-    expect(each(PadEnd({ length: 3 }), ['a'], 'text')).toEqual(['a  ']);
-    expect(each(AppendStart('+90'), ['555', '+90555'], 'text')).toEqual(['+90555', '+90555']);
-    expect(each(AppendEnd('/'), ['a', 'a/'], 'text')).toEqual(['a/', 'a/']);
+    testMatch.same(each(PadEnd({ length: 3 }), ['a'], 'text'), ['a  ']);
+    testMatch.same(each(AppendStart('+90'), ['555', '+90555'], 'text'), ['+90555', '+90555']);
+    testMatch.same(each(AppendEnd('/'), ['a', 'a/'], 'text'), ['a/', 'a/']);
   });
 
-  it('[2.3.4] tabs and empty lines', () => {
-    expect(each(RemoveTabs(), ['a\tb'], 'text')).toEqual(['a b']);
-    expect(each(RemoveTabs(''), ['a\tb'], 'text')).toEqual(['ab']);
-    expect(each(StripEmptyLines(), ['a\n\n  \nb', 'a\r\n\r\nb'], 'text')).toEqual(['a\nb', 'a\nb']);
+  test('[2.3.4] tabs and empty lines', () => {
+    testMatch.same(each(RemoveTabs(), ['a\tb'], 'text'), ['a b']);
+    testMatch.same(each(RemoveTabs(''), ['a\tb'], 'text'), ['ab']);
+    testMatch.same(each(StripEmptyLines(), ['a\n\n  \nb', 'a\r\n\r\nb'], 'text'), ['a\nb', 'a\nb']);
   });
 });
 
 describe('[2.4] list', () => {
-  it('[2.4.1] Split turns a text into a list before the cast', () => {
-    expect(run(Split(','), '1,2,3', 'integer[]')).toEqual([1, 2, 3]);
-    expect(run(Split(','), '', 'text[]')).toEqual([]);
+  test('[2.4.1] Split turns a text into a list before the cast', () => {
+    testMatch.same(run(Split(','), '1,2,3', 'integer[]'), [1, 2, 3]);
+    testMatch.same(run(Split(','), '', 'text[]'), []);
   });
 
-  it('[2.4.2] unique items, sorted items; sets stay sets', () => {
-    expect(each(Unique(), [[1, 2, 1, { a: 1 }, { a: 1 }]])).toEqual([[1, 2, { a: 1 }]]);
+  test('[2.4.2] unique items, sorted items; sets stay sets', () => {
+    testMatch.same(each(Unique(), [[1, 2, 1, { a: 1 }, { a: 1 }]]), [[1, 2, { a: 1 }]]);
     const byId = Unique({ by: (i) => (i as { id: number }).id });
-    expect(each(byId, [[{ id: 1 }, { id: 1, x: 2 }, { id: 2 }]])).toEqual([[{ id: 1 }, { id: 2 }]]);
-    expect(each(Sort(), [[3, 1, 2], ['b', 'a'], new Set([2, 1])])).toEqual([
+    testMatch.same(each(byId, [[{ id: 1 }, { id: 1, x: 2 }, { id: 2 }]]), [[{ id: 1 }, { id: 2 }]]);
+    testMatch.same(each(Sort(), [[3, 1, 2], ['b', 'a'], new Set([2, 1])]), [
       [1, 2, 3],
       ['a', 'b'],
       new Set([1, 2]),
     ]);
-    expect(each(Sort({ compare: (a, b) => (b as number) - (a as number) }), [[1, 3]])).toEqual([
+    testMatch.same(each(Sort({ compare: (a, b) => (b as number) - (a as number) }), [[1, 3]]), [
       [3, 1],
     ]);
   });
 
-  it('[2.4.3] adds and removes items without changing the input', () => {
+  test('[2.4.3] adds and removes items without changing the input', () => {
     const input = [1, 2];
-    expect(each(AddItems([2, 3]), [input, undefined])).toEqual([
+    testMatch.same(each(AddItems([2, 3]), [input, undefined]), [
       [1, 2, 3],
       [2, 3],
     ]);
-    expect(input).toEqual([1, 2]);
-    expect(each(RemoveItems([2]), [[1, 2, 2], new Set([2, 3])])).toEqual([[1], new Set([3])]);
-    expect(
+    testMatch.same(input, [1, 2]);
+    testMatch.same(each(RemoveItems([2]), [[1, 2, 2], new Set([2, 3])]), [[1], new Set([3])]);
+    testMatch.same(
       each(CropSize(2), [
         [1, 2, 3],
         { a: 1, b: 2, c: 3 },
@@ -168,57 +170,79 @@ describe('[2.4] list', () => {
           [3, 3],
         ]),
       ]),
-    ).toEqual([
-      [1, 2],
-      { a: 1, b: 2 },
-      new Map([
-        [1, 1],
-        [2, 2],
-      ]),
-    ]);
+      [
+        [1, 2],
+        { a: 1, b: 2 },
+        new Map([
+          [1, 1],
+          [2, 2],
+        ]),
+      ],
+    );
   });
 
-  it('[2.4.4] keys of objects and maps', () => {
-    expect(each(AddKeys({ b: 2 }), [{ a: 1, b: 1 }, undefined])).toEqual([
+  test('[2.4.4] keys of objects and maps', () => {
+    testMatch.same(each(AddKeys({ b: 2 }), [{ a: 1, b: 1 }, undefined]), [
       { a: 1, b: 2 },
       { b: 2 },
     ]);
-    expect(each(RemoveKeys(['a']), [{ a: 1, b: 2 }, new Map([['a', 1]])])).toEqual([
+    testMatch.same(each(RemoveKeys(['a']), [{ a: 1, b: 2 }, new Map([['a', 1]])]), [
       { b: 2 },
       new Map(),
     ]);
-    expect(Object.keys(run(SortedKeys(), { b: 1, a: 2 }) as object)).toEqual(['a', 'b']);
-    expect([
-      ...(
-        run(
-          SortedKeys(),
-          new Map([
-            ['b', 1],
-            ['a', 2],
-          ]),
-        ) as Map<string, number>
-      ).keys(),
-    ]).toEqual(['a', 'b']);
+    testMatch.same(Object.keys(run(SortedKeys(), { b: 1, a: 2 }) as object), ['a', 'b']);
+    testMatch.same(
+      [
+        ...(
+          run(
+            SortedKeys(),
+            new Map([
+              ['b', 1],
+              ['a', 2],
+            ]),
+          ) as Map<string, number>
+        ).keys(),
+      ],
+      ['a', 'b'],
+    );
   });
 
-  it('[2.4.5] values of another kind stay as they are', () => {
-    expect(run(Trim(), 5)).toBe(5);
-    expect(run(Round(), 'x')).toBe('x');
-    expect(run(Unique(), 'x')).toBe('x');
-    expect(run(SortedKeys(), [2, 1])).toEqual([2, 1]);
-    expect(run(Split(','), 5)).toBe(5);
-    expect(run(FromJsonString(), 5)).toBe(5);
+  test('[2.4.5] values of another kind stay as they are', () => {
+    assert.equal(run(Trim(), 5), 5);
+    assert.equal(run(Round(), 'x'), 'x');
+    assert.equal(run(Unique(), 'x'), 'x');
+    testMatch.same(run(SortedKeys(), [2, 1]), [2, 1]);
+    assert.equal(run(Split(','), 5), 5);
+    assert.equal(run(FromJsonString(), 5), 5);
   });
 });
 
 describe('[2.5] options', () => {
-  it('[2.5.1] wrong options are refused where the pipe is used', () => {
-    expect(wrongOption(() => Divide(0))).toEqual(bad('Divide'));
-    expect(wrongOption(() => CropLength(-1))).toEqual(bad('CropLength'));
-    expect(wrongOption(() => Substring({ start: 3, end: 1 }))).toEqual(bad('Substring', 'end'));
-    expect(wrongOption(() => PadStart({ length: 4, fill: '' }))).toEqual(bad('PadStart', 'fill'));
-    expect(wrongOption(() => Replace({ search: '' }))).toEqual(bad('Replace', 'search'));
-    expect(wrongOption(() => Divide(100))).toBeUndefined();
+  test('[2.5.1] wrong options are refused where the pipe is used', () => {
+    testMatch.same(
+      wrongOption(() => Divide(0)),
+      bad('Divide'),
+    );
+    testMatch.same(
+      wrongOption(() => CropLength(-1)),
+      bad('CropLength'),
+    );
+    testMatch.same(
+      wrongOption(() => Substring({ start: 3, end: 1 })),
+      bad('Substring', 'end'),
+    );
+    testMatch.same(
+      wrongOption(() => PadStart({ length: 4, fill: '' })),
+      bad('PadStart', 'fill'),
+    );
+    testMatch.same(
+      wrongOption(() => Replace({ search: '' })),
+      bad('Replace', 'search'),
+    );
+    assert.equal(
+      wrongOption(() => Divide(100)),
+      undefined,
+    );
   });
 });
 
@@ -228,11 +252,17 @@ describe('[2.6] package', () => {
     '@leyyo/rule',
   ]);
 
-  it('[2.6.3] Trim takes the sides of TrimSide of @leyyo/rule, and nothing else', () => {
+  test('[2.6.3] Trim takes the sides of TrimSide of @leyyo/rule, and nothing else', () => {
     for (const side of TrimSideItems) {
-      expect(wrongOption(() => Trim(side))).toBeUndefined();
+      assert.equal(
+        wrongOption(() => Trim(side)),
+        undefined,
+      );
     }
-    expect(wrongOption(() => Trim('middle' as never))).toEqual(bad('Trim'));
+    testMatch.same(
+      wrongOption(() => Trim('middle' as never)),
+      bad('Trim'),
+    );
   });
 });
 
@@ -256,29 +286,35 @@ describe('[2.7] json schema', () => {
     });
   }
 
-  it('[2.7.1] Default gives the default of the input; ToJsonString the text of the answer', () => {
-    expect(part(Default(['a']), 'input')).toEqual({ default: ['a'] });
-    expect(part(Default(['a']), 'output')).toBeUndefined();
-    expect(part(Default(new Date(0)), 'input')).toBeUndefined();
-    expect(part(ToJsonString(), 'output')).toEqual({
+  test('[2.7.1] Default gives the default of the input; ToJsonString the text of the answer', () => {
+    testMatch.same(part(Default(['a']), 'input'), { default: ['a'] });
+    assert.equal(part(Default(['a']), 'output'), undefined);
+    assert.equal(part(Default(new Date(0)), 'input'), undefined);
+    testMatch.same(part(ToJsonString(), 'output'), {
       type: 'string',
       contentMediaType: 'application/json',
     });
-    expect(part(ToJsonString(), 'input')).toBeUndefined();
-    expect(part(Trim.items(), 'input')).toBeUndefined();
+    assert.equal(part(ToJsonString(), 'input'), undefined);
+    assert.equal(part(Trim.items(), 'input'), undefined);
   });
 });
 
 describe('[2.8] hardening', () => {
-  it('[2.8.1] Default gives every use its own copy of an object default', () => {
+  test('[2.8.1] Default gives every use its own copy of an object default', () => {
     const pipe = Default({ tags: ['a'] });
     const first = run(pipe, undefined) as { tags: string[] };
     first.tags.push('changed');
-    expect(run(pipe, null)).toEqual({ tags: ['a'] });
-    expect(run(pipe, undefined)).not.toBe(first);
-    expect(wrongOption(() => Default(new Map([['a', 1]])))).toBeUndefined();
-    expect(wrongOption(() => Default(() => 1))).toEqual(bad('Default'));
-    expect(
+    testMatch.same(run(pipe, null), { tags: ['a'] });
+    assert.notEqual(run(pipe, undefined), first);
+    assert.equal(
+      wrongOption(() => Default(new Map([['a', 1]]))),
+      undefined,
+    );
+    testMatch.same(
+      wrongOption(() => Default(() => 1)),
+      bad('Default'),
+    );
+    testMatch.same(
       wrongOption(() =>
         Default(
           new (class Box {
@@ -286,40 +322,59 @@ describe('[2.8] hardening', () => {
           })(),
         ),
       ),
-    ).toEqual(bad('Default'));
+      bad('Default'),
+    );
   });
 
-  it('[2.8.2] Unique compares in one pass, also for objects', () => {
+  test('[2.8.2] Unique compares in one pass, also for objects', () => {
     const list = Array.from({ length: 2000 }, (_v, index) => ({ id: index % 1000 }));
     const isEqual = vi.spyOn(collection, 'isEqual');
     try {
-      expect(run(Unique(), list)).toHaveLength(1000);
-      expect(isEqual.mock.calls.length).toBeLessThanOrEqual(1000);
+      assert.equal((run(Unique(), list) as unknown[]).length, 1000);
+      assert.ok(isEqual.mock.calls.length <= 1000);
     } finally {
       isEqual.mockRestore();
     }
     const invalid = [new Date(Number.NaN), new Date(Number.NaN)];
-    expect(run(Unique(), invalid)).toHaveLength(2);
+    assert.equal((run(Unique(), invalid) as unknown[]).length, 2);
   });
 
-  it('[2.8.3] Lowercase and Uppercase take a BCP 47 locale', () => {
-    expect(wrongOption(() => Lowercase('not a locale!'))).toEqual(bad('Lowercase'));
-    expect(wrongOption(() => Uppercase(''))).toEqual(bad('Uppercase'));
-    expect(wrongOption(() => Lowercase('tr'))).toBeUndefined();
-    expect(run(Uppercase('tr'), 'i')).toBe('İ');
+  test('[2.8.3] Lowercase and Uppercase take a BCP 47 locale', () => {
+    testMatch.same(
+      wrongOption(() => Lowercase('not a locale!')),
+      bad('Lowercase'),
+    );
+    testMatch.same(
+      wrongOption(() => Uppercase('')),
+      bad('Uppercase'),
+    );
+    assert.equal(
+      wrongOption(() => Lowercase('tr')),
+      undefined,
+    );
+    assert.equal(run(Uppercase('tr'), 'i'), 'İ');
   });
 
-  it('[2.8.4] Trim takes only start, end or both', () => {
-    expect(wrongOption(() => Trim('x' as never))).toEqual(bad('Trim'));
-    expect(wrongOption(() => Trim('end'))).toBeUndefined();
-    expect(wrongOption(() => Trim())).toBeUndefined();
+  test('[2.8.4] Trim takes only start, end or both', () => {
+    testMatch.same(
+      wrongOption(() => Trim('x' as never)),
+      bad('Trim'),
+    );
+    assert.equal(
+      wrongOption(() => Trim('end')),
+      undefined,
+    );
+    assert.equal(
+      wrongOption(() => Trim()),
+      undefined,
+    );
   });
-  it('[2.8.5] ToJsonString writes a bigint as a text; a cycle is a developer error, never a native one', () => {
+  test('[2.8.5] ToJsonString writes a bigint as a text; a cycle is a developer error, never a native one', () => {
     class Answer {
       @Field('unknown') @ToJsonString() filter: unknown;
     }
     const counted = Object.assign(new Answer(), { filter: { total: 12345678901234567890n } });
-    expect(transform(counted, 'response')).toEqual({ filter: '{"total":"12345678901234567890"}' });
+    testMatch.same(transform(counted, 'response'), { filter: '{"total":"12345678901234567890"}' });
     const cycle: Record<string, unknown> = {};
     cycle['self'] = cycle;
     let thrown: unknown;
@@ -328,7 +383,7 @@ describe('[2.8] hardening', () => {
     } catch (e) {
       thrown = e;
     }
-    expect(thrown).toBeInstanceOf(DeveloperError);
-    expect((thrown as DeveloperError).code).toBe('leyyo.core.pipe.failed');
+    assert.ok(thrown instanceof DeveloperError);
+    assert.equal(thrown.code, 'leyyo.core.pipe.failed');
   });
 });

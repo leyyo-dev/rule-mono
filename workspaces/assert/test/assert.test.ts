@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, test, vi } from 'vitest';
+import { strict as strictAssert } from 'node:assert';
 import type { TypeMismatchError } from '@leyyo/core';
 import {
   BadRequestError,
@@ -12,7 +13,7 @@ import {
   RuleViolationError,
   ValidationError,
 } from '@leyyo/core';
-import { testTool } from '@leyyo/core/testing';
+import { testMatch, testTool } from '@leyyo/core/testing';
 import { assert, type AssertFailure } from '@leyyo/rule-assert';
 import { MinLength } from '@leyyo/rule-validator';
 import { guardTests } from '../../../test/rules.ts';
@@ -51,43 +52,45 @@ afterEach(() => {
 });
 
 describe('[5.1] type steps', () => {
-  it('[5.1.1] checks without converting and gives the value back', () => {
-    expect(assert(12, 'limit').integer().value).toBe(12);
-    expect(problemsOf(testTool.errorOf(() => assert('12', 'limit').integer()))).toEqual([
+  test('[5.1.1] checks without converting and gives the value back', () => {
+    strictAssert.equal(assert(12, 'limit').integer().value, 12);
+    testMatch.same(problemsOf(testTool.errorOf(() => assert('12', 'limit').integer())), [
       'type $.limit',
     ]);
-    expect(assert('a', 'name').text().value).toBe('a');
-    expect(assert(new Date(0)).date().value).toEqual(new Date(0));
-    expect(problemsOf(testTool.errorOf(() => assert(1.5).integer()))).toEqual(['type $']);
+    strictAssert.equal(assert('a', 'name').text().value, 'a');
+    testMatch.same(assert(new Date(0)).date().value, new Date(0));
+    testMatch.same(problemsOf(testTool.errorOf(() => assert(1.5).integer())), ['type $']);
   });
 
-  it('[5.1.2] type takes expressions and literals by FQN without importing them', () => {
-    expect(assert('open', 'status').type('com.test.assert.OrderStatus').value).toBe('open');
-    expect(assert('open').type('OrderStatus').value).toBe('open');
-    expect(
+  test('[5.1.2] type takes expressions and literals by FQN without importing them', () => {
+    strictAssert.equal(assert('open', 'status').type('com.test.assert.OrderStatus').value, 'open');
+    strictAssert.equal(assert('open').type('OrderStatus').value, 'open');
+    testMatch.same(
       problemsOf(testTool.errorOf(() => assert('x', 's').type('com.test.assert.OrderStatus'))),
-    ).toEqual(['type $.s']);
-    expect(assert(new Map([['a', 1]])).type('Map<text, integer>').ok).toBe(true);
+      ['type $.s'],
+    );
+    strictAssert.equal(assert(new Map([['a', 1]])).type('Map<text, integer>').ok, true);
   });
 
-  it('[5.1.3] function and class', () => {
-    expect(assert(() => 1).function().ok).toBe(true);
-    expect(assert(LineDto).class().value).toBe(LineDto);
-    expect(problemsOf(testTool.errorOf(() => assert(String, 'c').class()))).toEqual(['type $.c']);
-    expect(problemsOf(testTool.errorOf(() => assert(1).function()))).toEqual(['type $']);
+  test('[5.1.3] function and class', () => {
+    strictAssert.equal(assert(() => 1).function().ok, true);
+    strictAssert.equal(assert(LineDto).class().value, LineDto);
+    testMatch.same(problemsOf(testTool.errorOf(() => assert(String, 'c').class())), ['type $.c']);
+    testMatch.same(problemsOf(testTool.errorOf(() => assert(1).function())), ['type $']);
   });
 
-  it('[5.1.4] a type of a unit not loaded yet names the unit', () => {
+  test('[5.1.4] a type of a unit not loaded yet names the unit', () => {
     defineUnit('com.test.assert.lazy', {
       entries: { 'com.test.assert.LazyDto': () => Promise.resolve({}) },
     });
     const error = testTool.errorOf(() => assert({}).type('com.test.assert.LazyDto'));
-    expect(error).toBeInstanceOf(DeveloperError);
-    expect((error as DeveloperError).code).toBe('leyyo.rule.assert.unit-not-loaded');
-    expect((error as DeveloperError).params['unit']).toBe('com.test.assert.lazy');
-    expect(
+    strictAssert.ok(error instanceof DeveloperError);
+    strictAssert.equal(error.code, 'leyyo.rule.assert.unit-not-loaded');
+    strictAssert.equal(error.params['unit'], 'com.test.assert.lazy');
+    strictAssert.equal(
       (testTool.errorOf(() => assert({}).type('com.test.assert.Nothing')) as DeveloperError).code,
-    ).toBe('leyyo.core.type.unknown');
+      'leyyo.core.type.unknown',
+    );
   });
 });
 
@@ -98,86 +101,92 @@ describe('[5.2] DTOs', () => {
     createdAt: '2026-10-31T10:00:00Z',
   };
 
-  it('[5.2.1] runs the input pipeline: JSON values are converted, the value is the instance', () => {
+  test('[5.2.1] runs the input pipeline: JSON values are converted, the value is the instance', () => {
     const order = assert(body, 'order').type<OrderDto>('com.test.assert.OrderDto').value;
-    expect(order).toBeInstanceOf(OrderDto);
-    expect(order.lines[0]?.qty).toBe(2);
-    expect(order.createdAt).toEqual(new Date('2026-10-31T10:00:00Z'));
+    strictAssert.ok(order instanceof OrderDto);
+    strictAssert.equal(order.lines[0]?.qty, 2);
+    testMatch.same(order.createdAt, new Date('2026-10-31T10:00:00Z'));
   });
 
-  it('[5.2.2] every problem comes at its path below the name', () => {
+  test('[5.2.2] every problem comes at its path below the name', () => {
     const error = testTool.errorOf(() =>
       assert({ ...body, status: 'x', lines: [{ sku: 'a', qty: 'z' }] }, 'order').type(OrderDto),
     );
-    expect(problemsOf(error)).toEqual([
+    testMatch.same(problemsOf(error), [
       'type $.order.status',
       'type $.order.lines[0].qty',
       'rule $.order.lines[0].sku leyyo.rule.MinLength',
     ]);
   });
 
-  it('[5.2.3] generic types and lists of DTOs', () => {
+  test('[5.2.3] generic types and lists of DTOs', () => {
     const lines = assert([{ sku: 'ab', qty: 1 }], 'lines').type<LineDto[]>(
       'com.test.assert.LineDto[]',
     ).value;
-    expect(lines[0]).toBeInstanceOf(LineDto);
-    expect(
+    strictAssert.ok(lines[0] instanceof LineDto);
+    testMatch.same(
       problemsOf(testTool.errorOf(() => assert([{ sku: 'ab' }], 'lines').array(LineDto))),
-    ).toEqual(['type $.lines[0].qty']);
+      ['type $.lines[0].qty'],
+    );
   });
 });
 
 describe('[5.3] rule steps', () => {
-  it('[5.3.1] run the validators with their messages and FQNs', () => {
-    expect(assert(5, 'limit').integer().between({ min: 1, max: 9 }).value).toBe(5);
+  test('[5.3.1] run the validators with their messages and FQNs', () => {
+    strictAssert.equal(assert(5, 'limit').integer().between({ min: 1, max: 9 }).value, 5);
     const error = testTool.errorOf(() => assert(50, 'limit').integer().between({ min: 1, max: 9 }));
-    expect(problemsOf(error)).toEqual(['rule $.limit leyyo.rule.Between']);
-    expect(assert('550e8400-e29b-41d4-a716-446655440000').uuid().ok).toBe(true);
-    expect(assert('#fff').hexColor().ok).toBe(true);
-    expect(assert('a@b.co').email().ok).toBe(true);
+    testMatch.same(problemsOf(error), ['rule $.limit leyyo.rule.Between']);
+    strictAssert.equal(assert('550e8400-e29b-41d4-a716-446655440000').uuid().ok, true);
+    strictAssert.equal(assert('#fff').hexColor().ok, true);
+    strictAssert.equal(assert('a@b.co').email().ok, true);
   });
 
-  it('[5.3.2] rule takes any validator with its scope', () => {
-    expect(
+  test('[5.3.2] rule takes any validator with its scope', () => {
+    testMatch.same(
       problemsOf(testTool.errorOf(() => assert(['ab', 'c'], 'tags').rule(MinLength.items(2)))),
-    ).toEqual(['rule $.tags[1] leyyo.rule.MinLength']);
-    expect((testTool.errorOf(() => assert('a').rule(Field('text'))) as DeveloperError).code).toBe(
+      ['rule $.tags[1] leyyo.rule.MinLength'],
+    );
+    strictAssert.equal(
+      (testTool.errorOf(() => assert('a').rule(Field('text'))) as DeveloperError).code,
       'leyyo.core.rule.not-validator',
     );
   });
 });
 
 describe('[5.4] optional, each, oneOf', () => {
-  it('[5.4.1] optional lets undefined pass and skips the rest', () => {
-    expect(assert(undefined, 'port').optional().integer().port().value).toBeUndefined();
-    expect(problemsOf(testTool.errorOf(() => assert(null, 'port').optional().integer()))).toEqual([
+  test('[5.4.1] optional lets undefined pass and skips the rest', () => {
+    strictAssert.equal(assert(undefined, 'port').optional().integer().port().value, undefined);
+    testMatch.same(problemsOf(testTool.errorOf(() => assert(null, 'port').optional().integer())), [
       'type $.port',
     ]);
   });
 
-  it('[5.4.2] each checks every item at its own path', () => {
-    expect(
+  test('[5.4.2] each checks every item at its own path', () => {
+    strictAssert.equal(
       assert(['ab', 'cd'])
         .array()
         .each((i) => i.text().minLength(2)).ok,
-    ).toBe(true);
-    expect(
+      true,
+    );
+    testMatch.same(
       problemsOf(testTool.errorOf(() => assert(['ab', 1], 'tags').each((i) => i.text()))),
-    ).toEqual(['type $.tags[1]']);
-    expect(problemsOf(testTool.errorOf(() => assert(5, 'tags').each((i) => i.text())))).toEqual([
+      ['type $.tags[1]'],
+    );
+    testMatch.same(problemsOf(testTool.errorOf(() => assert(5, 'tags').each((i) => i.text()))), [
       'type $.tags',
     ]);
-    expect(assert.check(new Set(['a', 1])).each((i) => i.text()).ok).toBe(false);
+    strictAssert.equal(assert.check(new Set(['a', 1])).each((i) => i.text()).ok, false);
   });
 
-  it('[5.4.3] oneOf passes on any branch and reports every branch otherwise', () => {
-    expect(
+  test('[5.4.3] oneOf passes on any branch and reports every branch otherwise', () => {
+    strictAssert.equal(
       assert(5).oneOf(
         (i) => i.text(),
         (i) => i.integer(),
       ).value,
-    ).toBe(5);
-    expect(
+      5,
+    );
+    testMatch.same(
       problemsOf(
         testTool.errorOf(() =>
           assert(true, 'id').oneOf(
@@ -186,36 +195,40 @@ describe('[5.4] optional, each, oneOf', () => {
           ),
         ),
       ),
-    ).toEqual(['type $.id', 'type $.id']);
-    expect((testTool.errorOf(() => assert(1).oneOf((i) => i.text())) as DeveloperError).code).toBe(
+      ['type $.id', 'type $.id'],
+    );
+    strictAssert.equal(
+      (testTool.errorOf(() => assert(1).oneOf((i) => i.text())) as DeveloperError).code,
       'leyyo.rule.assert.one-of-branches',
     );
   });
 });
 
 describe('[5.5] modes', () => {
-  it('[5.5.1] check answers a boolean and has no value after a failure', () => {
-    expect(assert.check('x').integer().ok).toBe(false);
-    expect(assert.check(1).integer().positive().ok).toBe(true);
-    expect((testTool.errorOf(() => assert.check('x').integer().value) as DeveloperError).code).toBe(
+  test('[5.5.1] check answers a boolean and has no value after a failure', () => {
+    strictAssert.equal(assert.check('x').integer().ok, false);
+    strictAssert.equal(assert.check(1).integer().positive().ok, true);
+    strictAssert.equal(
+      (testTool.errorOf(() => assert.check('x').integer().value) as DeveloperError).code,
       'leyyo.rule.assert.failed-value',
     );
   });
 
-  it('[5.5.2] dev throws a developer error with the key, without a status', () => {
+  test('[5.5.2] dev throws a developer error with the key, without a status', () => {
     const error = testTool.errorOf(() =>
       assert.dev('sales.order.invalid-port', 'x', 'port').integer(),
     );
-    expect(error).toBeInstanceOf(DeveloperError);
-    expect((error as DeveloperError).code).toBe('sales.order.invalid-port');
-    expect((error as DeveloperError).params).toMatchObject({
+    strictAssert.ok(error instanceof DeveloperError);
+    strictAssert.equal(error.code, 'sales.order.invalid-port');
+    testMatch.like(error.params, {
       name: 'port',
       path: '$.port',
       kind: 'type',
     });
-    expect((error as DeveloperError).params['$status']).toBeUndefined();
-    expect((error as DeveloperError).$causes[0]).toBeInstanceOf(ValidationError);
-    expect((testTool.errorOf(() => assert.dev('', 1)) as DeveloperError).code).toBe(
+    strictAssert.equal(error.params['$status'], undefined);
+    strictAssert.ok(error.$causes[0] instanceof ValidationError);
+    strictAssert.equal(
+      (testTool.errorOf(() => assert.dev('', 1)) as DeveloperError).code,
       'leyyo.rule.assert.invalid-key',
     );
   });
@@ -224,56 +237,57 @@ describe('[5.5] modes', () => {
 describe('[5.6] onError', () => {
   class LimitError extends BadRequestError {}
 
-  it('[5.6.1] the handler throws its own error and gets what failed, never the value', () => {
+  test('[5.6.1] the handler throws its own error and gets what failed, never the value', () => {
     let seen: AssertFailure | undefined;
     assert.onError((_error, failure) => {
       seen = failure;
       throw new LimitError({ field: failure.name });
     });
-    expect(testTool.errorOf(() => assert(50, 'limit').between({ min: 1, max: 9 }))).toBeInstanceOf(
-      LimitError,
+    strictAssert.ok(
+      testTool.errorOf(() => assert(50, 'limit').between({ min: 1, max: 9 })) instanceof LimitError,
     );
-    expect(seen).toEqual({
+    testMatch.like(seen, {
       name: 'limit',
       path: '$.limit',
       kind: 'rule',
       rule: 'leyyo.rule.Between',
-      params: expect.objectContaining({ rule: 'leyyo.rule.Between' }) as unknown,
+      params: { rule: 'leyyo.rule.Between' },
     });
-    expect(JSON.stringify(seen)).not.toContain('50');
+    strictAssert.ok(!JSON.stringify(seen).includes('50'));
   });
 
-  it('[5.6.2] a handler that returns leaves leyyo error; dev and check skip it', () => {
+  test('[5.6.2] a handler that returns leaves leyyo error; dev and check skip it', () => {
     const handler = vi.fn();
     assert.onError(handler);
-    expect(testTool.errorOf(() => assert('x').integer())).toBeInstanceOf(ValidationError);
+    strictAssert.ok(testTool.errorOf(() => assert('x').integer()) instanceof ValidationError);
     testTool.errorOf(() => assert.dev('sales.x', 'x').integer());
     assert.check('x').integer();
-    expect(handler).toHaveBeenCalledTimes(1);
-    expect(handler.mock.calls[0]?.[1]).toMatchObject({ kind: 'type', type: 'integer' });
+    strictAssert.equal(handler.mock.calls.length, 1);
+    testMatch.like(handler.mock.calls[0]?.[1], { kind: 'type', type: 'integer' });
   });
 
-  it('[5.6.3] set once; a native error of the handler becomes a developer error', () => {
+  test('[5.6.3] set once; a native error of the handler becomes a developer error', () => {
     assert.onError(() => {
       throw new TypeError('boom');
     });
-    expect(
+    strictAssert.equal(
       (
         testTool.errorOf(() => {
           assert.onError(() => undefined);
         }) as DeveloperError
       ).code,
-    ).toBe('leyyo.rule.assert.handler-set');
+      'leyyo.rule.assert.handler-set',
+    );
     const error = testTool.errorOf(() => assert('x').integer());
-    expect(error).toBeInstanceOf(BaseError);
-    expect((error as DeveloperError).code).toBe('leyyo.rule.assert.native-error');
+    strictAssert.ok(error instanceof BaseError);
+    strictAssert.equal((error as DeveloperError).code, 'leyyo.rule.assert.native-error');
   });
 
-  it('[5.6.4] a DTO failure is of kind dto with its type', () => {
+  test('[5.6.4] a DTO failure is of kind dto with its type', () => {
     const handler = vi.fn();
     assert.onError(handler);
     testTool.errorOf(() => assert({}, 'order').type(OrderDto));
-    expect(handler.mock.calls[0]?.[1]).toMatchObject({
+    testMatch.like(handler.mock.calls[0]?.[1], {
       kind: 'dto',
       type: 'com.test.assert.OrderDto',
       path: '$.order.status',

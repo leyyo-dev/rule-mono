@@ -1,4 +1,6 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, test, vi } from 'vitest';
+import { strict as assert } from 'node:assert';
+import { testMatch } from '@leyyo/core/testing';
 import { Field, parseInput, registry, ValidationError } from '@leyyo/core';
 import {
   After,
@@ -91,182 +93,189 @@ import {
 } from '../../../test/rules.ts';
 
 describe('[1.1] general', () => {
-  it('[1.1.1] NotEmpty refuses missing values, blank texts and empty collections', () => {
-    expect(run(NotEmpty(), undefined)).toBe('Must not be empty');
-    expect(passing(NotEmpty(), [null, '', '  \n', [], new Set(), new Map(), {}])).toEqual([]);
-    expect(passing(NotEmpty(), ['a', [1], { a: 1 }, 0, false, new Date()])).toHaveLength(6);
+  test('[1.1.1] NotEmpty refuses missing values, blank texts and empty collections', () => {
+    assert.equal(run(NotEmpty(), undefined), 'Must not be empty');
+    testMatch.same(passing(NotEmpty(), [null, '', '  \n', [], new Set(), new Map(), {}]), []);
+    assert.equal(passing(NotEmpty(), ['a', [1], { a: 1 }, 0, false, new Date()]).length, 6);
   });
 
-  it('[1.1.2] IsEmpty takes blank texts and empty collections only', () => {
-    expect(passing(IsEmpty(), ['', ' \t', [], new Set(), new Map(), {}])).toHaveLength(6);
-    expect(passing(IsEmpty(), ['a', [1], { a: 1 }, 0, false])).toEqual([]);
-    expect(run(IsEmpty(), undefined)).toBeUndefined();
+  test('[1.1.2] IsEmpty takes blank texts and empty collections only', () => {
+    assert.equal(passing(IsEmpty(), ['', ' \t', [], new Set(), new Map(), {}]).length, 6);
+    testMatch.same(passing(IsEmpty(), ['a', [1], { a: 1 }, 0, false]), []);
+    assert.equal(run(IsEmpty(), undefined), undefined);
   });
 });
 
 describe('[1.2] number', () => {
-  it('[1.2.1] Min and Max include their limits; other types fail', () => {
-    expect(passing(Min(3), [2, 3, 4, 3n, 2n, '5', Number.NaN])).toEqual([3, 4, 3n]);
-    expect(passing(Max(3), [2, 3, 4, 4n])).toEqual([2, 3]);
-    expect(run(Min(3), 1)).toBe('Must be at least 3');
+  test('[1.2.1] Min and Max include their limits; other types fail', () => {
+    testMatch.same(passing(Min(3), [2, 3, 4, 3n, 2n, '5', Number.NaN]), [3, 4, 3n]);
+    testMatch.same(passing(Max(3), [2, 3, 4, 4n]), [2, 3]);
+    assert.equal(run(Min(3), 1), 'Must be at least 3');
   });
 
-  it('[1.2.2] signs', () => {
+  test('[1.2.2] signs', () => {
     const values = [-1, 0, 1];
-    expect(passing(IsPositive(), values)).toEqual([1]);
-    expect(passing(IsNegative(), values)).toEqual([-1]);
-    expect(passing(NotPositive(), values)).toEqual([-1, 0]);
-    expect(passing(NotNegative(), values)).toEqual([0, 1]);
+    testMatch.same(passing(IsPositive(), values), [1]);
+    testMatch.same(passing(IsNegative(), values), [-1]);
+    testMatch.same(passing(NotPositive(), values), [-1, 0]);
+    testMatch.same(passing(NotNegative(), values), [0, 1]);
   });
 
-  it('[1.2.3] divisibility, also for negative numbers and bigints', () => {
-    expect(passing(IsDivisibleBy(3), [6, -9, 7, 1.5, 12n])).toEqual([6, -9, 12n]);
-    expect(passing(NotDivisibleBy(3), [6, 7, -7, 13n])).toEqual([7, -7, 13n]);
-    expect(passing(IsEven(), [2, -2, 3, -3, 2.5, 4n])).toEqual([2, -2, 4n]);
-    expect(passing(IsOdd(), [3, -3, 2, 2.5, 5n])).toEqual([3, -3, 5n]);
+  test('[1.2.3] divisibility, also for negative numbers and bigints', () => {
+    testMatch.same(passing(IsDivisibleBy(3), [6, -9, 7, 1.5, 12n]), [6, -9, 12n]);
+    testMatch.same(passing(NotDivisibleBy(3), [6, 7, -7, 13n]), [7, -7, 13n]);
+    testMatch.same(passing(IsEven(), [2, -2, 3, -3, 2.5, 4n]), [2, -2, 4n]);
+    testMatch.same(passing(IsOdd(), [3, -3, 2, 2.5, 5n]), [3, -3, 5n]);
   });
 
-  it('[1.2.4] zod decides for numbers: no infinities, float divisors work', () => {
-    expect(passing(Min(5), [Number.POSITIVE_INFINITY, 6])).toEqual([6]);
-    expect(passing(IsPositive(), [Number.POSITIVE_INFINITY, 1])).toEqual([1]);
-    expect(passing(IsDivisibleBy(0.1), [0.3, 0.35])).toEqual([0.3]);
-    expect(passing(GreaterThan(1), [Number.POSITIVE_INFINITY, 2, 2n])).toEqual([2, 2n]);
+  test('[1.2.4] zod decides for numbers: no infinities, float divisors work', () => {
+    testMatch.same(passing(Min(5), [Number.POSITIVE_INFINITY, 6]), [6]);
+    testMatch.same(passing(IsPositive(), [Number.POSITIVE_INFINITY, 1]), [1]);
+    testMatch.same(passing(IsDivisibleBy(0.1), [0.3, 0.35]), [0.3]);
+    testMatch.same(passing(GreaterThan(1), [Number.POSITIVE_INFINITY, 2, 2n]), [2, 2n]);
   });
 });
 
 describe('[1.3] compare', () => {
-  it('[1.3.1] numbers, texts and dates against a limit of the same kind', () => {
-    expect(passing(GreaterThan(5), [5, 6, 6n, '7'])).toEqual([6, 6n]);
-    expect(passing(GreaterThanOrEqualTo('m'), ['a', 'm', 'z', 13])).toEqual(['m', 'z']);
+  test('[1.3.1] numbers, texts and dates against a limit of the same kind', () => {
+    testMatch.same(passing(GreaterThan(5), [5, 6, 6n, '7']), [6, 6n]);
+    testMatch.same(passing(GreaterThanOrEqualTo('m'), ['a', 'm', 'z', 13]), ['m', 'z']);
     const limit = new Date('2026-01-01T00:00:00Z');
-    expect(
-      passing(LessThan(limit), [new Date('2025-12-31T23:59:59Z'), limit, '2025-01-01']),
-    ).toHaveLength(1);
-    expect(passing(LessThanOrEqualTo(limit), [limit])).toEqual([limit]);
-    expect(run(GreaterThan(5), 1)).toBe('Must be greater than 5');
+    assert.equal(
+      passing(LessThan(limit), [new Date('2025-12-31T23:59:59Z'), limit, '2025-01-01']).length,
+      1,
+    );
+    testMatch.same(passing(LessThanOrEqualTo(limit), [limit]), [limit]);
+    assert.equal(run(GreaterThan(5), 1), 'Must be greater than 5');
   });
 
-  it('[1.3.2] Between and NotBetween include both ends', () => {
-    expect(passing(Between({ min: 1, max: 3 }), [0, 1, 2, 3, 4, '2'])).toEqual([1, 2, 3]);
-    expect(passing(NotBetween({ min: 1, max: 3 }), [0, 1, 3, 4, '9'])).toEqual([0, 4]);
-    expect(run(Between({ min: 1, max: 3 }), 9)).toBe('Must be between 1 and 3');
+  test('[1.3.2] Between and NotBetween include both ends', () => {
+    testMatch.same(passing(Between({ min: 1, max: 3 }), [0, 1, 2, 3, 4, '2']), [1, 2, 3]);
+    testMatch.same(passing(NotBetween({ min: 1, max: 3 }), [0, 1, 3, 4, '9']), [0, 4]);
+    assert.equal(run(Between({ min: 1, max: 3 }), 9), 'Must be between 1 and 3');
   });
 
-  it('[1.3.3] Equals and NotEqual compare deeply', () => {
-    expect(
-      passing(Equals({ a: [1, new Date(0)] }), [{ a: [1, new Date(0)] }, { a: [1] }]),
-    ).toHaveLength(1);
-    expect(passing(Equals(new Set([1, 2])), [new Set([2, 1]), new Set([1])])).toHaveLength(1);
-    expect(
-      passing(Equals(new Map([['a', 1]])), [new Map([['a', 1]]), new Map([['a', 2]])]),
-    ).toHaveLength(1);
-    expect(passing(Equals(5), [5, 5n, '5'])).toEqual([5, 5n]);
-    expect(passing(Equals(/a/i), [/a/i, /a/])).toHaveLength(1);
-    expect(passing(NotEqual('x'), ['x', 'y'])).toEqual(['y']);
+  test('[1.3.3] Equals and NotEqual compare deeply', () => {
+    assert.equal(
+      passing(Equals({ a: [1, new Date(0)] }), [{ a: [1, new Date(0)] }, { a: [1] }]).length,
+      1,
+    );
+    assert.equal(passing(Equals(new Set([1, 2])), [new Set([2, 1]), new Set([1])]).length, 1);
+    assert.equal(
+      passing(Equals(new Map([['a', 1]])), [new Map([['a', 1]]), new Map([['a', 2]])]).length,
+      1,
+    );
+    testMatch.same(passing(Equals(5), [5, 5n, '5']), [5, 5n]);
+    assert.equal(passing(Equals(/a/i), [/a/i, /a/]).length, 1);
+    testMatch.same(passing(NotEqual('x'), ['x', 'y']), ['y']);
   });
 
-  it('[1.3.4] IsIn and NotIn check filled values', () => {
-    expect(passing(IsIn(['tr', 'en']), ['tr', 'de'])).toEqual(['tr']);
-    expect(passing(NotIn(['tr', 'en']), ['tr', 'de'])).toEqual(['de']);
-    expect(run(IsIn(['tr', 'en']), 'de')).toBe('Must be one of tr, en');
+  test('[1.3.4] IsIn and NotIn check filled values', () => {
+    testMatch.same(passing(IsIn(['tr', 'en']), ['tr', 'de']), ['tr']);
+    testMatch.same(passing(NotIn(['tr', 'en']), ['tr', 'de']), ['de']);
+    assert.equal(run(IsIn(['tr', 'en']), 'de'), 'Must be one of tr, en');
   });
 });
 
 describe('[1.4] string', () => {
-  it('[1.4.1] lengths', () => {
-    expect(passing(MinLength(2), ['a', 'ab', 12])).toEqual(['ab']);
-    expect(passing(MaxLength(2), ['ab', 'abc'])).toEqual(['ab']);
-    expect(passing(BetweenLength({ min: 0, max: 1 }), ['', 'a', 'ab'])).toEqual(['', 'a']);
+  test('[1.4.1] lengths', () => {
+    testMatch.same(passing(MinLength(2), ['a', 'ab', 12]), ['ab']);
+    testMatch.same(passing(MaxLength(2), ['ab', 'abc']), ['ab']);
+    testMatch.same(passing(BetweenLength({ min: 0, max: 1 }), ['', 'a', 'ab']), ['', 'a']);
   });
 
-  it('[1.4.2] patterns; the g flag does not carry over between checks', () => {
+  test('[1.4.2] patterns; the g flag does not carry over between checks', () => {
     const global = Matches(/^a/g);
-    expect(passing(global, ['ab', 'ab', 'b'])).toEqual(['ab', 'ab']);
-    expect(passing(Matches('^[0-9]+$'), ['12', '1a'])).toEqual(['12']);
-    expect(passing(NotMatch(/x/), ['abc', 'xyz'])).toEqual(['abc']);
+    testMatch.same(passing(global, ['ab', 'ab', 'b']), ['ab', 'ab']);
+    testMatch.same(passing(Matches('^[0-9]+$'), ['12', '1a']), ['12']);
+    testMatch.same(passing(NotMatch(/x/), ['abc', 'xyz']), ['abc']);
   });
 
-  it('[1.4.3] starts, ends, contains and characters at an index', () => {
-    expect(passing(StartsWith('ab'), ['abc', 'cab'])).toEqual(['abc']);
-    expect(passing(NotStartWith('ab'), ['abc', 'cab'])).toEqual(['cab']);
-    expect(passing(EndsWith('ab'), ['cab', 'abc'])).toEqual(['cab']);
-    expect(passing(NotEndWith('ab'), ['cab', 'abc'])).toEqual(['abc']);
-    expect(passing(Contains('b'), ['abc', 'ac'])).toEqual(['abc']);
-    expect(passing(NotContain('b'), ['abc', 'ac'])).toEqual(['ac']);
-    expect(passing(CharAt({ char: 'b', index: 1 }), ['abc', 'bac', 'a'])).toEqual(['abc']);
-    expect(passing(NotCharAt({ char: 'b', index: 1 }), ['abc', 'bac', 'a'])).toEqual(['bac', 'a']);
+  test('[1.4.3] starts, ends, contains and characters at an index', () => {
+    testMatch.same(passing(StartsWith('ab'), ['abc', 'cab']), ['abc']);
+    testMatch.same(passing(NotStartWith('ab'), ['abc', 'cab']), ['cab']);
+    testMatch.same(passing(EndsWith('ab'), ['cab', 'abc']), ['cab']);
+    testMatch.same(passing(NotEndWith('ab'), ['cab', 'abc']), ['abc']);
+    testMatch.same(passing(Contains('b'), ['abc', 'ac']), ['abc']);
+    testMatch.same(passing(NotContain('b'), ['abc', 'ac']), ['ac']);
+    testMatch.same(passing(CharAt({ char: 'b', index: 1 }), ['abc', 'bac', 'a']), ['abc']);
+    testMatch.same(passing(NotCharAt({ char: 'b', index: 1 }), ['abc', 'bac', 'a']), ['bac', 'a']);
   });
 
-  it('[1.4.4] white space, trimming and tabs', () => {
-    expect(passing(IsTrimmed(), ['a', ' a', 'a '])).toEqual(['a']);
-    expect(passing(IsTrimmed('start'), ['a ', ' a'])).toEqual(['a ']);
-    expect(passing(IsTrimmed('end'), [' a', 'a '])).toEqual([' a']);
-    expect(passing(NoTabs(), ['a b', 'a\tb'])).toEqual(['a b']);
-    expect(passing(NoWhitespace(), ['ab', 'a b', 'a\nb'])).toEqual(['ab']);
+  test('[1.4.4] white space, trimming and tabs', () => {
+    testMatch.same(passing(IsTrimmed(), ['a', ' a', 'a ']), ['a']);
+    testMatch.same(passing(IsTrimmed('start'), ['a ', ' a']), ['a ']);
+    testMatch.same(passing(IsTrimmed('end'), [' a', 'a ']), [' a']);
+    testMatch.same(passing(NoTabs(), ['a b', 'a\tb']), ['a b']);
+    testMatch.same(passing(NoWhitespace(), ['ab', 'a b', 'a\nb']), ['ab']);
   });
 
-  it('[1.4.5] lines: \\n, \\r\\n and \\r all break a line', () => {
-    expect(passing(SingleLine(), ['a', 'a\nb', 'a\r\nb', 'a\rb'])).toEqual(['a']);
-    expect(passing(Multiline(), ['a', 'a\nb'])).toEqual(['a\nb']);
-    expect(passing(NoEmptyLines(), ['a\nb', 'a\n\nb', 'a\n  \nb', ''])).toEqual(['a\nb', '']);
-    expect(passing(MinLines(2), ['a', 'a\nb'])).toEqual(['a\nb']);
-    expect(passing(MaxLines(2), ['a\nb', 'a\nb\nc'])).toEqual(['a\nb']);
+  test('[1.4.5] lines: \\n, \\r\\n and \\r all break a line', () => {
+    testMatch.same(passing(SingleLine(), ['a', 'a\nb', 'a\r\nb', 'a\rb']), ['a']);
+    testMatch.same(passing(Multiline(), ['a', 'a\nb']), ['a\nb']);
+    testMatch.same(passing(NoEmptyLines(), ['a\nb', 'a\n\nb', 'a\n  \nb', '']), ['a\nb', '']);
+    testMatch.same(passing(MinLines(2), ['a', 'a\nb']), ['a\nb']);
+    testMatch.same(passing(MaxLines(2), ['a\nb', 'a\nb\nc']), ['a\nb']);
   });
 
-  it('[1.4.6] words', () => {
-    expect(passing(MinWords(2), ['one', ' one  two '])).toEqual([' one  two ']);
-    expect(passing(MaxWords(2), ['one two', 'one two three'])).toEqual(['one two']);
+  test('[1.4.6] words', () => {
+    testMatch.same(passing(MinWords(2), ['one', ' one  two ']), [' one  two ']);
+    testMatch.same(passing(MaxWords(2), ['one two', 'one two three']), ['one two']);
   });
 });
 
 describe('[1.5] list', () => {
-  it('[1.5.1] sizes of arrays, sets, maps and objects; an empty one is counted too', () => {
-    expect(
-      passing(MinItems(1), [[], [1], new Set([1]), new Map([[1, 1]]), { a: 1 }, {}, 'a']),
-    ).toHaveLength(4);
-    expect(passing(MaxItems(1), [[1], [1, 2]])).toEqual([[1]]);
+  test('[1.5.1] sizes of arrays, sets, maps and objects; an empty one is counted too', () => {
+    assert.equal(
+      passing(MinItems(1), [[], [1], new Set([1]), new Map([[1, 1]]), { a: 1 }, {}, 'a']).length,
+      4,
+    );
+    testMatch.same(passing(MaxItems(1), [[1], [1, 2]]), [[1]]);
   });
 
-  it('[1.5.2] duplicates, by the whole item or by a key', () => {
-    expect(
+  test('[1.5.2] duplicates, by the whole item or by a key', () => {
+    testMatch.same(
       passing(NotDuplicated(), [
         [1, 2],
         [1, 1],
         [{ a: 1 }, { a: 1 }],
       ]),
-    ).toEqual([[1, 2]]);
+      [[1, 2]],
+    );
     const byId = NotDuplicated({ by: (i) => (i as { id: number }).id });
-    expect(
+    assert.equal(
       passing(byId, [
         [{ id: 1 }, { id: 2 }],
         [{ id: 1 }, { id: 1, x: 2 }],
-      ]),
-    ).toHaveLength(1);
+      ]).length,
+      1,
+    );
   });
 
-  it('[1.5.3] items an array or a set contains', () => {
-    expect(passing(ContainsAny([1, 2]), [[2, 3], [3], new Set([1])])).toHaveLength(2);
-    expect(passing(ContainsEvery([1, 2]), [[1, 2, 3], [1]])).toEqual([[1, 2, 3]]);
-    expect(passing(NotContainAny([1, 2]), [[3], [2, 3]])).toEqual([[3]]);
-    expect(passing(NotContainEvery([1, 2]), [[1], [1, 2]])).toEqual([[1]]);
+  test('[1.5.3] items an array or a set contains', () => {
+    assert.equal(passing(ContainsAny([1, 2]), [[2, 3], [3], new Set([1])]).length, 2);
+    testMatch.same(passing(ContainsEvery([1, 2]), [[1, 2, 3], [1]]), [[1, 2, 3]]);
+    testMatch.same(passing(NotContainAny([1, 2]), [[3], [2, 3]]), [[3]]);
+    testMatch.same(passing(NotContainEvery([1, 2]), [[1], [1, 2]]), [[1]]);
   });
 
-  it('[1.5.4] keys of an object or a map', () => {
-    expect(
-      passing(RequiresAny(['a', 'b']), [{ a: 1 }, { c: 1 }, new Map([['b', 1]])]),
-    ).toHaveLength(2);
-    expect(passing(RequiresEvery(['a', 'b']), [{ a: 1, b: 2 }, { a: 1 }])).toHaveLength(1);
-    expect(passing(BanKeysAny(['a', 'b']), [{ c: 1 }, { a: 1 }])).toEqual([{ c: 1 }]);
-    expect(passing(BanKeysEvery(['a', 'b']), [{ a: 1 }, { a: 1, b: 2 }])).toEqual([{ a: 1 }]);
+  test('[1.5.4] keys of an object or a map', () => {
+    assert.equal(
+      passing(RequiresAny(['a', 'b']), [{ a: 1 }, { c: 1 }, new Map([['b', 1]])]).length,
+      2,
+    );
+    assert.equal(passing(RequiresEvery(['a', 'b']), [{ a: 1, b: 2 }, { a: 1 }]).length, 1);
+    testMatch.same(passing(BanKeysAny(['a', 'b']), [{ c: 1 }, { a: 1 }]), [{ c: 1 }]);
+    testMatch.same(passing(BanKeysEvery(['a', 'b']), [{ a: 1 }, { a: 1, b: 2 }]), [{ a: 1 }]);
   });
 
-  it('[1.5.5] instances of classes', () => {
+  test('[1.5.5] instances of classes', () => {
     class Animal {
       readonly legs: number = 4;
     }
     class Dog extends Animal {}
-    expect(passing(IsInstanceOf([Animal]), [new Dog(), {}, 'a'])).toHaveLength(1);
-    expect(passing(NotInstanceOf([Dog]), [new Animal(), new Dog()])).toHaveLength(1);
+    assert.equal(passing(IsInstanceOf([Animal]), [new Dog(), {}, 'a']).length, 1);
+    assert.equal(passing(NotInstanceOf([Dog]), [new Animal(), new Dog()]).length, 1);
   });
 });
 
@@ -275,202 +284,283 @@ describe('[1.6] date', () => {
     vi.useRealTimers();
   });
 
-  it('[1.6.1] MinDate and MaxDate include their limits; other values fail', () => {
+  test('[1.6.1] MinDate and MaxDate include their limits; other values fail', () => {
     const limit = new Date('2026-01-01T00:00:00Z');
-    expect(passing(MinDate(limit), [limit, new Date('2025-01-01'), '2027-01-01'])).toEqual([limit]);
-    expect(passing(MaxDate(limit), [limit, new Date('2027-01-01')])).toEqual([limit]);
+    testMatch.same(passing(MinDate(limit), [limit, new Date('2025-01-01'), '2027-01-01']), [limit]);
+    testMatch.same(passing(MaxDate(limit), [limit, new Date('2027-01-01')]), [limit]);
   });
 
-  it('[1.6.2] After and Before measure from now, with an optional edge', () => {
+  test('[1.6.2] After and Before measure from now, with an optional edge', () => {
     vi.useFakeTimers({ now: new Date('2026-03-31T10:00:00Z') });
     const inAnHour = After({ amount: 1, unit: 'hour' });
-    expect(
-      passing(inAnHour, [new Date('2026-03-31T11:00:00Z'), new Date('2026-03-31T10:59:59Z')]),
-    ).toHaveLength(1);
+    assert.equal(
+      passing(inAnHour, [new Date('2026-03-31T11:00:00Z'), new Date('2026-03-31T10:59:59Z')])
+        .length,
+      1,
+    );
     // From the start of tomorrow on.
     const tomorrow = After({ amount: 1, unit: 'day', edge: ['start', 'day'] });
-    expect(
-      passing(tomorrow, [new Date('2026-04-01T00:00:00Z'), new Date('2026-03-31T23:59:59Z')]),
-    ).toHaveLength(1);
+    assert.equal(
+      passing(tomorrow, [new Date('2026-04-01T00:00:00Z'), new Date('2026-03-31T23:59:59Z')])
+        .length,
+      1,
+    );
     // A month back from March 31 is February 28, not March 3.
     const monthAgo = Before({ amount: 1, unit: 'month' });
-    expect(
-      passing(monthAgo, [new Date('2026-02-28T10:00:00Z'), new Date('2026-03-01T00:00:00Z')]),
-    ).toHaveLength(1);
+    assert.equal(
+      passing(monthAgo, [new Date('2026-02-28T10:00:00Z'), new Date('2026-03-01T00:00:00Z')])
+        .length,
+      1,
+    );
     const lastWeek = Before({ amount: 0, unit: 'day', edge: ['start', 'week'] });
     // 2026-03-31 is a Tuesday; the ISO week started on Monday the 30th.
-    expect(
-      passing(lastWeek, [new Date('2026-03-30T00:00:00Z'), new Date('2026-03-30T00:00:01Z')]),
-    ).toHaveLength(1);
+    assert.equal(
+      passing(lastWeek, [new Date('2026-03-30T00:00:00Z'), new Date('2026-03-30T00:00:01Z')])
+        .length,
+      1,
+    );
     const endOfYear = Before({ amount: 0, unit: 'day', edge: ['end', 'year'] });
-    expect(
-      passing(endOfYear, [new Date('2026-12-31T23:59:59.999Z'), new Date('2027-01-01T00:00:00Z')]),
-    ).toHaveLength(1);
+    assert.equal(
+      passing(endOfYear, [new Date('2026-12-31T23:59:59.999Z'), new Date('2027-01-01T00:00:00Z')])
+        .length,
+      1,
+    );
   });
 
-  it('[1.6.3] parts of a date in UTC, months and days from 1, weeks ISO', () => {
+  test('[1.6.3] parts of a date in UTC, months and days from 1, weeks ISO', () => {
     const tuesday = new Date('2026-03-31T10:00:00Z');
     const part = (p: Parameters<typeof InRange>[0]['part'], value: number): boolean =>
       run(InRange({ part: p, equals: value }), tuesday) === undefined;
-    expect(part('month', 3)).toBe(true);
-    expect(part('quarter', 1)).toBe(true);
-    expect(part('month-of-quarter', 3)).toBe(true);
-    expect(part('day-of-week', 2)).toBe(true);
-    expect(part('day-of-year', 90)).toBe(true);
-    expect(part('week', 14)).toBe(true);
-    expect(part('week-of-month', 5)).toBe(true);
-    expect(part('hour', 10)).toBe(true);
-    expect(
+    assert.equal(part('month', 3), true);
+    assert.equal(part('quarter', 1), true);
+    assert.equal(part('month-of-quarter', 3), true);
+    assert.equal(part('day-of-week', 2), true);
+    assert.equal(part('day-of-year', 90), true);
+    assert.equal(part('week', 14), true);
+    assert.equal(part('week-of-month', 5), true);
+    assert.equal(part('hour', 10), true);
+    assert.equal(
       run(InRange({ part: 'week', equals: 1 }), new Date('2026-01-01T00:00:00Z')),
-    ).toBeUndefined();
-    expect(
+      undefined,
+    );
+    assert.equal(
       run(InRange({ part: 'week', equals: 53 }), new Date('2021-01-01T00:00:00Z')),
-    ).toBeUndefined();
+      undefined,
+    );
   });
 
-  it('[1.6.4] conditions on a part', () => {
+  test('[1.6.4] conditions on a part', () => {
     const weekday = InRange({ part: 'day-of-week', between: [1, 5] });
-    expect(passing(weekday, [new Date('2026-03-31'), new Date('2026-04-04')])).toHaveLength(1);
+    assert.equal(passing(weekday, [new Date('2026-03-31'), new Date('2026-04-04')]).length, 1);
     const notNight = NotInRange({ part: 'hour', between: [0, 6] });
-    expect(
-      passing(notNight, [new Date('2026-03-31T03:00:00Z'), new Date('2026-03-31T12:00:00Z')]),
-    ).toHaveLength(1);
+    assert.equal(
+      passing(notNight, [new Date('2026-03-31T03:00:00Z'), new Date('2026-03-31T12:00:00Z')])
+        .length,
+      1,
+    );
     const day = new Date('2026-03-31T10:00:00Z');
-    expect(run(InRange({ part: 'hour', not: 10 }), day)).toBe('Its hour must meet the condition');
-    expect(run(InRange({ part: 'hour', greaterThan: 9 }), day)).toBeUndefined();
-    expect(run(InRange({ part: 'hour', lessThan: 10 }), day)).toBeDefined();
-    expect(run(InRange({ part: 'hour', in: [9, 10] }), day)).toBeUndefined();
-    expect(run(InRange({ part: 'hour', notIn: [10] }), day)).toBeDefined();
-    expect(run(InRange({ part: 'hour', notBetween: [11, 23] }), day)).toBeUndefined();
-    expect(run(InRange({ part: 'year', equals: 2026 }), day)).toBeUndefined();
-    expect(run(InRange({ part: 'day', equals: 31 }), day)).toBeUndefined();
-    expect(run(InRange({ part: 'minute', equals: 0 }), day)).toBeUndefined();
-    expect(run(InRange({ part: 'second', equals: 0 }), day)).toBeUndefined();
-    expect(run(InRange({ part: 'millisecond', equals: 0 }), day)).toBeUndefined();
+    assert.equal(run(InRange({ part: 'hour', not: 10 }), day), 'Its hour must meet the condition');
+    assert.equal(run(InRange({ part: 'hour', greaterThan: 9 }), day), undefined);
+    assert.notEqual(run(InRange({ part: 'hour', lessThan: 10 }), day), undefined);
+    assert.equal(run(InRange({ part: 'hour', in: [9, 10] }), day), undefined);
+    assert.notEqual(run(InRange({ part: 'hour', notIn: [10] }), day), undefined);
+    assert.equal(run(InRange({ part: 'hour', notBetween: [11, 23] }), day), undefined);
+    assert.equal(run(InRange({ part: 'year', equals: 2026 }), day), undefined);
+    assert.equal(run(InRange({ part: 'day', equals: 31 }), day), undefined);
+    assert.equal(run(InRange({ part: 'minute', equals: 0 }), day), undefined);
+    assert.equal(run(InRange({ part: 'second', equals: 0 }), day), undefined);
+    assert.equal(run(InRange({ part: 'millisecond', equals: 0 }), day), undefined);
   });
 });
 
 describe('[1.7] format', () => {
-  it('[1.7.1] IBANs with right check digits, optionally of some countries', () => {
+  test('[1.7.1] IBANs with right check digits, optionally of some countries', () => {
     const valid = [
       'TR330006100519786457841326',
       'DE89370400440532013000',
       'GB82WEST12345698765432',
     ];
-    expect(passing(IsIban(), valid)).toEqual(valid);
-    expect(
+    testMatch.same(passing(IsIban(), valid), valid);
+    testMatch.same(
       passing(IsIban(), [
         'DE89370400440532013001',
         'de89370400440532013000',
         'DE89 3704 0044 0532 0130 00',
         89,
       ]),
-    ).toEqual([]);
-    expect(passing(IsIban({ countries: ['TR'] }), valid)).toEqual(['TR330006100519786457841326']);
-    expect(run(IsIban({ countries: ['TR'] }), 'DE89370400440532013000')).toBe('Must be an IBAN');
+      [],
+    );
+    testMatch.same(passing(IsIban({ countries: ['TR'] }), valid), ['TR330006100519786457841326']);
+    assert.equal(run(IsIban({ countries: ['TR'] }), 'DE89370400440532013000'), 'Must be an IBAN');
   });
 
-  it('[1.7.2] card numbers with a right Luhn digit', () => {
-    expect(passing(IsCardNumber(), ['4111111111111111', '5500005555555559'])).toHaveLength(2);
-    expect(
+  test('[1.7.2] card numbers with a right Luhn digit', () => {
+    assert.equal(passing(IsCardNumber(), ['4111111111111111', '5500005555555559']).length, 2);
+    testMatch.same(
       passing(IsCardNumber(), [
         '4111111111111112',
         '4111',
         '4111 1111 1111 1111',
         4111111111111111,
       ]),
-    ).toEqual([]);
+      [],
+    );
   });
 
-  it('[1.7.3] UUIDs, optionally of one version', () => {
+  test('[1.7.3] UUIDs, optionally of one version', () => {
     const v4 = '550e8400-e29b-41d4-a716-446655440000';
     const v7 = '0192f0c1-8d3a-7cc2-9b1e-3f4a5b6c7d8e';
-    expect(passing(IsUuid(), [v4, v4.toUpperCase(), v7])).toHaveLength(3);
-    expect(
+    assert.equal(passing(IsUuid(), [v4, v4.toUpperCase(), v7]).length, 3);
+    testMatch.same(
       passing(IsUuid(), ['550e8400-e29b-41d4-c716-446655440000', v4.replaceAll('-', ''), 42]),
-    ).toEqual([]);
-    expect(passing(IsUuid({ version: 7 }), [v4, v7])).toEqual([v7]);
+      [],
+    );
+    testMatch.same(passing(IsUuid({ version: 7 }), [v4, v7]), [v7]);
   });
 
-  it('[1.7.4] IP addresses, optionally of one version', () => {
+  test('[1.7.4] IP addresses, optionally of one version', () => {
     const v4 = '192.168.1.1';
     const v6 = '2001:db8::8a2e:370:7334';
-    expect(passing(IsIp(), [v4, v6, '::1', '::ffff:192.168.1.1'])).toHaveLength(4);
-    expect(passing(IsIp(), ['256.1.1.1', '01.1.1.1', '10.0.0.0/8', '10.0.0.1:80'])).toEqual([]);
-    expect(passing(IsIp({ version: 4 }), [v4, v6])).toEqual([v4]);
-    expect(passing(IsIp({ version: 6 }), [v4, v6])).toEqual([v6]);
+    assert.equal(passing(IsIp(), [v4, v6, '::1', '::ffff:192.168.1.1']).length, 4);
+    testMatch.same(passing(IsIp(), ['256.1.1.1', '01.1.1.1', '10.0.0.0/8', '10.0.0.1:80']), []);
+    testMatch.same(passing(IsIp({ version: 4 }), [v4, v6]), [v4]);
+    testMatch.same(passing(IsIp({ version: 6 }), [v4, v6]), [v6]);
   });
 
-  it('[1.7.5] phone numbers in the E.164 form', () => {
-    expect(passing(IsPhoneNumber(), ['+905321234567', '+14155552671'])).toHaveLength(2);
-    expect(
+  test('[1.7.5] phone numbers in the E.164 form', () => {
+    assert.equal(passing(IsPhoneNumber(), ['+905321234567', '+14155552671']).length, 2);
+    testMatch.same(
       passing(IsPhoneNumber(), ['905321234567', '+0123456789', '+90 532 123 45 67', 905321234567]),
-    ).toEqual([]);
+      [],
+    );
   });
 
-  it('[1.7.6] ISO dates, times and moments in UTC', () => {
-    expect(passing(IsIsoDate(), ['2026-10-30', '2024-02-29'])).toHaveLength(2);
-    expect(passing(IsIsoDate(), ['2025-02-29', '2026-1-3', '2026-10-30T00:00:00Z'])).toEqual([]);
-    expect(passing(IsIsoTime(), ['13:45', '13:45:10', '13:45:10.123'])).toHaveLength(3);
-    expect(passing(IsIsoTime(), ['24:00:00', '13:45:10Z', '1:45'])).toEqual([]);
+  test('[1.7.6] ISO dates, times and moments in UTC', () => {
+    assert.equal(passing(IsIsoDate(), ['2026-10-30', '2024-02-29']).length, 2);
+    testMatch.same(passing(IsIsoDate(), ['2025-02-29', '2026-1-3', '2026-10-30T00:00:00Z']), []);
+    assert.equal(passing(IsIsoTime(), ['13:45', '13:45:10', '13:45:10.123']).length, 3);
+    testMatch.same(passing(IsIsoTime(), ['24:00:00', '13:45:10Z', '1:45']), []);
     const utc = '2026-10-30T13:45:10Z';
     const istanbul = '2026-10-30T16:45:10+03:00';
-    expect(passing(IsIsoDateTime(), [utc, '2026-10-30T13:45:10.123Z', istanbul])).toEqual([
+    testMatch.same(passing(IsIsoDateTime(), [utc, '2026-10-30T13:45:10.123Z', istanbul]), [
       utc,
       '2026-10-30T13:45:10.123Z',
     ]);
-    expect(passing(IsIsoDateTime({ offset: true }), [utc, istanbul])).toHaveLength(2);
-    expect(
+    assert.equal(passing(IsIsoDateTime({ offset: true }), [utc, istanbul]).length, 2);
+    testMatch.same(
       passing(IsIsoDateTime({ offset: true }), ['2026-10-30T13:45:10', '2026-02-30T13:45:10Z']),
-    ).toEqual([]);
+      [],
+    );
   });
 });
 
 describe('[1.8] options', () => {
-  it('[1.8.1] counts, numbers and divisors are checked where the rule is used', () => {
-    expect(wrongOption(() => MinLength(-1))).toEqual(bad('MinLength'));
-    expect(wrongOption(() => MaxItems(1.5))).toEqual(bad('MaxItems'));
-    expect(wrongOption(() => Min(Number.NaN))).toEqual(bad('Min'));
-    expect(wrongOption(() => IsDivisibleBy(0))).toEqual(bad('IsDivisibleBy'));
-    expect(wrongOption(() => BetweenLength({ min: 5, max: 2 }))).toEqual(
+  test('[1.8.1] counts, numbers and divisors are checked where the rule is used', () => {
+    testMatch.same(
+      wrongOption(() => MinLength(-1)),
+      bad('MinLength'),
+    );
+    testMatch.same(
+      wrongOption(() => MaxItems(1.5)),
+      bad('MaxItems'),
+    );
+    testMatch.same(
+      wrongOption(() => Min(Number.NaN)),
+      bad('Min'),
+    );
+    testMatch.same(
+      wrongOption(() => IsDivisibleBy(0)),
+      bad('IsDivisibleBy'),
+    );
+    testMatch.same(
+      wrongOption(() => BetweenLength({ min: 5, max: 2 })),
       bad('BetweenLength', 'min'),
     );
-    expect(wrongOption(() => MinLength(0))).toBeUndefined();
+    assert.equal(
+      wrongOption(() => MinLength(0)),
+      undefined,
+    );
   });
 
-  it('[1.8.2] ranges, lists, texts, patterns, dates and countries', () => {
-    expect(wrongOption(() => Between({ min: 1, max: 'z' }))).toEqual(bad('Between', 'max'));
-    expect(wrongOption(() => Between({ min: 9, max: 1 }))).toEqual(bad('Between', 'min'));
-    expect(wrongOption(() => IsIn([]))).toEqual(bad('IsIn'));
-    expect(wrongOption(() => StartsWith(''))).toEqual(bad('StartsWith'));
-    expect(wrongOption(() => Matches('('))).toEqual(bad('Matches'));
-    expect(wrongOption(() => CharAt({ char: 'ab', index: 0 }))).toEqual(bad('CharAt', 'char'));
-    expect(wrongOption(() => MinDate(new Date('x')))).toEqual(bad('MinDate'));
-    expect(wrongOption(() => IsIban({ countries: ['tr'] }))).toEqual(bad('IsIban', 'countries'));
-    expect(wrongOption(() => Between({ min: 'a', max: 'z' }))).toBeUndefined();
+  test('[1.8.2] ranges, lists, texts, patterns, dates and countries', () => {
+    testMatch.same(
+      wrongOption(() => Between({ min: 1, max: 'z' })),
+      bad('Between', 'max'),
+    );
+    testMatch.same(
+      wrongOption(() => Between({ min: 9, max: 1 })),
+      bad('Between', 'min'),
+    );
+    testMatch.same(
+      wrongOption(() => IsIn([])),
+      bad('IsIn'),
+    );
+    testMatch.same(
+      wrongOption(() => StartsWith('')),
+      bad('StartsWith'),
+    );
+    testMatch.same(
+      wrongOption(() => Matches('(')),
+      bad('Matches'),
+    );
+    testMatch.same(
+      wrongOption(() => CharAt({ char: 'ab', index: 0 })),
+      bad('CharAt', 'char'),
+    );
+    testMatch.same(
+      wrongOption(() => MinDate(new Date('x'))),
+      bad('MinDate'),
+    );
+    testMatch.same(
+      wrongOption(() => IsIban({ countries: ['tr'] })),
+      bad('IsIban', 'countries'),
+    );
+    assert.equal(
+      wrongOption(() => Between({ min: 'a', max: 'z' })),
+      undefined,
+    );
   });
 
-  it('[1.8.3] versions and flags of the formats', () => {
-    expect(wrongOption(() => IsUuid({ version: 9 }))).toEqual(bad('IsUuid', 'version'));
-    expect(wrongOption(() => IsIp({ version: 5 as 4 }))).toEqual(bad('IsIp', 'version'));
-    expect(wrongOption(() => IsIsoDateTime({ offset: 'yes' as unknown as boolean }))).toEqual(
+  test('[1.8.3] versions and flags of the formats', () => {
+    testMatch.same(
+      wrongOption(() => IsUuid({ version: 9 })),
+      bad('IsUuid', 'version'),
+    );
+    testMatch.same(
+      wrongOption(() => IsIp({ version: 5 as 4 })),
+      bad('IsIp', 'version'),
+    );
+    testMatch.same(
+      wrongOption(() => IsIsoDateTime({ offset: 'yes' as unknown as boolean })),
       bad('IsIsoDateTime', 'offset'),
     );
-    expect(wrongOption(() => IsUuid({ version: 4 }))).toBeUndefined();
+    assert.equal(
+      wrongOption(() => IsUuid({ version: 4 })),
+      undefined,
+    );
   });
 
-  it('[1.8.4] relative times take whole amounts, known units and edges; ranges known parts', () => {
-    expect(wrongOption(() => After({ amount: 1.5, unit: 'hour' }))).toEqual(bad('After', 'amount'));
-    expect(wrongOption(() => Before({ amount: 1, unit: 'decade' as 'year' }))).toEqual(
+  test('[1.8.4] relative times take whole amounts, known units and edges; ranges known parts', () => {
+    testMatch.same(
+      wrongOption(() => After({ amount: 1.5, unit: 'hour' })),
+      bad('After', 'amount'),
+    );
+    testMatch.same(
+      wrongOption(() => Before({ amount: 1, unit: 'decade' as 'year' })),
       bad('Before', 'unit'),
     );
-    expect(
+    testMatch.same(
       wrongOption(() => After({ amount: 1, unit: 'day', edge: ['middle' as 'start', 'day'] })),
-    ).toEqual(bad('After', 'edge'));
-    expect(wrongOption(() => InRange({ part: 'era' as 'year', equals: 1 }))).toEqual(
+      bad('After', 'edge'),
+    );
+    testMatch.same(
+      wrongOption(() => InRange({ part: 'era' as 'year', equals: 1 })),
       bad('InRange', 'part'),
     );
-    expect(wrongOption(() => NotInRange({ part: 'hour', between: [0, 6] }))).toBeUndefined();
+    assert.equal(
+      wrongOption(() => NotInRange({ part: 'hour', between: [0, 6] })),
+      undefined,
+    );
   });
 });
 
@@ -483,88 +573,90 @@ describe('[1.9] package', () => {
 });
 
 describe('[1.10] json schema', () => {
-  it('[1.10.1] the keyword follows the kind of the value the rule sees', () => {
-    expect(part(NotEmpty(), 'text')).toEqual({ minLength: 1, pattern: '\\S' });
-    expect(part(NotEmpty(), 'string[]')).toEqual({ minItems: 1 });
-    expect(part(NotEmpty(), 'Record<string, number>')).toEqual({ minProperties: 1 });
-    expect(part(MinItems(2), 'Set<string>')).toEqual({ minItems: 2 });
-    expect(part(MaxItems(3), 'Map<string, number> | undefined')).toEqual({ maxProperties: 3 });
-    expect(part(Min(1), 'integer')).toEqual({ minimum: 1 });
-    expect(part(MinLength(2), "'red' | 'green'")).toEqual({ minLength: 2 });
-    expect(part(Min(1), 'bigint')).toBeUndefined();
-    expect(part(MinLength(2), 'date')).toBeUndefined();
-    expect(part(GreaterThan('m'), 'text')).toBeUndefined();
-    expect(part(GreaterThan(5), 'number')).toEqual({ exclusiveMinimum: 5 });
-    expect(part(NotBetween({ min: 1, max: 9 }), 'integer')).toEqual({
+  test('[1.10.1] the keyword follows the kind of the value the rule sees', () => {
+    testMatch.same(part(NotEmpty(), 'text'), { minLength: 1, pattern: '\\S' });
+    testMatch.same(part(NotEmpty(), 'string[]'), { minItems: 1 });
+    testMatch.same(part(NotEmpty(), 'Record<string, number>'), { minProperties: 1 });
+    testMatch.same(part(MinItems(2), 'Set<string>'), { minItems: 2 });
+    testMatch.same(part(MaxItems(3), 'Map<string, number> | undefined'), { maxProperties: 3 });
+    testMatch.same(part(Min(1), 'integer'), { minimum: 1 });
+    testMatch.same(part(MinLength(2), "'red' | 'green'"), { minLength: 2 });
+    assert.equal(part(Min(1), 'bigint'), undefined);
+    assert.equal(part(MinLength(2), 'date'), undefined);
+    assert.equal(part(GreaterThan('m'), 'text'), undefined);
+    testMatch.same(part(GreaterThan(5), 'number'), { exclusiveMinimum: 5 });
+    testMatch.same(part(NotBetween({ min: 1, max: 9 }), 'integer'), {
       anyOf: [{ exclusiveMaximum: 1 }, { exclusiveMinimum: 9 }],
     });
-    expect(part(IsOdd(), 'integer')).toEqual({ multipleOf: 1, not: { multipleOf: 2 } });
+    testMatch.same(part(IsOdd(), 'integer'), { multipleOf: 1, not: { multipleOf: 2 } });
   });
 
-  it('[1.10.2] patterns of texts say what the validator checks', () => {
+  test('[1.10.2] patterns of texts say what the validator checks', () => {
     const starts = part(StartsWith('a.b'), 'text');
-    expect(starts).toEqual({ pattern: '^a\\.b' });
-    expect(patternMatches(starts, 'a.bc')).toBe(true);
-    expect(patternMatches(starts, 'axbc')).toBe(false);
-    expect(part(NotContain('x'), 'text')).toEqual({ not: { pattern: 'x' } });
-    expect(part(Matches(/^\d+$/), 'text')).toEqual({ pattern: '^\\d+$' });
-    expect(part(Matches(/^a/i), 'text')).toBeUndefined();
+    testMatch.same(starts, { pattern: '^a\\.b' });
+    assert.equal(patternMatches(starts, 'a.bc'), true);
+    assert.equal(patternMatches(starts, 'axbc'), false);
+    testMatch.same(part(NotContain('x'), 'text'), { not: { pattern: 'x' } });
+    testMatch.same(part(Matches(/^\d+$/), 'text'), { pattern: '^\\d+$' });
+    assert.equal(part(Matches(/^a/i), 'text'), undefined);
     const charAt = part(CharAt({ char: '-', index: 3 }), 'text');
-    expect(patternMatches(charAt, 'abc-d')).toBe(true);
-    expect(patternMatches(charAt, 'ab-cd')).toBe(false);
+    assert.equal(patternMatches(charAt, 'abc-d'), true);
+    assert.equal(patternMatches(charAt, 'ab-cd'), false);
     const trimmed = part(IsTrimmed(), 'text');
-    expect(['', 'a', 'a b'].map((t) => patternMatches(trimmed, t))).toEqual([true, true, true]);
-    expect([' a', 'a ', '\na'].map((t) => patternMatches(trimmed, t))).toEqual([
-      false,
-      false,
-      false,
-    ]);
-    expect(part(MaxWords(5), 'text')).toBeUndefined();
+    testMatch.same(
+      ['', 'a', 'a b'].map((t) => patternMatches(trimmed, t)),
+      [true, true, true],
+    );
+    testMatch.same(
+      [' a', 'a ', '\na'].map((t) => patternMatches(trimmed, t)),
+      [false, false, false],
+    );
+    assert.equal(part(MaxWords(5), 'text'), undefined);
   });
 
-  it('[1.10.3] formats come from zod, without its own format names', () => {
+  test('[1.10.3] formats come from zod, without its own format names', () => {
     const uuid = part(IsUuid({ version: 7 }), 'text');
-    expect(uuid?.['format']).toBe('uuid');
-    expect(patternMatches(uuid, '0192f0c1-8d3a-7cc2-9b1e-3f4a5b6c7d8e')).toBe(true);
-    expect(patternMatches(uuid, '550e8400-e29b-41d4-a716-446655440000')).toBe(false);
+    assert.equal(uuid?.['format'], 'uuid');
+    assert.equal(patternMatches(uuid, '0192f0c1-8d3a-7cc2-9b1e-3f4a5b6c7d8e'), true);
+    assert.equal(patternMatches(uuid, '550e8400-e29b-41d4-a716-446655440000'), false);
     const phone = part(IsPhoneNumber(), 'text');
-    expect(phone).toEqual({ pattern: '^\\+[1-9]\\d{6,14}$' });
-    expect(part(IsIp({ version: 4 }), 'text')?.['format']).toBe('ipv4');
-    expect(part(IsIp(), 'text')?.['anyOf']).toHaveLength(2);
-    expect(part(IsIsoDate(), 'text')?.['format']).toBe('date');
-    expect(part(IsIsoTime(), 'text')).not.toHaveProperty('format');
-    expect(patternMatches(part(IsIban(), 'text'), 'TR330006100519786457841326')).toBe(true);
+    testMatch.same(phone, { pattern: '^\\+[1-9]\\d{6,14}$' });
+    assert.equal(part(IsIp({ version: 4 }), 'text')?.['format'], 'ipv4');
+    assert.equal((part(IsIp(), 'text')?.['anyOf'] as unknown[] | undefined)?.length, 2);
+    assert.equal(part(IsIsoDate(), 'text')?.['format'], 'date');
+    assert.ok(!('format' in (part(IsIsoTime(), 'text') ?? {})));
+    assert.equal(patternMatches(part(IsIban(), 'text'), 'TR330006100519786457841326'), true);
   });
 
-  it('[1.10.4] values, lists and keys; values JSON cannot write give nothing', () => {
-    expect(part(Equals('a'), 'text')).toEqual({ const: 'a' });
-    expect(part(NotIn([1, 2]), 'integer')).toEqual({ not: { enum: [1, 2] } });
-    expect(part(Equals(new Date(0)), 'date')).toBeUndefined();
-    expect(part(IsIn([1n]), 'bigint')).toBeUndefined();
-    expect(part(ContainsEvery(['a', 'b']), 'string[]')).toEqual({
+  test('[1.10.4] values, lists and keys; values JSON cannot write give nothing', () => {
+    testMatch.same(part(Equals('a'), 'text'), { const: 'a' });
+    testMatch.same(part(NotIn([1, 2]), 'integer'), { not: { enum: [1, 2] } });
+    assert.equal(part(Equals(new Date(0)), 'date'), undefined);
+    assert.equal(part(IsIn([1n]), 'bigint'), undefined);
+    testMatch.same(part(ContainsEvery(['a', 'b']), 'string[]'), {
       allOf: [{ contains: { const: 'a' } }, { contains: { const: 'b' } }],
     });
-    expect(part(NotContainAny(['x']), 'string[]')).toEqual({
+    testMatch.same(part(NotContainAny(['x']), 'string[]'), {
       not: { contains: { enum: ['x'] } },
     });
-    expect(part(NotDuplicated(), 'string[]')).toEqual({ uniqueItems: true });
-    expect(part(NotDuplicated({ by: (i) => i }), 'string[]')).toBeUndefined();
-    expect(part(RequiresAny(['a', 'b']), 'Record<string, string>')).toEqual({
+    testMatch.same(part(NotDuplicated(), 'string[]'), { uniqueItems: true });
+    assert.equal(part(NotDuplicated({ by: (i) => i }), 'string[]'), undefined);
+    testMatch.same(part(RequiresAny(['a', 'b']), 'Record<string, string>'), {
       anyOf: [{ required: ['a'] }, { required: ['b'] }],
     });
-    expect(part(IsInstanceOf([Date]), 'unknown')).toBeUndefined();
-    expect(part(MinDate(new Date(0)), 'date')).toBeUndefined();
+    assert.equal(part(IsInstanceOf([Date]), 'unknown'), undefined);
+    assert.equal(part(MinDate(new Date(0)), 'date'), undefined);
   });
 
-  it('[1.10.5] a scoped rule sees the item, key or value type, and checks each part', () => {
-    expect(part(MinLength.items(3), 'string[] | undefined')).toEqual({ minLength: 3 });
-    expect(part(Min.values(1), 'Record<string, integer>')).toEqual({ minimum: 1 });
-    expect(part(StartsWith.keys('x-'), 'Map<string, number>')).toEqual({ pattern: '^x-' });
+  test('[1.10.5] a scoped rule sees the item, key or value type, and checks each part', () => {
+    testMatch.same(part(MinLength.items(3), 'string[] | undefined'), { minLength: 3 });
+    testMatch.same(part(Min.values(1), 'Record<string, integer>'), { minimum: 1 });
+    testMatch.same(part(StartsWith.keys('x-'), 'Map<string, number>'), { pattern: '^x-' });
     class Tags {
       @Field('string[]') @MinLength.items(3) tags!: string[];
     }
-    expect(parseInput<Tags>({ tags: ['abc', 'abcd'] }, Tags).tags).toEqual(['abc', 'abcd']);
-    expect(() => parseInput({ tags: ['abc', 'ab'] }, Tags)).toThrow(ValidationError);
+    testMatch.same(parseInput<Tags>({ tags: ['abc', 'abcd'] }, Tags).tags, ['abc', 'abcd']);
+    assert.throws(() => parseInput({ tags: ['abc', 'ab'] }, Tags), ValidationError);
   });
 });
 
@@ -580,16 +672,17 @@ describe('[1.11] texts', () => {
     .filter((d) => d?.category === 'validator')
     .map((d) => String(d?.fqn));
 
-  it('[1.11.1] every validator has an en text under its name, and no text is left over', () => {
-    expect(fqns.length).toBeGreaterThan(0);
-    expect(Object.keys(texts).sort()).toEqual(
+  test('[1.11.1] every validator has an en text under its name, and no text is left over', () => {
+    assert.ok(fqns.length > 0);
+    testMatch.same(
+      Object.keys(texts).sort(),
       fqns.map((f) => f.slice(f.lastIndexOf('.') + 1)).sort(),
     );
   });
 });
 
 describe('[1.12] samples', () => {
-  it('[1.12.1] every sample of a format rule passes the rule with its options', () => {
+  test('[1.12.1] every sample of a format rule passes the rule with its options', () => {
     const cases: [FieldDecorator, string][] = [
       [IsUuid({ version: 7 }), 'text'],
       [IsPhoneNumber(), 'text'],
@@ -603,74 +696,82 @@ describe('[1.12] samples', () => {
       const { values, failing } = checkedSamples(rule, type);
       return values.length === 0 || failing.length > 0 ? [{ index, failing }] : [];
     });
-    expect(wrong).toEqual([]);
+    testMatch.same(wrong, []);
   });
 
-  it('[1.12.2] samples follow the options and the kind of the value', () => {
-    expect(checkedSamples(IsIban({ countries: ['TR'] }), 'text').values).toEqual([
+  test('[1.12.2] samples follow the options and the kind of the value', () => {
+    testMatch.same(checkedSamples(IsIban({ countries: ['TR'] }), 'text').values, [
       'TR330006100519786457841326',
     ]);
-    expect(checkedSamples(IsIban({ countries: ['FR'] }), 'text').values).toEqual([]);
+    testMatch.same(checkedSamples(IsIban({ countries: ['FR'] }), 'text').values, []);
     // A standard format says enough: the document makes a value per field.
-    expect(checkedSamples(IsUuid(), 'text').values).toEqual([]);
-    expect(checkedSamples(IsIp(), 'text').values).toEqual([]);
-    expect(checkedSamples(IsIsoDateTime(), 'text').values).toEqual([]);
-    expect(checkedSamples(IsUuid({ version: 7 }), 'string[]').values).toEqual([]);
+    testMatch.same(checkedSamples(IsUuid(), 'text').values, []);
+    testMatch.same(checkedSamples(IsIp(), 'text').values, []);
+    testMatch.same(checkedSamples(IsIsoDateTime(), 'text').values, []);
+    testMatch.same(checkedSamples(IsUuid({ version: 7 }), 'string[]').values, []);
   });
 });
 
 describe('[1.13] hardening', () => {
-  it('[1.13.1] the zod schemas are kept by equal options, at most 256 of them', () => {
+  test('[1.13.1] the zod schemas are kept by equal options, at most 256 of them', () => {
     const build = vi.fn((range: { min: number }) => z.number().gte(range.min));
     const test = zodTest(build);
     for (let index = 0; index < 1000; index++) {
-      expect(test(5, { min: 1 })).toBe(true);
+      assert.equal(test(5, { min: 1 }), true);
     }
-    expect(build).toHaveBeenCalledTimes(1);
+    assert.equal(build.mock.calls.length, 1);
     for (let index = 0; index < 300; index++) {
       test(5, { min: index + 2 });
     }
-    expect(build).toHaveBeenCalledTimes(301);
+    assert.equal(build.mock.calls.length, 301);
     test(5, { min: 1 });
-    expect(build).toHaveBeenCalledTimes(302);
+    assert.equal(build.mock.calls.length, 302);
   });
 
-  it('[1.13.2] NotDuplicated compares in one pass, also for objects', () => {
+  test('[1.13.2] NotDuplicated compares in one pass, also for objects', () => {
     const list = Array.from({ length: 2000 }, (_v, index) => ({ id: index }));
     const isEqual = vi.spyOn(collection, 'isEqual');
     try {
-      expect(run(NotDuplicated(), list)).toBeUndefined();
-      expect(isEqual.mock.calls.length).toBeLessThan(list.length);
-      expect(run(NotDuplicated(), [...list, { id: 7 }])).toBe('Must not have duplicate items');
+      assert.equal(run(NotDuplicated(), list), undefined);
+      assert.ok(isEqual.mock.calls.length < list.length);
+      assert.equal(run(NotDuplicated(), [...list, { id: 7 }]), 'Must not have duplicate items');
     } finally {
       isEqual.mockRestore();
     }
     // Two invalid dates share a deep key, yet differ.
-    expect(run(NotDuplicated(), [new Date(Number.NaN), new Date(Number.NaN)])).toBeUndefined();
-    expect(run(NotDuplicated(), [5, 5n])).toBe('Must not have duplicate items');
+    assert.equal(run(NotDuplicated(), [new Date(Number.NaN), new Date(Number.NaN)]), undefined);
+    assert.equal(run(NotDuplicated(), [5, 5n]), 'Must not have duplicate items');
   });
 
-  it('[1.13.3] messages show bigints, sets and maps inside objects without failing', () => {
-    expect(run(ContainsAny([{ a: 1n, s: new Set([1]), m: new Map([['k', 2]]) }]), [])).toBe(
+  test('[1.13.3] messages show bigints, sets and maps inside objects without failing', () => {
+    assert.equal(
+      run(ContainsAny([{ a: 1n, s: new Set([1]), m: new Map([['k', 2]]) }]), []),
       'Must contain one of {"a":"1","s":[1],"m":[["k",2]]}',
     );
   });
 
-  it('[1.13.4] InRange and NotInRange take exactly one condition of the right shape', () => {
+  test('[1.13.4] InRange and NotInRange take exactly one condition of the right shape', () => {
     const range = (options: object) => () => InRange({ part: 'hour', ...options } as never);
-    expect(wrongOption(range({}))).toEqual(bad('InRange', 'condition'));
-    expect(wrongOption(range({ equals: 1, not: 2 }))).toEqual(bad('InRange', 'condition'));
-    expect(wrongOption(range({ equals: '1' }))).toEqual(bad('InRange', 'equals'));
-    expect(wrongOption(range({ in: [] }))).toEqual(bad('InRange', 'in'));
-    expect(wrongOption(range({ between: [6, 1] }))).toEqual(bad('InRange', 'between'));
-    expect(wrongOption(() => NotInRange({ part: 'hour', notBetween: [1] as never }))).toEqual(
+    testMatch.same(wrongOption(range({})), bad('InRange', 'condition'));
+    testMatch.same(wrongOption(range({ equals: 1, not: 2 })), bad('InRange', 'condition'));
+    testMatch.same(wrongOption(range({ equals: '1' })), bad('InRange', 'equals'));
+    testMatch.same(wrongOption(range({ in: [] })), bad('InRange', 'in'));
+    testMatch.same(wrongOption(range({ between: [6, 1] })), bad('InRange', 'between'));
+    testMatch.same(
+      wrongOption(() => NotInRange({ part: 'hour', notBetween: [1] as never })),
       bad('NotInRange', 'notBetween'),
     );
-    expect(wrongOption(range({ notIn: [1, 2] }))).toBeUndefined();
+    assert.equal(wrongOption(range({ notIn: [1, 2] })), undefined);
   });
 
-  it('[1.13.5] IsTrimmed takes only start, end or both', () => {
-    expect(wrongOption(() => IsTrimmed('x' as never))).toEqual(bad('IsTrimmed', 'value'));
-    expect(wrongOption(() => IsTrimmed('start'))).toBeUndefined();
+  test('[1.13.5] IsTrimmed takes only start, end or both', () => {
+    testMatch.same(
+      wrongOption(() => IsTrimmed('x' as never)),
+      bad('IsTrimmed', 'value'),
+    );
+    assert.equal(
+      wrongOption(() => IsTrimmed('start')),
+      undefined,
+    );
   });
 });

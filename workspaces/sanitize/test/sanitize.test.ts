@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, test } from 'vitest';
+import { strict as assert } from 'node:assert';
+import { testMatch } from '@leyyo/core/testing';
 import {
   compileHandler,
   Container,
@@ -48,12 +50,12 @@ const plan = (member: string) =>
   compileHandler(SanitizeHost, member, { container: new Container({ classes: [SanitizeHost] }) });
 
 describe('[1.1] SanitizeHtml', () => {
-  it('[1.1.1] removes every tag by default, keeps the allowed ones with their attributes', async () => {
+  test('[1.1.1] removes every tag by default, keeps the allowed ones with their attributes', async () => {
     const result = await plan('comment').invoke({
       plain: 'Hello <b>world</b><script>alert(1)</script>',
       rich: '<b onclick="x()">bold</b> <a href="https://leyyo.net" target="_blank">link</a> <img src=x>',
     });
-    expect(result).toMatchObject({
+    testMatch.like(result, {
       ok: true,
       body: {
         plain: 'Hello world',
@@ -64,34 +66,34 @@ describe('[1.1] SanitizeHtml', () => {
 });
 
 describe('[1.2] NoOperators', () => {
-  it('[1.2.1] refuses a key that starts with $ or holds a dot, anywhere in the input', async () => {
+  test('[1.2.1] refuses a key that starts with $ or holds a dot, anywhere in the input', async () => {
     const operator = await plan('filter').invoke({ filter: { password: { $ne: '' } } });
-    expect(operator.ok).toBe(false);
-    expect(!operator.ok && operator.error).toBeInstanceOf(UnsafeKeyError);
-    expect(!operator.ok && operator.error.params).toMatchObject({ key: 'filter.password.$ne' });
+    assert.equal(operator.ok, false);
+    assert.ok(operator.error instanceof UnsafeKeyError);
+    testMatch.like(operator.error.params, { key: 'filter.password.$ne' });
     const dotted = await plan('filter').invoke({ filter: { 'a.b': 1 } });
-    expect(!dotted.ok && dotted.status).toBe(400);
+    assert.equal(!dotted.ok && dotted.status, 400);
   });
 
-  it('[1.2.2] lets plain keys pass', async () => {
-    expect(await plan('filter').invoke({ filter: { status: 'open', tags: ['a'] } })).toMatchObject({
+  test('[1.2.2] lets plain keys pass', async () => {
+    testMatch.like(await plan('filter').invoke({ filter: { status: 'open', tags: ['a'] } }), {
       ok: true,
       body: 'status,tags',
     });
   });
 
-  it('[1.2.3] refuses an input nested deeper than it looks', async () => {
+  test('[1.2.3] refuses an input nested deeper than it looks', async () => {
     let deep: Record<string, unknown> = { $where: 'sleep(1000)' };
     for (let index = 0; index < 40; index++) {
       deep = { a: deep };
     }
     const result = await plan('filter').invoke({ filter: deep });
-    expect(!result.ok && result.error).toBeInstanceOf(UnsafeKeyError);
+    assert.ok((!result.ok && result.error) instanceof UnsafeKeyError);
     let shallow: Record<string, unknown> = { b: 1 };
     for (let index = 0; index < 20; index++) {
       shallow = { a: shallow };
     }
-    expect((await plan('filter').invoke({ filter: shallow })).ok).toBe(true);
+    assert.equal((await plan('filter').invoke({ filter: shallow })).ok, true);
   });
 });
 

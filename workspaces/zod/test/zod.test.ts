@@ -1,4 +1,6 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, test } from 'vitest';
+import { strict as assert } from 'node:assert';
+import { testMatch } from '@leyyo/core/testing';
 import {
   DeveloperError,
   RuleViolationError,
@@ -35,62 +37,66 @@ describe('[3.2] parse', () => {
     tags: z.array(z.enum(['a', 'b'])),
   });
 
-  it('[3.2.1] gives the parsed value back', () => {
-    expect(validator.parse(User, { name: 'Ada', age: 36, tags: ['a'] })).toEqual({
+  test('[3.2.1] gives the parsed value back', () => {
+    testMatch.same(validator.parse(User, { name: 'Ada', age: 36, tags: ['a'] }), {
       name: 'Ada',
       age: 36,
       tags: ['a'],
     });
   });
 
-  it('[3.2.2] one RuleViolationError per issue, with the path and the rule, not the value', () => {
+  test('[3.2.2] one RuleViolationError per issue, with the path and the rule, not the value', () => {
     const error = failure(() =>
       validator.parse(User, { name: 'X', age: 'secret-value', tags: ['a', 'c'] }),
     );
-    expect(error.items.every((i) => i instanceof RuleViolationError)).toBe(true);
-    expect(error.items.map((i) => i.params)).toEqual([
-      expect.objectContaining({
-        path: '$.name',
-        rule: 'leyyo.rule.zod.too_small',
-        minimum: 2,
-        origin: 'string',
-      }),
-      expect.objectContaining({ path: '$.age', rule: 'leyyo.rule.zod.invalid_type' }),
-      expect.objectContaining({
-        path: '$.tags[1]',
-        rule: 'leyyo.rule.zod.invalid_value',
-        values: ['a', 'b'],
-      }),
-    ]);
-    expect(JSON.stringify(error.items.map((i) => i.params))).not.toContain('secret-value');
-    expect(error).toBeInstanceOf(ValidationError);
-    expect(error.items[0]).toBeInstanceOf(UnprocessableContentError);
+    assert.equal(
+      error.items.every((i) => i instanceof RuleViolationError),
+      true,
+    );
+    testMatch.like(
+      error.items.map((i) => i.params),
+      [
+        {
+          path: '$.name',
+          rule: 'leyyo.rule.zod.too_small',
+          minimum: 2,
+          origin: 'string',
+        },
+        { path: '$.age', rule: 'leyyo.rule.zod.invalid_type' },
+        {
+          path: '$.tags[1]',
+          rule: 'leyyo.rule.zod.invalid_value',
+          values: ['a', 'b'],
+        },
+      ],
+    );
+    assert.ok(!JSON.stringify(error.items.map((i) => i.params)).includes('secret-value'));
+    assert.ok(error instanceof ValidationError);
+    assert.ok(error.items[0] instanceof UnprocessableContentError);
   });
 
-  it('[3.2.3] parseAsync runs async refinements', async () => {
+  test('[3.2.3] parseAsync runs async refinements', async () => {
     const Even = z.number().refine((n) => Promise.resolve(n % 2 === 0), 'Must be even');
-    await expect(validator.parseAsync(Even, 4)).resolves.toBe(4);
-    await expect(validator.parseAsync(Even, 3)).rejects.toBeInstanceOf(ValidationError);
+    assert.equal(await validator.parseAsync(Even, 4), 4);
+    await assert.rejects(validator.parseAsync(Even, 3), ValidationError);
   });
 });
 
 describe('[3.3] convert and custom errors', () => {
-  it('[3.3.1] convert takes a ZodError caught elsewhere, and nothing else', () => {
+  test('[3.3.1] convert takes a ZodError caught elsewhere, and nothing else', () => {
     const result = z.string().safeParse(1);
-    expect(result.success).toBe(false);
-    const error = validator.convert(result.error as z.ZodError);
-    expect(error.items[0]?.params).toMatchObject({ path: '$', expected: 'string' });
-    expect(() => validator.convert(new Error('x') as unknown as z.ZodError)).toThrow(
-      DeveloperError,
-    );
+    assert.equal(result.success, false);
+    const error = validator.convert(result.error);
+    testMatch.like(error.items[0]?.params, { path: '$', expected: 'string' });
+    assert.throws(() => validator.convert(new Error('x') as unknown as z.ZodError), DeveloperError);
   });
 
-  it('[3.3.2] a custom rule keeps its params; onCustomError makes its own error, once', () => {
+  test('[3.3.2] a custom rule keeps its params; onCustomError makes its own error, once', () => {
     const Code = z.string().refine((s) => s.startsWith('X'), {
       message: 'Must start with X',
       params: { prefix: 'X' },
     });
-    expect(failure(() => validator.parse(Code, 'a')).items[0]?.params).toMatchObject({
+    testMatch.like(failure(() => validator.parse(Code, 'a')).items[0]?.params, {
       rule: 'leyyo.rule.zod.custom',
       prefix: 'X',
       path: '$',
@@ -101,20 +107,20 @@ describe('[3.3] convert and custom errors', () => {
         : undefined,
     );
     const item = failure(() => validator.parse(Code, 'a')).items[0];
-    expect(item).not.toBeInstanceOf(RuleViolationError);
-    expect(item?.message).toBe('Wrong prefix');
-    expect(() => {
+    assert.ok(!(item instanceof RuleViolationError));
+    assert.equal(item?.message, 'Wrong prefix');
+    assert.throws(() => {
       validator.onCustomError(() => undefined);
-    }).toThrow(DeveloperError);
+    }, DeveloperError);
   });
 });
 
 describe('[3.4] texts', () => {
-  it('[3.4.1] every issue code of zod has an en text', () => {
+  test('[3.4.1] every issue code of zod has an en text', () => {
     const texts = (en as Record<string, Record<string, string> | undefined>)[
       'leyyo.rule.zod.error'
     ];
-    expect(Object.keys(texts ?? {}).sort()).toEqual([
+    testMatch.same(Object.keys(texts ?? {}).sort(), [
       'custom',
       'invalid_element',
       'invalid_format',
@@ -129,7 +135,7 @@ describe('[3.4] texts', () => {
     ]);
   });
 
-  it('[3.4.2] the rules of the violations are the keys of the texts', () => {
+  test('[3.4.2] the rules of the violations are the keys of the texts', () => {
     const error = failure(() =>
       validator.parse(z.object({ a: z.string().min(3) }).strict(), { a: 'x', b: 1 }),
     );
@@ -137,8 +143,8 @@ describe('[3.4] texts', () => {
       (en as Record<string, Record<string, string> | undefined>)['leyyo.rule.zod.error'] ?? {};
     for (const item of error.items) {
       const rule = String((item as RuleViolationError).params['rule']);
-      expect(rule.startsWith('leyyo.rule.zod.')).toBe(true);
-      expect(texts[rule.slice('leyyo.rule.zod.'.length)]).toBeTypeOf('string');
+      assert.equal(rule.startsWith('leyyo.rule.zod.'), true);
+      assert.equal(typeof texts[rule.slice('leyyo.rule.zod.'.length)], 'string');
     }
   });
 });

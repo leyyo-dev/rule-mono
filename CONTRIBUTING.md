@@ -68,6 +68,10 @@ standard TC39 decorators, `@leyyo/core` imported first.
 
 - Vitest; tests live in each package's `test/` folder as `*.test.ts`, with hierarchical ids
   (`[1.1.2] ...`). Rules run through `parseInput` of leyyo/core, as in an application.
+- `describe`/`test` are imported from `vitest` (never `it`); assertions use `node:assert`
+  (`import { strict as assert } from 'node:assert'`), and `testMatch` of `@leyyo/core/testing`
+  where it has no form (`same`, `like`, `error`, `anyOf`, `text`, `someOf`). Never Vitest's
+  `expect`; ESLint asks for `test` and for an assertion in every test.
 - The helpers every package's tests share (`run`, `parse`, `passing`, `part`, `wrongOption`,
   `badOption`, `checkedSamples`, `guardTests`) are in `test/rules.ts` at the root; no test file
   declares its own. A guard section that is `[file.1]` of its file uses `guardSuite` of

@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, test } from 'vitest';
+import { strict as assert } from 'node:assert';
+import { testMatch } from '@leyyo/core/testing';
 import { registry, resolveType } from '@leyyo/core';
 import {
   Escape,
@@ -55,250 +57,287 @@ import {
 } from '../../../test/rules.ts';
 
 describe('[4.1] codes', () => {
-  it('[4.1.1] IsLocale takes BCP 47 tags', () => {
-    expect(passing(IsLocale(), ['tr', 'tr-TR', 'zh-Hant-TW', 'xx-xx-xx-xx', 'tr_TR!', 5])).toEqual([
+  test('[4.1.1] IsLocale takes BCP 47 tags', () => {
+    testMatch.same(passing(IsLocale(), ['tr', 'tr-TR', 'zh-Hant-TW', 'xx-xx-xx-xx', 'tr_TR!', 5]), [
       'tr',
       'tr-TR',
       'zh-Hant-TW',
     ]);
   });
 
-  it('[4.1.2] IsCountry takes assigned alpha-2 codes, alpha-3 with the option', () => {
-    expect(passing(IsCountry(), ['TR', 'tr', 'XX', 'TUR', 90])).toEqual(['TR', 'tr']);
-    expect(passing(IsCountry({ alpha: 3 }), ['TUR', 'TR', 'XXX'])).toEqual(['TUR']);
-    expect(run(IsCountry(), 'XX')).toBe('Must be a country code');
+  test('[4.1.2] IsCountry takes assigned alpha-2 codes, alpha-3 with the option', () => {
+    testMatch.same(passing(IsCountry(), ['TR', 'tr', 'XX', 'TUR', 90]), ['TR', 'tr']);
+    testMatch.same(passing(IsCountry({ alpha: 3 }), ['TUR', 'TR', 'XXX']), ['TUR']);
+    assert.equal(run(IsCountry(), 'XX'), 'Must be a country code');
   });
 
-  it('[4.1.3] IsCurrency takes ISO 4217 codes in use', () => {
-    expect(passing(IsCurrency(), ['TRY', 'EUR', 'XYZ', 'TR'])).toEqual(['TRY', 'EUR']);
+  test('[4.1.3] IsCurrency takes ISO 4217 codes in use', () => {
+    testMatch.same(passing(IsCurrency(), ['TRY', 'EUR', 'XYZ', 'TR']), ['TRY', 'EUR']);
   });
 });
 
 describe('[4.2] characters', () => {
-  it('[4.2.1] IsAlpha and IsAlphanumeric follow the alphabet of a locale and ignore', () => {
-    expect(passing(IsAlpha(), ['abc', 'çay', 'ab1', 'a b'])).toEqual(['abc']);
-    expect(passing(IsAlpha({ locale: 'tr-TR' }), ['çay', 'IŞIK', 'ab1'])).toEqual(['çay', 'IŞIK']);
-    expect(passing(IsAlpha({ ignore: ' -' }), ['Ada Lovelace', 'Jean-Luc', 'R2'])).toEqual([
+  test('[4.2.1] IsAlpha and IsAlphanumeric follow the alphabet of a locale and ignore', () => {
+    testMatch.same(passing(IsAlpha(), ['abc', 'çay', 'ab1', 'a b']), ['abc']);
+    testMatch.same(passing(IsAlpha({ locale: 'tr-TR' }), ['çay', 'IŞIK', 'ab1']), ['çay', 'IŞIK']);
+    testMatch.same(passing(IsAlpha({ ignore: ' -' }), ['Ada Lovelace', 'Jean-Luc', 'R2']), [
       'Ada Lovelace',
       'Jean-Luc',
     ]);
-    expect(passing(IsAlphanumeric(), ['ab12', 'ab-1'])).toEqual(['ab12']);
+    testMatch.same(passing(IsAlphanumeric(), ['ab12', 'ab-1']), ['ab12']);
   });
 
-  it('[4.2.2] IsAscii, IsMultibyte, IsDigits', () => {
-    expect(passing(IsAscii(), ['abc~', 'çay', ''])).toEqual(['abc~']);
-    expect(passing(IsMultibyte(), ['çay', 'abc'])).toEqual(['çay']);
-    expect(passing(IsDigits(), ['007', '-1', '1.5', '١٢'])).toEqual(['007']);
+  test('[4.2.2] IsAscii, IsMultibyte, IsDigits', () => {
+    testMatch.same(passing(IsAscii(), ['abc~', 'çay', '']), ['abc~']);
+    testMatch.same(passing(IsMultibyte(), ['çay', 'abc']), ['çay']);
+    testMatch.same(passing(IsDigits(), ['007', '-1', '1.5', '١٢']), ['007']);
   });
 
-  it('[4.2.3] IsLowercase and IsUppercase compare with the changed case', () => {
-    expect(passing(IsLowercase(), ['abc-1', 'aBc'])).toEqual(['abc-1']);
-    expect(passing(IsUppercase(), ['ABC-1', 'AbC'])).toEqual(['ABC-1']);
+  test('[4.2.3] IsLowercase and IsUppercase compare with the changed case', () => {
+    testMatch.same(passing(IsLowercase(), ['abc-1', 'aBc']), ['abc-1']);
+    testMatch.same(passing(IsUppercase(), ['ABC-1', 'AbC']), ['ABC-1']);
   });
 
-  it('[4.2.4] IsDecimal follows the locale, the decimals and force', () => {
-    expect(passing(IsDecimal(), ['1.5', '-3', '.5', '1,5', 'x'])).toEqual(['1.5', '-3', '.5']);
-    expect(passing(IsDecimal({ locale: 'tr-TR' }), ['1,5', '1.5'])).toEqual(['1,5']);
-    expect(passing(IsDecimal({ maxDecimals: 2 }), ['1.25', '1.255'])).toEqual(['1.25']);
-    expect(passing(IsDecimal({ force: true }), ['1.0', '1'])).toEqual(['1.0']);
+  test('[4.2.4] IsDecimal follows the locale, the decimals and force', () => {
+    testMatch.same(passing(IsDecimal(), ['1.5', '-3', '.5', '1,5', 'x']), ['1.5', '-3', '.5']);
+    testMatch.same(passing(IsDecimal({ locale: 'tr-TR' }), ['1,5', '1.5']), ['1,5']);
+    testMatch.same(passing(IsDecimal({ maxDecimals: 2 }), ['1.25', '1.255']), ['1.25']);
+    testMatch.same(passing(IsDecimal({ force: true }), ['1.0', '1']), ['1.0']);
   });
 
-  it('[4.2.5] IsByteLength counts UTF-8 bytes', () => {
-    expect(passing(IsByteLength({ max: 2 }), ['ab', 'ç', 'abc', '€'])).toEqual(['ab', 'ç']);
-    expect(run(IsByteLength({ min: 2, max: 3 }), 'a')).toBe('Must be 2 to 3 bytes long');
+  test('[4.2.5] IsByteLength counts UTF-8 bytes', () => {
+    testMatch.same(passing(IsByteLength({ max: 2 }), ['ab', 'ç', 'abc', '€']), ['ab', 'ç']);
+    assert.equal(run(IsByteLength({ min: 2, max: 3 }), 'a'), 'Must be 2 to 3 bytes long');
   });
 });
 
 describe('[4.3] encodings', () => {
-  it('[4.3.1] IsBase32 and IsBase58', () => {
-    expect(passing(IsBase32(), ['MZXW6===', 'mzxw6===', 'MZXW6'])).toEqual(['MZXW6===']);
-    expect(passing(IsBase32({ crockford: true }), ['0123ABCD', 'ABCU'])).toEqual(['0123ABCD']);
-    expect(passing(IsBase58(), ['3yZe7d', '0OIl'])).toEqual(['3yZe7d']);
+  test('[4.3.1] IsBase32 and IsBase58', () => {
+    testMatch.same(passing(IsBase32(), ['MZXW6===', 'mzxw6===', 'MZXW6']), ['MZXW6===']);
+    testMatch.same(passing(IsBase32({ crockford: true }), ['0123ABCD', 'ABCU']), ['0123ABCD']);
+    testMatch.same(passing(IsBase58(), ['3yZe7d', '0OIl']), ['3yZe7d']);
   });
 
-  it('[4.3.2] IsBase64 and IsHexadecimal ask zod', () => {
-    expect(passing(IsBase64(), ['aGk=', 'aGk', 'a-_b'])).toEqual(['aGk=']);
-    expect(passing(IsBase64({ urlSafe: true }), ['a-_b', 'aGk', 'a+/b'])).toEqual(['a-_b', 'aGk']);
-    expect(passing(IsHexadecimal(), ['deadBEEF', '0x1f', 'xyz'])).toEqual(['deadBEEF']);
+  test('[4.3.2] IsBase64 and IsHexadecimal ask zod', () => {
+    testMatch.same(passing(IsBase64(), ['aGk=', 'aGk', 'a-_b']), ['aGk=']);
+    testMatch.same(passing(IsBase64({ urlSafe: true }), ['a-_b', 'aGk', 'a+/b']), ['a-_b', 'aGk']);
+    testMatch.same(passing(IsHexadecimal(), ['deadBEEF', '0x1f', 'xyz']), ['deadBEEF']);
   });
 
-  it('[4.3.3] IsDataUri', () => {
-    expect(passing(IsDataUri(), ['data:,Hello', 'data:image/png;base64,aGk=', 'http://x'])).toEqual(
+  test('[4.3.3] IsDataUri', () => {
+    testMatch.same(
+      passing(IsDataUri(), ['data:,Hello', 'data:image/png;base64,aGk=', 'http://x']),
       ['data:,Hello', 'data:image/png;base64,aGk='],
     );
   });
 });
 
 describe('[4.4] identifiers', () => {
-  it('[4.4.1] IsHash checks the length and alphabet of the algorithm and encoding', () => {
+  test('[4.4.1] IsHash checks the length and alphabet of the algorithm and encoding', () => {
     const md5 = '900150983cd24fb0d6963f7d28e17f72';
-    expect(passing(IsHash({ algorithm: 'md5' }), [md5, md5.toUpperCase(), md5.slice(1)])).toEqual([
+    testMatch.same(passing(IsHash({ algorithm: 'md5' }), [md5, md5.toUpperCase(), md5.slice(1)]), [
       md5,
       md5.toUpperCase(),
     ]);
-    expect(passing(IsHash({ algorithm: 'sha1' }), [md5])).toEqual([]);
-    expect(run(IsHash({ algorithm: 'sha256' }), 'x')).toBe('Must be a sha256 hash');
-    expect(
+    testMatch.same(passing(IsHash({ algorithm: 'sha1' }), [md5]), []);
+    assert.equal(run(IsHash({ algorithm: 'sha256' }), 'x'), 'Must be a sha256 hash');
+    testMatch.same(
       passing(IsHash({ algorithm: 'md5', encoding: 'base64' }), ['kAFQmDzST7DWlj99KOF/cg==']),
-    ).toEqual(['kAFQmDzST7DWlj99KOF/cg==']);
+      ['kAFQmDzST7DWlj99KOF/cg=='],
+    );
   });
 
-  it('[4.4.2] IsMongoId, IsSemVer, IsMimeType, IsIsrc', () => {
-    expect(passing(IsMongoId(), ['507f1f77bcf86cd799439011', '507f1f77'])).toEqual([
+  test('[4.4.2] IsMongoId, IsSemVer, IsMimeType, IsIsrc', () => {
+    testMatch.same(passing(IsMongoId(), ['507f1f77bcf86cd799439011', '507f1f77']), [
       '507f1f77bcf86cd799439011',
     ]);
-    expect(passing(IsSemVer(), ['1.2.3', '1.0.0-beta.1+build.5', 'v1.2.3', '1.2'])).toEqual([
+    testMatch.same(passing(IsSemVer(), ['1.2.3', '1.0.0-beta.1+build.5', 'v1.2.3', '1.2']), [
       '1.2.3',
       '1.0.0-beta.1+build.5',
     ]);
-    expect(passing(IsMimeType(), ['application/json', 'text/html; charset=utf-8', 'json'])).toEqual(
+    testMatch.same(
+      passing(IsMimeType(), ['application/json', 'text/html; charset=utf-8', 'json']),
       ['application/json', 'text/html; charset=utf-8'],
     );
-    expect(passing(IsIsrc(), ['USRC17607839', 'US-RC1'])).toEqual(['USRC17607839']);
+    testMatch.same(passing(IsIsrc(), ['USRC17607839', 'US-RC1']), ['USRC17607839']);
   });
 
-  it('[4.4.3] IsIssn and IsImei check their last character', () => {
-    expect(passing(IsIssn(), ['0378-5955', '03785955', '0378-5954'])).toEqual([
+  test('[4.4.3] IsIssn and IsImei check their last character', () => {
+    testMatch.same(passing(IsIssn(), ['0378-5955', '03785955', '0378-5954']), [
       '0378-5955',
       '03785955',
     ]);
-    expect(passing(IsIssn({ requireHyphen: true }), ['0378-5955', '03785955'])).toEqual([
+    testMatch.same(passing(IsIssn({ requireHyphen: true }), ['0378-5955', '03785955']), [
       '0378-5955',
     ]);
-    expect(passing(IsImei(), ['352099001761481', '352099001761482', '35-209900-176148-1'])).toEqual(
+    testMatch.same(
+      passing(IsImei(), ['352099001761481', '352099001761482', '35-209900-176148-1']),
       ['352099001761481'],
     );
-    expect(passing(IsImei({ allowHyphens: true }), ['35-209900-176148-1'])).toEqual([
+    testMatch.same(passing(IsImei({ allowHyphens: true }), ['35-209900-176148-1']), [
       '35-209900-176148-1',
     ]);
   });
 
-  it('[4.4.4] IsBic and IsPassportNumber', () => {
-    expect(passing(IsBic(), ['TCZBTR2A', 'TCZBTR2AXXX', 'TCZBXX2A', 'TCZB'])).toEqual([
+  test('[4.4.4] IsBic and IsPassportNumber', () => {
+    testMatch.same(passing(IsBic(), ['TCZBTR2A', 'TCZBTR2AXXX', 'TCZBXX2A', 'TCZB']), [
       'TCZBTR2A',
       'TCZBTR2AXXX',
     ]);
-    expect(passing(IsPassportNumber({ country: 'TR' }), ['U12345678', '12345'])).toEqual([
+    testMatch.same(passing(IsPassportNumber({ country: 'TR' }), ['U12345678', '12345']), [
       'U12345678',
     ]);
-    expect(run(IsPassportNumber({ country: 'TR' }), '1')).toBe('Must be a passport number of TR');
+    assert.equal(run(IsPassportNumber({ country: 'TR' }), '1'), 'Must be a passport number of TR');
   });
 
-  it('[4.4.5] IsFqdn and IsMacAddress', () => {
-    expect(passing(IsFqdn(), ['api.example.com', 'localhost', '_x.example.com', '-a.com'])).toEqual(
+  test('[4.4.5] IsFqdn and IsMacAddress', () => {
+    testMatch.same(
+      passing(IsFqdn(), ['api.example.com', 'localhost', '_x.example.com', '-a.com']),
       ['api.example.com'],
     );
-    expect(
+    testMatch.same(
       passing(IsFqdn({ requireTld: false, allowUnderscores: true }), ['localhost', '_x.a']),
-    ).toEqual(['localhost', '_x.a']);
-    expect(passing(IsMacAddress(), ['00:1a:2b:3c:4d:5e', '00-1A-2B-3C-4D-5E'])).toEqual([
+      ['localhost', '_x.a'],
+    );
+    testMatch.same(passing(IsMacAddress(), ['00:1a:2b:3c:4d:5e', '00-1A-2B-3C-4D-5E']), [
       '00:1a:2b:3c:4d:5e',
     ]);
-    expect(passing(IsMacAddress({ delimiter: '-' }), ['00-1A-2B-3C-4D-5E'])).toEqual([
+    testMatch.same(passing(IsMacAddress({ delimiter: '-' }), ['00-1A-2B-3C-4D-5E']), [
       '00-1A-2B-3C-4D-5E',
     ]);
   });
 });
 
 describe('[4.5] colors and coordinates', () => {
-  it('[4.5.1] IsHexColor and IsRgbColor', () => {
-    expect(passing(IsHexColor(), ['#fff', 'a1b2c3', '#a1b2c3d4', '#ff', 'red'])).toEqual([
+  test('[4.5.1] IsHexColor and IsRgbColor', () => {
+    testMatch.same(passing(IsHexColor(), ['#fff', 'a1b2c3', '#a1b2c3d4', '#ff', 'red']), [
       '#fff',
       'a1b2c3',
       '#a1b2c3d4',
     ]);
-    expect(
+    testMatch.same(
       passing(IsRgbColor(), ['rgb(255,0,0)', 'rgba(255,0,0,0.5)', 'rgb(10%,20%,30%)']),
-    ).toEqual(['rgb(255,0,0)', 'rgba(255,0,0,0.5)', 'rgb(10%,20%,30%)']);
-    expect(passing(IsRgbColor({ percent: false }), ['rgb(10%,20%,30%)'])).toEqual([]);
-    expect(passing(IsRgbColor({ spaces: true }), ['rgb(1, 2, 3)'])).toEqual(['rgb(1, 2, 3)']);
+      ['rgb(255,0,0)', 'rgba(255,0,0,0.5)', 'rgb(10%,20%,30%)'],
+    );
+    testMatch.same(passing(IsRgbColor({ percent: false }), ['rgb(10%,20%,30%)']), []);
+    testMatch.same(passing(IsRgbColor({ spaces: true }), ['rgb(1, 2, 3)']), ['rgb(1, 2, 3)']);
   });
 
-  it('[4.5.2] IsLatLong, IsLatitude and IsLongitude', () => {
-    expect(passing(IsLatLong(), ['41.0082,28.9784', '(41.0082, 28.9784)', '91,0'])).toEqual([
+  test('[4.5.2] IsLatLong, IsLatitude and IsLongitude', () => {
+    testMatch.same(passing(IsLatLong(), ['41.0082,28.9784', '(41.0082, 28.9784)', '91,0']), [
       '41.0082,28.9784',
       '(41.0082, 28.9784)',
     ]);
-    expect(passing(IsLatitude(), [41.0082, -90, '41.0082', 90.5, '91', '1,2', Number.NaN])).toEqual(
+    testMatch.same(
+      passing(IsLatitude(), [41.0082, -90, '41.0082', 90.5, '91', '1,2', Number.NaN]),
       [41.0082, -90, '41.0082'],
     );
-    expect(passing(IsLongitude(), [180, '-179.9', 180.1, '181'])).toEqual([180, '-179.9']);
+    testMatch.same(passing(IsLongitude(), [180, '-179.9', 180.1, '181']), [180, '-179.9']);
   });
 });
 
 describe('[4.6] pipes', () => {
-  it('[4.6.1] Escape and Unescape turn HTML characters into entities and back', () => {
-    expect(parse(Escape(), '<b>"a" & b</b>')).toBe('&lt;b&gt;&quot;a&quot; &amp; b&lt;&#x2F;b&gt;');
-    expect(parse(Unescape(), '&lt;b&gt;')).toBe('<b>');
-    expect(parse(Escape(), 5)).toBe(5);
+  test('[4.6.1] Escape and Unescape turn HTML characters into entities and back', () => {
+    assert.equal(
+      parse(Escape(), '<b>"a" & b</b>'),
+      '&lt;b&gt;&quot;a&quot; &amp; b&lt;&#x2F;b&gt;',
+    );
+    assert.equal(parse(Unescape(), '&lt;b&gt;'), '<b>');
+    assert.equal(parse(Escape(), 5), 5);
   });
 
-  it('[4.6.2] StripLow removes control characters, line breaks unless kept', () => {
-    expect(parse(StripLow(), 'a\u0000b\nc\u007F')).toBe('abc');
-    expect(parse(StripLow({ keepNewLines: true }), 'a\u0000b\nc')).toBe('ab\nc');
+  test('[4.6.2] StripLow removes control characters, line breaks unless kept', () => {
+    assert.equal(parse(StripLow(), 'a\u0000b\nc\u007F'), 'abc');
+    assert.equal(parse(StripLow({ keepNewLines: true }), 'a\u0000b\nc'), 'ab\nc');
   });
 });
 
 describe('[4.7] options', () => {
-  it('[4.7.1] locales are checked by the validator library where the rule is used', () => {
-    expect(wrongOption(() => IsAlpha({ locale: 'xx' }))).toEqual(bad('IsAlpha', 'locale'));
-    expect(wrongOption(() => IsAlphanumeric({ locale: 'xx' }))).toEqual(
+  test('[4.7.1] locales are checked by the validator library where the rule is used', () => {
+    testMatch.same(
+      wrongOption(() => IsAlpha({ locale: 'xx' })),
+      bad('IsAlpha', 'locale'),
+    );
+    testMatch.same(
+      wrongOption(() => IsAlphanumeric({ locale: 'xx' })),
       bad('IsAlphanumeric', 'locale'),
     );
-    expect(wrongOption(() => IsDecimal({ locale: 'xx' }))).toEqual(bad('IsDecimal', 'locale'));
-    expect(wrongOption(() => IsAlpha({ locale: 'tr-TR' }))).toBeUndefined();
+    testMatch.same(
+      wrongOption(() => IsDecimal({ locale: 'xx' })),
+      bad('IsDecimal', 'locale'),
+    );
+    assert.equal(
+      wrongOption(() => IsAlpha({ locale: 'tr-TR' })),
+      undefined,
+    );
   });
 
-  it('[4.7.2] values, flags and lists', () => {
-    expect(wrongOption(() => IsCountry({ alpha: 4 as 2 }))).toEqual(bad('IsCountry', 'alpha'));
-    expect(wrongOption(() => IsByteLength({}))).toEqual(bad('IsByteLength', 'min'));
-    expect(wrongOption(() => IsByteLength({ min: 3, max: 1 }))).toEqual(bad('IsByteLength', 'min'));
-    expect(wrongOption(() => IsDecimal({ maxDecimals: 0 }))).toEqual(
+  test('[4.7.2] values, flags and lists', () => {
+    testMatch.same(
+      wrongOption(() => IsCountry({ alpha: 4 as 2 })),
+      bad('IsCountry', 'alpha'),
+    );
+    testMatch.same(
+      wrongOption(() => IsByteLength({})),
+      bad('IsByteLength', 'min'),
+    );
+    testMatch.same(
+      wrongOption(() => IsByteLength({ min: 3, max: 1 })),
+      bad('IsByteLength', 'min'),
+    );
+    testMatch.same(
+      wrongOption(() => IsDecimal({ maxDecimals: 0 })),
       bad('IsDecimal', 'maxDecimals'),
     );
-    expect(wrongOption(() => IsHash({ algorithm: 'crc32' as 'md5' }))).toEqual(
+    testMatch.same(
+      wrongOption(() => IsHash({ algorithm: 'crc32' as 'md5' })),
       bad('IsHash', 'algorithm'),
     );
-    expect(wrongOption(() => IsHash({ algorithm: 'md5', encoding: 'hex2' as 'hex' }))).toEqual(
+    testMatch.same(
+      wrongOption(() => IsHash({ algorithm: 'md5', encoding: 'hex2' as 'hex' })),
       bad('IsHash', 'encoding'),
     );
-    expect(wrongOption(() => IsPassportNumber({ country: 'XX' }))).toEqual(
+    testMatch.same(
+      wrongOption(() => IsPassportNumber({ country: 'XX' })),
       bad('IsPassportNumber', 'country'),
     );
-    expect(wrongOption(() => IsMacAddress({ delimiter: '.' as ':' }))).toEqual(
+    testMatch.same(
+      wrongOption(() => IsMacAddress({ delimiter: '.' as ':' })),
       bad('IsMacAddress', 'delimiter'),
     );
-    expect(wrongOption(() => IsFqdn({ requireTld: 'no' as unknown as boolean }))).toEqual(
+    testMatch.same(
+      wrongOption(() => IsFqdn({ requireTld: 'no' as unknown as boolean })),
       bad('IsFqdn', 'requireTld'),
     );
-    expect(wrongOption(() => StripLow({ keepNewLines: 1 as unknown as boolean }))).toEqual(
+    testMatch.same(
+      wrongOption(() => StripLow({ keepNewLines: 1 as unknown as boolean })),
       bad('StripLow', 'keepNewLines'),
     );
   });
 });
 
 describe('[4.8] json schema', () => {
-  it('[4.8.1] patterns and formats for texts only', () => {
-    expect(part(IsCountry(), 'text')).toEqual({ pattern: '^[A-Za-z]{2}$' });
-    expect(part(IsCountry({ alpha: 3 }), 'text')).toEqual({ pattern: '^[A-Za-z]{3}$' });
-    expect(part(IsMongoId(), 'text')).toEqual({ pattern: '^[0-9a-fA-F]{24}$' });
-    expect(part(IsFqdn(), 'text')).toEqual({ format: 'hostname' });
-    expect(part(IsFqdn({ allowWildcard: true }), 'text')).toBeUndefined();
-    expect(part(IsMongoId(), 'integer')).toBeUndefined();
-    expect(part(IsSemVer(), 'text')).toBeUndefined();
+  test('[4.8.1] patterns and formats for texts only', () => {
+    testMatch.same(part(IsCountry(), 'text'), { pattern: '^[A-Za-z]{2}$' });
+    testMatch.same(part(IsCountry({ alpha: 3 }), 'text'), { pattern: '^[A-Za-z]{3}$' });
+    testMatch.same(part(IsMongoId(), 'text'), { pattern: '^[0-9a-fA-F]{24}$' });
+    testMatch.same(part(IsFqdn(), 'text'), { format: 'hostname' });
+    assert.equal(part(IsFqdn({ allowWildcard: true }), 'text'), undefined);
+    assert.equal(part(IsMongoId(), 'integer'), undefined);
+    assert.equal(part(IsSemVer(), 'text'), undefined);
   });
 
-  it('[4.8.2] the zod ones without zod own format names', () => {
-    expect(part(IsBase64(), 'text')).toMatchObject({ contentEncoding: 'base64' });
-    expect(part(IsBase64(), 'text')?.['format']).toBeUndefined();
-    expect(part(IsHash({ algorithm: 'md5' }), 'text')).toEqual({ pattern: '^[0-9a-fA-F]{32}$' });
-    expect(part(IsHexadecimal(), 'text')).toEqual({ pattern: '^[0-9a-fA-F]*$' });
+  test('[4.8.2] the zod ones without zod own format names', () => {
+    testMatch.like(part(IsBase64(), 'text'), { contentEncoding: 'base64' });
+    assert.equal(part(IsBase64(), 'text')?.['format'], undefined);
+    testMatch.same(part(IsHash({ algorithm: 'md5' }), 'text'), { pattern: '^[0-9a-fA-F]{32}$' });
+    testMatch.same(part(IsHexadecimal(), 'text'), { pattern: '^[0-9a-fA-F]*$' });
   });
 
-  it('[4.8.3] latitudes and longitudes give limits for numbers', () => {
-    expect(part(IsLatitude(), 'number')).toEqual({ minimum: -90, maximum: 90 });
-    expect(part(IsLongitude(), 'number')).toEqual({ minimum: -180, maximum: 180 });
-    expect(part(IsLatitude(), 'text')).toBeUndefined();
+  test('[4.8.3] latitudes and longitudes give limits for numbers', () => {
+    testMatch.same(part(IsLatitude(), 'number'), { minimum: -90, maximum: 90 });
+    testMatch.same(part(IsLongitude(), 'number'), { minimum: -180, maximum: 180 });
+    assert.equal(part(IsLatitude(), 'text'), undefined);
   });
 });
 
@@ -309,15 +348,15 @@ describe('[4.9] package', () => {
     '@leyyo/rule-zod',
   ]);
 
-  it('[4.9.3] re-exports the validator library', () => {
-    expect(validator.isEmail('a@b.co')).toBe(true);
+  test('[4.9.3] re-exports the validator library', () => {
+    assert.equal(validator.isEmail('a@b.co'), true);
   });
 
-  it('[4.9.4] takes its shared code from @leyyo/rule, not from the validators', () => {
+  test('[4.9.4] takes its shared code from @leyyo/rule, not from the validators', () => {
     const manifest = JSON.parse(
       readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
     ) as { peerDependencies?: Record<string, string> };
-    expect(Object.keys(manifest.peerDependencies ?? {}).sort()).toEqual([
+    testMatch.same(Object.keys(manifest.peerDependencies ?? {}).sort(), [
       '@leyyo/core',
       '@leyyo/rule',
       '@leyyo/rule-zod',
@@ -337,28 +376,29 @@ describe('[4.10] texts', () => {
     .filter((d) => d?.category === 'validator')
     .map((d) => String(d?.fqn));
 
-  it('[4.10.1] every validator has an en text under its name, and no text is left over', () => {
-    expect(fqns.length).toBeGreaterThan(0);
-    expect(Object.keys(texts).sort()).toEqual(
+  test('[4.10.1] every validator has an en text under its name, and no text is left over', () => {
+    assert.ok(fqns.length > 0);
+    testMatch.same(
+      Object.keys(texts).sort(),
       fqns.map((f) => f.slice(f.lastIndexOf('.') + 1)).sort(),
     );
   });
 
-  it('[4.10.2] every literal is registered under its FQN and has an en text for each value', () => {
+  test('[4.10.2] every literal is registered under its FQN and has an en text for each value', () => {
     const all = en as Record<string, Record<string, string> | undefined>;
     const literals: [string, readonly string[]][] = [
       ['leyyo.rule.HashAlgorithm', rules.HashAlgorithmItems],
       ['leyyo.rule.HashEncoding', rules.HashEncodingItems],
     ];
     for (const [fqn, items] of literals) {
-      expect(resolveType(fqn).name, fqn).toBe(fqn);
-      expect(Object.keys(all[fqn] ?? {}).sort(), fqn).toEqual([...items].sort());
+      assert.equal(resolveType(fqn).name, fqn, fqn);
+      testMatch.same(Object.keys(all[fqn] ?? {}).sort(), [...items].sort(), fqn);
     }
   });
 });
 
 describe('[4.11] samples', () => {
-  it('[4.11.1] every sample of a rule passes the rule with its options', () => {
+  test('[4.11.1] every sample of a rule passes the rule with its options', () => {
     const cases: [FieldDecorator, string][] = [
       [IsLocale(), 'text'],
       [IsCountry(), 'text'],
@@ -419,16 +459,16 @@ describe('[4.11] samples', () => {
       const { values, failing } = checkedSamples(rule, type);
       return values.length === 0 || failing.length > 0 ? [{ index, failing }] : [];
     });
-    expect(wrong).toEqual([]);
+    testMatch.same(wrong, []);
   });
 
-  it('[4.11.2] samples follow the options and the kind of the value', () => {
-    expect(checkedSamples(IsCountry({ alpha: 3 }), 'text').values).toEqual(['TUR', 'DEU', 'USA']);
-    expect(checkedSamples(IsLatitude(), 'number').values).toEqual([41.0082, 39.9334]);
-    expect(checkedSamples(IsMacAddress({ delimiter: '-' }), 'text').values).toEqual([
+  test('[4.11.2] samples follow the options and the kind of the value', () => {
+    testMatch.same(checkedSamples(IsCountry({ alpha: 3 }), 'text').values, ['TUR', 'DEU', 'USA']);
+    testMatch.same(checkedSamples(IsLatitude(), 'number').values, [41.0082, 39.9334]);
+    testMatch.same(checkedSamples(IsMacAddress({ delimiter: '-' }), 'text').values, [
       '00-1a-2b-3c-4d-5e',
       '02-00-5e-10-00-01',
     ]);
-    expect(checkedSamples(IsLatLong({ dms: true }), 'text').values).toEqual([]);
+    testMatch.same(checkedSamples(IsLatLong({ dms: true }), 'text').values, []);
   });
 });

@@ -1,6 +1,7 @@
 // The helpers the tests of every rule package share: they run a rule through the input pipeline
 // of leyyo/core and read what it gives. Only test files import this file.
-import { expect, it, vi } from 'vitest';
+import { test, vi } from 'vitest';
+import { strict as assert } from 'node:assert';
 import {
   DeveloperError,
   Field,
@@ -142,23 +143,24 @@ export function guardTests(
   load: () => Promise<unknown>,
   resets: readonly string[] = ['@leyyo/core'],
 ): void {
-  it(`[${suite}.1] sets its key on globalThis under the shared symbol`, async () => {
+  test(`[${suite}.1] sets its key on globalThis under the shared symbol`, async () => {
     await load();
-    expect((globalThis as Record<symbol, unknown>)[Symbol.for(`${packageName}/registry`)]).toBe(
+    assert.equal(
+      (globalThis as Record<symbol, unknown>)[Symbol.for(`${packageName}/registry`)],
       true,
     );
-    expect(packageGuard.has(packageName)).toBe(true);
+    assert.equal(packageGuard.has(packageName), true);
   });
 
-  it(`[${suite}.2] importing it again throws the duplicate error with its name`, async () => {
+  test(`[${suite}.2] importing it again throws the duplicate error with its name`, async () => {
     await load();
     vi.resetModules();
     for (const name of resets) {
       packageGuard.$testReset(name);
     }
     const error = await testTool.rejectionOf(load);
-    expect(error).toBeInstanceOf(DeveloperError);
-    expect((error as DeveloperError).code).toBe('leyyo.core.package.duplicate');
-    expect((error as DeveloperError).params['packageName']).toBe(packageName);
+    assert.ok(error instanceof DeveloperError);
+    assert.equal(error.code, 'leyyo.core.package.duplicate');
+    assert.equal(error.params['packageName'], packageName);
   });
 }

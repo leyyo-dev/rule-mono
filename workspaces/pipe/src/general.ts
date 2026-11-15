@@ -77,7 +77,12 @@ export const FromJsonString = definePipe({
 export const ToJsonString = definePipe({
   fqn: 'leyyo.rule.ToJsonString',
   mode: 'response',
-  transform: (value) => (value === undefined ? value : JSON.stringify(value)),
+  // A bigint goes as its decimal text, which JSON.stringify refuses. A cycle still throws: the
+  // pipeline wraps it into the developer error `leyyo.core.pipe.failed` with the pipe and the field.
+  transform: (value) =>
+    value === undefined
+      ? value
+      : JSON.stringify(value, (_key, v: unknown) => (typeof v === 'bigint' ? v.toString() : v)),
   properties: {
     'json-schema': (_options, ctx) =>
       ctx.direction === 'output'

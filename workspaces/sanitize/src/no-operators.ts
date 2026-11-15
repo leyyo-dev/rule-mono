@@ -1,5 +1,5 @@
 import { defineCheck } from '@leyyo/core';
-import { UnsafeKeyError } from './errors.ts';
+import { UnsafeKeyError } from './errors/unsafe-key.error.ts';
 
 /** The deepest level of an input that is looked into. */
 const MAX_DEPTH = 32;

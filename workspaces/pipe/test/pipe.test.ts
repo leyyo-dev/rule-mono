@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { Field, fieldsOf, parseInput, transform } from '@leyyo/core';
+import { DeveloperError, Field, fieldsOf, parseInput, transform } from '@leyyo/core';
 import {
   AddItems,
   AddKeys,
@@ -313,5 +313,22 @@ describe('[2.8] hardening', () => {
     expect(wrongOption(() => Trim('x' as never))).toEqual(bad('Trim'));
     expect(wrongOption(() => Trim('end'))).toBeUndefined();
     expect(wrongOption(() => Trim())).toBeUndefined();
+  });
+  it('[2.8.5] ToJsonString writes a bigint as a text; a cycle is a developer error, never a native one', () => {
+    class Answer {
+      @Field('unknown') @ToJsonString() filter: unknown;
+    }
+    const counted = Object.assign(new Answer(), { filter: { total: 12345678901234567890n } });
+    expect(transform(counted, 'response')).toEqual({ filter: '{"total":"12345678901234567890"}' });
+    const cycle: Record<string, unknown> = {};
+    cycle['self'] = cycle;
+    let thrown: unknown;
+    try {
+      transform(Object.assign(new Answer(), { filter: cycle }), 'response');
+    } catch (e) {
+      thrown = e;
+    }
+    expect(thrown).toBeInstanceOf(DeveloperError);
+    expect((thrown as DeveloperError).code).toBe('leyyo.core.pipe.failed');
   });
 });

@@ -194,12 +194,12 @@ export class AssertChain<T = unknown> extends AssertRules {
 
   /** A text (`text` of leyyo/core). */
   text(): AssertChain<string> {
-    return this.type<string>('text');
+    return this.type<string>('leyyo.core.PlainText');
   }
 
   /** An integer. */
   integer(): AssertChain<number> {
-    return this.type<number>('integer');
+    return this.type<number>('leyyo.core.Integer');
   }
 
   /** A finite number. */
@@ -222,7 +222,7 @@ export class AssertChain<T = unknown> extends AssertRules {
     return this.type<Date>('date');
   }
 
-  /** An array; of `item` when given (`array('text')`). */
+  /** An array; of `item` when given (`array('leyyo.core.PlainText')`). */
   array<U = unknown>(item?: TypeInput): AssertChain<U[]> {
     return this.type<U[]>(item === undefined ? 'unknown[]' : `Array<${formatType(toNode(item))}>`);
   }

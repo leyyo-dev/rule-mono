@@ -579,35 +579,35 @@ describe('[1.9] package', () => {
 
 describe('[1.10] json schema', () => {
   test('[1.10.1] the keyword follows the kind of the value the rule sees', () => {
-    testMatch.same(part(NotEmpty(), 'text'), { minLength: 1, pattern: '\\S' });
+    testMatch.same(part(NotEmpty(), 'leyyo.core.PlainText'), { minLength: 1, pattern: '\\S' });
     testMatch.same(part(NotEmpty(), 'string[]'), { minItems: 1 });
     testMatch.same(part(NotEmpty(), 'Record<string, number>'), { minProperties: 1 });
     testMatch.same(part(MinItems(2), 'Set<string>'), { minItems: 2 });
     testMatch.same(part(MaxItems(3), 'Map<string, number> | undefined'), { maxProperties: 3 });
-    testMatch.same(part(Min(1), 'integer'), { minimum: 1 });
+    testMatch.same(part(Min(1), 'leyyo.core.Integer'), { minimum: 1 });
     testMatch.same(part(MinLength(2), "'red' | 'green'"), { minLength: 2 });
     assert.equal(part(Min(1), 'bigint'), undefined);
     assert.equal(part(MinLength(2), 'date'), undefined);
-    assert.equal(part(GreaterThan('m'), 'text'), undefined);
+    assert.equal(part(GreaterThan('m'), 'leyyo.core.PlainText'), undefined);
     testMatch.same(part(GreaterThan(5), 'number'), { exclusiveMinimum: 5 });
-    testMatch.same(part(NotBetween({ min: 1, max: 9 }), 'integer'), {
+    testMatch.same(part(NotBetween({ min: 1, max: 9 }), 'leyyo.core.Integer'), {
       anyOf: [{ exclusiveMaximum: 1 }, { exclusiveMinimum: 9 }],
     });
-    testMatch.same(part(IsOdd(), 'integer'), { multipleOf: 1, not: { multipleOf: 2 } });
+    testMatch.same(part(IsOdd(), 'leyyo.core.Integer'), { multipleOf: 1, not: { multipleOf: 2 } });
   });
 
   test('[1.10.2] patterns of texts say what the validator checks', () => {
-    const starts = part(StartsWith('a.b'), 'text');
+    const starts = part(StartsWith('a.b'), 'leyyo.core.PlainText');
     testMatch.same(starts, { pattern: '^a\\.b' });
     assert.equal(patternMatches(starts, 'a.bc'), true);
     assert.equal(patternMatches(starts, 'axbc'), false);
-    testMatch.same(part(NotContain('x'), 'text'), { not: { pattern: 'x' } });
-    testMatch.same(part(Matches(/^\d+$/), 'text'), { pattern: '^\\d+$' });
-    assert.equal(part(Matches(/^a/i), 'text'), undefined);
-    const charAt = part(CharAt({ char: '-', index: 3 }), 'text');
+    testMatch.same(part(NotContain('x'), 'leyyo.core.PlainText'), { not: { pattern: 'x' } });
+    testMatch.same(part(Matches(/^\d+$/), 'leyyo.core.PlainText'), { pattern: '^\\d+$' });
+    assert.equal(part(Matches(/^a/i), 'leyyo.core.PlainText'), undefined);
+    const charAt = part(CharAt({ char: '-', index: 3 }), 'leyyo.core.PlainText');
     assert.equal(patternMatches(charAt, 'abc-d'), true);
     assert.equal(patternMatches(charAt, 'ab-cd'), false);
-    const trimmed = part(IsTrimmed(), 'text');
+    const trimmed = part(IsTrimmed(), 'leyyo.core.PlainText');
     testMatch.same(
       ['', 'a', 'a b'].map((t) => patternMatches(trimmed, t)),
       [true, true, true],
@@ -616,26 +616,32 @@ describe('[1.10] json schema', () => {
       [' a', 'a ', '\na'].map((t) => patternMatches(trimmed, t)),
       [false, false, false],
     );
-    assert.equal(part(MaxWords(5), 'text'), undefined);
+    assert.equal(part(MaxWords(5), 'leyyo.core.PlainText'), undefined);
   });
 
   test('[1.10.3] formats come from zod, without its own format names', () => {
-    const uuid = part(IsUuid({ version: 7 }), 'text');
+    const uuid = part(IsUuid({ version: 7 }), 'leyyo.core.PlainText');
     assert.equal(uuid?.['format'], 'uuid');
     assert.equal(patternMatches(uuid, '0192f0c1-8d3a-7cc2-9b1e-3f4a5b6c7d8e'), true);
     assert.equal(patternMatches(uuid, '550e8400-e29b-41d4-a716-446655440000'), false);
-    const phone = part(IsPhoneNumber(), 'text');
+    const phone = part(IsPhoneNumber(), 'leyyo.core.PlainText');
     testMatch.same(phone, { pattern: '^\\+[1-9]\\d{6,14}$' });
-    assert.equal(part(IsIp({ version: 4 }), 'text')?.['format'], 'ipv4');
-    assert.equal((part(IsIp(), 'text')?.['anyOf'] as unknown[] | undefined)?.length, 2);
-    assert.equal(part(IsIsoDate(), 'text')?.['format'], 'date');
-    assert.ok(!('format' in (part(IsIsoTime(), 'text') ?? {})));
-    assert.equal(patternMatches(part(IsIban(), 'text'), 'TR330006100519786457841326'), true);
+    assert.equal(part(IsIp({ version: 4 }), 'leyyo.core.PlainText')?.['format'], 'ipv4');
+    assert.equal(
+      (part(IsIp(), 'leyyo.core.PlainText')?.['anyOf'] as unknown[] | undefined)?.length,
+      2,
+    );
+    assert.equal(part(IsIsoDate(), 'leyyo.core.PlainText')?.['format'], 'date');
+    assert.ok(!('format' in (part(IsIsoTime(), 'leyyo.core.PlainText') ?? {})));
+    assert.equal(
+      patternMatches(part(IsIban(), 'leyyo.core.PlainText'), 'TR330006100519786457841326'),
+      true,
+    );
   });
 
   test('[1.10.4] values, lists and keys; values JSON cannot write give nothing', () => {
-    testMatch.same(part(Equals('a'), 'text'), { const: 'a' });
-    testMatch.same(part(NotIn([1, 2]), 'integer'), { not: { enum: [1, 2] } });
+    testMatch.same(part(Equals('a'), 'leyyo.core.PlainText'), { const: 'a' });
+    testMatch.same(part(NotIn([1, 2]), 'leyyo.core.Integer'), { not: { enum: [1, 2] } });
     assert.equal(part(Equals(new Date(0)), 'date'), undefined);
     assert.equal(part(IsIn([1n]), 'bigint'), undefined);
     testMatch.same(part(ContainsEvery(['a', 'b']), 'string[]'), {
@@ -655,7 +661,7 @@ describe('[1.10] json schema', () => {
 
   test('[1.10.5] a scoped rule sees the item, key or value type, and checks each part', () => {
     testMatch.same(part(MinLength.items(3), 'string[] | undefined'), { minLength: 3 });
-    testMatch.same(part(Min.values(1), 'Record<string, integer>'), { minimum: 1 });
+    testMatch.same(part(Min.values(1), 'Record<string, leyyo.core.Integer>'), { minimum: 1 });
     testMatch.same(part(StartsWith.keys('x-'), 'Map<string, number>'), { pattern: '^x-' });
     class Tags {
       @Field('string[]') @MinLength.items(3) tags!: string[];
@@ -689,12 +695,12 @@ describe('[1.11] texts', () => {
 describe('[1.12] samples', () => {
   test('[1.12.1] every sample of a format rule passes the rule with its options', () => {
     const cases: [FieldDecorator, string][] = [
-      [IsUuid({ version: 7 }), 'text'],
-      [IsPhoneNumber(), 'text'],
-      [IsIsoTime(), 'text'],
-      [IsIban(), 'text'],
-      [IsIban({ countries: ['TR'] }), 'text'],
-      [IsCardNumber(), 'text'],
+      [IsUuid({ version: 7 }), 'leyyo.core.PlainText'],
+      [IsPhoneNumber(), 'leyyo.core.PlainText'],
+      [IsIsoTime(), 'leyyo.core.PlainText'],
+      [IsIban(), 'leyyo.core.PlainText'],
+      [IsIban({ countries: ['TR'] }), 'leyyo.core.PlainText'],
+      [IsCardNumber(), 'leyyo.core.PlainText'],
     ];
     // Each case by its index: one without samples, or with samples that fail.
     const wrong = cases.flatMap(([rule, type], index) => {
@@ -705,14 +711,17 @@ describe('[1.12] samples', () => {
   });
 
   test('[1.12.2] samples follow the options and the kind of the value', () => {
-    testMatch.same(checkedSamples(IsIban({ countries: ['TR'] }), 'text').values, [
+    testMatch.same(checkedSamples(IsIban({ countries: ['TR'] }), 'leyyo.core.PlainText').values, [
       'TR330006100519786457841326',
     ]);
-    testMatch.same(checkedSamples(IsIban({ countries: ['FR'] }), 'text').values, []);
+    testMatch.same(
+      checkedSamples(IsIban({ countries: ['FR'] }), 'leyyo.core.PlainText').values,
+      [],
+    );
     // A standard format says enough: the document makes a value per field.
-    testMatch.same(checkedSamples(IsUuid(), 'text').values, []);
-    testMatch.same(checkedSamples(IsIp(), 'text').values, []);
-    testMatch.same(checkedSamples(IsIsoDateTime(), 'text').values, []);
+    testMatch.same(checkedSamples(IsUuid(), 'leyyo.core.PlainText').values, []);
+    testMatch.same(checkedSamples(IsIp(), 'leyyo.core.PlainText').values, []);
+    testMatch.same(checkedSamples(IsIsoDateTime(), 'leyyo.core.PlainText').values, []);
     testMatch.same(checkedSamples(IsUuid({ version: 7 }), 'string[]').values, []);
   });
 });

@@ -57,12 +57,12 @@ function each(pipe: FieldDecorator, values: readonly unknown[], type = 'unknown'
 
 describe('[2.1] general', () => {
   test('[2.1.1] Default fills undefined and null before the cast', () => {
-    testMatch.same(each(Default(5), [undefined, null, 0, 7], 'integer'), [5, 5, 0, 7]);
+    testMatch.same(each(Default(5), [undefined, null, 0, 7], 'leyyo.core.Integer'), [5, 5, 0, 7]);
   });
 
   test('[2.1.2] FromJsonString reads JSON texts and leaves the rest to the cast', () => {
     testMatch.same(run(FromJsonString(), '{"a":[1]}'), { a: [1] });
-    testMatch.same(run(FromJsonString(), '[1,2]', 'integer[]'), [1, 2]);
+    testMatch.same(run(FromJsonString(), '[1,2]', 'leyyo.core.Integer[]'), [1, 2]);
     assert.equal(run(FromJsonString(), 'not json'), 'not json');
   });
 
@@ -98,44 +98,53 @@ describe('[2.2] number', () => {
 
 describe('[2.3] string', () => {
   test('[2.3.1] trims and changes case', () => {
-    testMatch.same(each(Trim(), [' a ', 'b'], 'text'), ['a', 'b']);
+    testMatch.same(each(Trim(), [' a ', 'b'], 'leyyo.core.PlainText'), ['a', 'b']);
     testMatch.same(each(Trim('start'), [' a '], 'string'), ['a ']);
     testMatch.same(each(Trim('end'), [' a '], 'string'), [' a']);
-    testMatch.same(each(Lowercase(), ['AbC'], 'text'), ['abc']);
-    testMatch.same(each(Lowercase('tr'), ['IŞIK'], 'text'), ['ışık']);
-    testMatch.same(each(Uppercase('tr'), ['istanbul'], 'text'), ['İSTANBUL']);
+    testMatch.same(each(Lowercase(), ['AbC'], 'leyyo.core.PlainText'), ['abc']);
+    testMatch.same(each(Lowercase('tr'), ['IŞIK'], 'leyyo.core.PlainText'), ['ışık']);
+    testMatch.same(each(Uppercase('tr'), ['istanbul'], 'leyyo.core.PlainText'), ['İSTANBUL']);
   });
 
   test('[2.3.2] replaces, extracts and cuts', () => {
-    testMatch.same(each(Replace({ search: '-' }), ['a-b-c'], 'text'), ['abc']);
-    testMatch.same(each(Replace({ search: '-', replacement: '+' }), ['a-b'], 'text'), ['a+b']);
-    assert.equal(run(Extract({ start: '[', end: ']' }), 'x[ab]y', 'text'), 'ab');
-    assert.equal(run(Extract({ start: '[', end: ']' }), 'xab', 'text'), 'xab');
-    assert.equal(run(Substring({ start: 0, end: 2 }), 'abcd', 'text'), 'ab');
-    testMatch.same(each(CropLength(3), ['abcdef', 'ab'], 'text'), ['abc', 'ab']);
+    testMatch.same(each(Replace({ search: '-' }), ['a-b-c'], 'leyyo.core.PlainText'), ['abc']);
+    testMatch.same(
+      each(Replace({ search: '-', replacement: '+' }), ['a-b'], 'leyyo.core.PlainText'),
+      ['a+b'],
+    );
+    assert.equal(run(Extract({ start: '[', end: ']' }), 'x[ab]y', 'leyyo.core.PlainText'), 'ab');
+    assert.equal(run(Extract({ start: '[', end: ']' }), 'xab', 'leyyo.core.PlainText'), 'xab');
+    assert.equal(run(Substring({ start: 0, end: 2 }), 'abcd', 'leyyo.core.PlainText'), 'ab');
+    testMatch.same(each(CropLength(3), ['abcdef', 'ab'], 'leyyo.core.PlainText'), ['abc', 'ab']);
   });
 
   test('[2.3.3] pads and appends once', () => {
-    testMatch.same(each(PadStart({ length: 4, fill: '0' }), ['7', '12345'], 'text'), [
-      '0007',
-      '12345',
+    testMatch.same(
+      each(PadStart({ length: 4, fill: '0' }), ['7', '12345'], 'leyyo.core.PlainText'),
+      ['0007', '12345'],
+    );
+    testMatch.same(each(PadEnd({ length: 3 }), ['a'], 'leyyo.core.PlainText'), ['a  ']);
+    testMatch.same(each(AppendStart('+90'), ['555', '+90555'], 'leyyo.core.PlainText'), [
+      '+90555',
+      '+90555',
     ]);
-    testMatch.same(each(PadEnd({ length: 3 }), ['a'], 'text'), ['a  ']);
-    testMatch.same(each(AppendStart('+90'), ['555', '+90555'], 'text'), ['+90555', '+90555']);
-    testMatch.same(each(AppendEnd('/'), ['a', 'a/'], 'text'), ['a/', 'a/']);
+    testMatch.same(each(AppendEnd('/'), ['a', 'a/'], 'leyyo.core.PlainText'), ['a/', 'a/']);
   });
 
   test('[2.3.4] tabs and empty lines', () => {
-    testMatch.same(each(RemoveTabs(), ['a\tb'], 'text'), ['a b']);
-    testMatch.same(each(RemoveTabs(''), ['a\tb'], 'text'), ['ab']);
-    testMatch.same(each(StripEmptyLines(), ['a\n\n  \nb', 'a\r\n\r\nb'], 'text'), ['a\nb', 'a\nb']);
+    testMatch.same(each(RemoveTabs(), ['a\tb'], 'leyyo.core.PlainText'), ['a b']);
+    testMatch.same(each(RemoveTabs(''), ['a\tb'], 'leyyo.core.PlainText'), ['ab']);
+    testMatch.same(each(StripEmptyLines(), ['a\n\n  \nb', 'a\r\n\r\nb'], 'leyyo.core.PlainText'), [
+      'a\nb',
+      'a\nb',
+    ]);
   });
 });
 
 describe('[2.4] list', () => {
   test('[2.4.1] Split turns a text into a list before the cast', () => {
-    testMatch.same(run(Split(','), '1,2,3', 'integer[]'), [1, 2, 3]);
-    testMatch.same(run(Split(','), '', 'text[]'), []);
+    testMatch.same(run(Split(','), '1,2,3', 'leyyo.core.Integer[]'), [1, 2, 3]);
+    testMatch.same(run(Split(','), '', 'leyyo.core.PlainText[]'), []);
   });
 
   test('[2.4.2] unique items, sorted items; sets stay sets', () => {

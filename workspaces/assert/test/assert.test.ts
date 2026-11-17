@@ -23,8 +23,8 @@ defineLiteral(['open', 'closed'], 'com.test.assert.OrderStatus');
 @Dto()
 @Fqn('com.test.assert.LineDto')
 class LineDto {
-  @Field('text') @MinLength(2) sku!: string;
-  @Field('integer') qty!: number;
+  @Field('leyyo.core.PlainText') @MinLength(2) sku!: string;
+  @Field('leyyo.core.Integer') qty!: number;
 }
 
 @Dto()
@@ -69,7 +69,10 @@ describe('[5.1] type steps', () => {
       problemsOf(testTool.errorOf(() => assert('x', 's').type('com.test.assert.OrderStatus'))),
       ['type $.s'],
     );
-    strictAssert.equal(assert(new Map([['a', 1]])).type('Map<text, integer>').ok, true);
+    strictAssert.equal(
+      assert(new Map([['a', 1]])).type('Map<leyyo.core.PlainText, leyyo.core.Integer>').ok,
+      true,
+    );
   });
 
   test('[5.1.3] function and class', () => {
@@ -147,7 +150,8 @@ describe('[5.3] rule steps', () => {
       ['rule $.tags[1] leyyo.rule.MinLength'],
     );
     strictAssert.equal(
-      (testTool.errorOf(() => assert('a').rule(Field('text'))) as DeveloperError).code,
+      (testTool.errorOf(() => assert('a').rule(Field('leyyo.core.PlainText'))) as DeveloperError)
+        .code,
       'leyyo.core.rule.not-validator',
     );
   });
@@ -263,7 +267,7 @@ describe('[5.6] onError', () => {
     testTool.errorOf(() => assert.dev('sales.x', 'x').integer());
     assert.check('x').integer();
     strictAssert.equal(handler.mock.calls.length, 1);
-    testMatch.like(handler.mock.calls[0]?.[1], { kind: 'type', type: 'integer' });
+    testMatch.like(handler.mock.calls[0]?.[1], { kind: 'type', type: 'leyyo.core.Integer' });
   });
 
   test('[5.6.3] set once; a native error of the handler becomes a developer error', () => {

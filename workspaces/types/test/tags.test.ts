@@ -35,18 +35,22 @@ describe('[2.1] tags and formats against the registry', () => {
   test('[2.1.1] there is one tag for every validator and pipe of the core and leyyo/rule-mono', () => {
     // The class markers of the core are no validators or pipes; leyyo/text-mono checks its own.
     const markers = new Set(['leyyo.core.Strict', 'leyyo.core.AllowExtraProperties']);
+    // The built-in formats of the core are written as formats (`formats.ts`), not as tags.
+    const formats = new Set(['leyyo.core.PlainText', 'leyyo.core.Integer']);
     const tags = written('tags.ts', /readonly fqn: '([^']+)'/g).filter(
       (f) => !f.startsWith('leyyo.text.') && !markers.has(f),
     );
-    testMatch.same(tags, registered());
+    testMatch.same(
+      tags,
+      registered().filter((f) => !formats.has(f)),
+    );
   });
 
-  test('[2.1.2] every format type names a validator that exists, but the formats to come', () => {
-    const toCome = new Set(['leyyo.core.PlainText', 'leyyo.core.Integer']);
+  test('[2.1.2] every format type names a validator that exists', () => {
     const known = new Set(registered());
     const formats = written('formats.ts', /(?:Format|Constrained)<\s*'([^']+)'/g);
     testMatch.same(
-      formats.filter((f) => !known.has(f) && !toCome.has(f) && !f.startsWith('leyyo.text.')),
+      formats.filter((f) => !known.has(f) && !f.startsWith('leyyo.text.')),
       [],
     );
   });

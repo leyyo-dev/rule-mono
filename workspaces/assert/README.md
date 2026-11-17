@@ -106,7 +106,7 @@ with `assert.$testReset()`.
 - One chain instead of a function per check: `assertInteger(v, opt)` is
   `assert(v, name).integer()`; `assertPositiveInteger` is `.integer().positive()`;
   `assertNotEmpty` is `.notEmpty()`; `assertInstanceOf` is `.instanceOf(Class)`.
-- `arrayOf`, `listOf`, `setOf`, `mapOf`, `recordOf` are `each(...)` or `type('Record<text, integer>')`;
+- `arrayOf`, `listOf`, `setOf`, `mapOf`, `recordOf` are `each(...)` or `type('Record<leyyo.core.PlainText, leyyo.core.Integer>')`;
   `enumOf`, `literalOf`, `tupleOf` are `type(...)` by FQN or expression; `oneOf` stays; `allOf`
   is the chain itself.
 - Left out: the `*-like` checks (`boolean-like`, `true-like`: they convert), `i18n-of`, `symbol`,

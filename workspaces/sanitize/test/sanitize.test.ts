@@ -19,14 +19,14 @@ const callDef = defineEndpoint<string>({ fqn: 'sanitize-test.Call', context: 'ht
 const Call = callDef.factory((path: string) => callDef.decorate(path));
 
 class CommentDto {
-  @SanitizeHtml() @Field('text') plain!: string;
+  @SanitizeHtml() @Field('leyyo.core.PlainText') plain!: string;
   @SanitizeHtml({ allowedTags: ['b', 'a'], allowedAttributes: { a: ['href'] } })
-  @Field('text')
+  @Field('leyyo.core.PlainText')
   rich!: string;
 }
 
 class FilterDto {
-  @Field('Record<text, unknown>') filter!: Record<string, unknown>;
+  @Field('Record<leyyo.core.PlainText, unknown>') filter!: Record<string, unknown>;
 }
 
 @Host()

@@ -318,26 +318,30 @@ describe('[4.7] options', () => {
 
 describe('[4.8] json schema', () => {
   test('[4.8.1] patterns and formats for texts only', () => {
-    testMatch.same(part(IsCountry(), 'text'), { pattern: '^[A-Za-z]{2}$' });
-    testMatch.same(part(IsCountry({ alpha: 3 }), 'text'), { pattern: '^[A-Za-z]{3}$' });
-    testMatch.same(part(IsMongoId(), 'text'), { pattern: '^[0-9a-fA-F]{24}$' });
-    testMatch.same(part(IsFqdn(), 'text'), { format: 'hostname' });
-    assert.equal(part(IsFqdn({ allowWildcard: true }), 'text'), undefined);
-    assert.equal(part(IsMongoId(), 'integer'), undefined);
-    assert.equal(part(IsSemVer(), 'text'), undefined);
+    testMatch.same(part(IsCountry(), 'leyyo.core.PlainText'), { pattern: '^[A-Za-z]{2}$' });
+    testMatch.same(part(IsCountry({ alpha: 3 }), 'leyyo.core.PlainText'), {
+      pattern: '^[A-Za-z]{3}$',
+    });
+    testMatch.same(part(IsMongoId(), 'leyyo.core.PlainText'), { pattern: '^[0-9a-fA-F]{24}$' });
+    testMatch.same(part(IsFqdn(), 'leyyo.core.PlainText'), { format: 'hostname' });
+    assert.equal(part(IsFqdn({ allowWildcard: true }), 'leyyo.core.PlainText'), undefined);
+    assert.equal(part(IsMongoId(), 'leyyo.core.Integer'), undefined);
+    assert.equal(part(IsSemVer(), 'leyyo.core.PlainText'), undefined);
   });
 
   test('[4.8.2] the zod ones without zod own format names', () => {
-    testMatch.like(part(IsBase64(), 'text'), { contentEncoding: 'base64' });
-    assert.equal(part(IsBase64(), 'text')?.['format'], undefined);
-    testMatch.same(part(IsHash({ algorithm: 'md5' }), 'text'), { pattern: '^[0-9a-fA-F]{32}$' });
-    testMatch.same(part(IsHexadecimal(), 'text'), { pattern: '^[0-9a-fA-F]*$' });
+    testMatch.like(part(IsBase64(), 'leyyo.core.PlainText'), { contentEncoding: 'base64' });
+    assert.equal(part(IsBase64(), 'leyyo.core.PlainText')?.['format'], undefined);
+    testMatch.same(part(IsHash({ algorithm: 'md5' }), 'leyyo.core.PlainText'), {
+      pattern: '^[0-9a-fA-F]{32}$',
+    });
+    testMatch.same(part(IsHexadecimal(), 'leyyo.core.PlainText'), { pattern: '^[0-9a-fA-F]*$' });
   });
 
   test('[4.8.3] latitudes and longitudes give limits for numbers', () => {
     testMatch.same(part(IsLatitude(), 'number'), { minimum: -90, maximum: 90 });
     testMatch.same(part(IsLongitude(), 'number'), { minimum: -180, maximum: 180 });
-    assert.equal(part(IsLatitude(), 'text'), undefined);
+    assert.equal(part(IsLatitude(), 'leyyo.core.PlainText'), undefined);
   });
 });
 
@@ -401,59 +405,59 @@ describe('[4.10] texts', () => {
 describe('[4.11] samples', () => {
   test('[4.11.1] every sample of a rule passes the rule with its options', () => {
     const cases: [FieldDecorator, string][] = [
-      [IsLocale(), 'text'],
-      [IsCountry(), 'text'],
-      [IsCountry({ alpha: 3 }), 'text'],
-      [IsCurrency(), 'text'],
-      [IsHexColor(), 'text'],
-      [IsRgbColor(), 'text'],
-      [IsRgbColor({ percent: false }), 'text'],
-      [IsLatLong(), 'text'],
+      [IsLocale(), 'leyyo.core.PlainText'],
+      [IsCountry(), 'leyyo.core.PlainText'],
+      [IsCountry({ alpha: 3 }), 'leyyo.core.PlainText'],
+      [IsCurrency(), 'leyyo.core.PlainText'],
+      [IsHexColor(), 'leyyo.core.PlainText'],
+      [IsRgbColor(), 'leyyo.core.PlainText'],
+      [IsRgbColor({ percent: false }), 'leyyo.core.PlainText'],
+      [IsLatLong(), 'leyyo.core.PlainText'],
       [IsLatitude(), 'number'],
-      [IsLatitude(), 'text'],
+      [IsLatitude(), 'leyyo.core.PlainText'],
       [IsLongitude(), 'number'],
-      [IsLongitude(), 'text'],
-      [IsBase32(), 'text'],
-      [IsBase32({ crockford: true }), 'text'],
-      [IsBase58(), 'text'],
-      [IsBase64(), 'text'],
-      [IsBase64({ urlSafe: true }), 'text'],
-      [IsHexadecimal(), 'text'],
-      [IsDataUri(), 'text'],
-      [IsHash({ algorithm: 'md5' }), 'text'],
-      [IsHash({ algorithm: 'sha1', encoding: 'base64' }), 'text'],
-      [IsHash({ algorithm: 'sha256', encoding: 'base64url' }), 'text'],
-      [IsHash({ algorithm: 'sha384' }), 'text'],
-      [IsHash({ algorithm: 'sha512', encoding: 'base64' }), 'text'],
-      [IsMongoId(), 'text'],
-      [IsSemVer(), 'text'],
-      [IsMimeType(), 'text'],
-      [IsIsrc(), 'text'],
-      [IsIssn(), 'text'],
-      [IsIssn({ requireHyphen: true, caseSensitive: true }), 'text'],
-      [IsImei(), 'text'],
-      [IsImei({ allowHyphens: true }), 'text'],
-      [IsBic(), 'text'],
-      [IsPassportNumber({ country: 'TR' }), 'text'],
-      [IsPassportNumber({ country: 'US' }), 'text'],
-      [IsPassportNumber({ country: 'DE' }), 'text'],
-      [IsFqdn(), 'text'],
-      [IsFqdn({ allowWildcard: true }), 'text'],
-      [IsMacAddress(), 'text'],
-      [IsMacAddress({ delimiter: '-' }), 'text'],
-      [IsAlpha(), 'text'],
-      [IsAlpha({ locale: 'tr-TR' }), 'text'],
-      [IsAlphanumeric(), 'text'],
-      [IsAscii(), 'text'],
-      [IsMultibyte(), 'text'],
-      [IsLowercase(), 'text'],
-      [IsUppercase(), 'text'],
-      [IsDigits(), 'text'],
-      [IsDecimal(), 'text'],
-      [IsDecimal({ locale: 'tr-TR' }), 'text'],
-      [IsDecimal({ maxDecimals: 1 }), 'text'],
-      [IsByteLength({ min: 10 }), 'text'],
-      [IsByteLength({ max: 4 }), 'text'],
+      [IsLongitude(), 'leyyo.core.PlainText'],
+      [IsBase32(), 'leyyo.core.PlainText'],
+      [IsBase32({ crockford: true }), 'leyyo.core.PlainText'],
+      [IsBase58(), 'leyyo.core.PlainText'],
+      [IsBase64(), 'leyyo.core.PlainText'],
+      [IsBase64({ urlSafe: true }), 'leyyo.core.PlainText'],
+      [IsHexadecimal(), 'leyyo.core.PlainText'],
+      [IsDataUri(), 'leyyo.core.PlainText'],
+      [IsHash({ algorithm: 'md5' }), 'leyyo.core.PlainText'],
+      [IsHash({ algorithm: 'sha1', encoding: 'base64' }), 'leyyo.core.PlainText'],
+      [IsHash({ algorithm: 'sha256', encoding: 'base64url' }), 'leyyo.core.PlainText'],
+      [IsHash({ algorithm: 'sha384' }), 'leyyo.core.PlainText'],
+      [IsHash({ algorithm: 'sha512', encoding: 'base64' }), 'leyyo.core.PlainText'],
+      [IsMongoId(), 'leyyo.core.PlainText'],
+      [IsSemVer(), 'leyyo.core.PlainText'],
+      [IsMimeType(), 'leyyo.core.PlainText'],
+      [IsIsrc(), 'leyyo.core.PlainText'],
+      [IsIssn(), 'leyyo.core.PlainText'],
+      [IsIssn({ requireHyphen: true, caseSensitive: true }), 'leyyo.core.PlainText'],
+      [IsImei(), 'leyyo.core.PlainText'],
+      [IsImei({ allowHyphens: true }), 'leyyo.core.PlainText'],
+      [IsBic(), 'leyyo.core.PlainText'],
+      [IsPassportNumber({ country: 'TR' }), 'leyyo.core.PlainText'],
+      [IsPassportNumber({ country: 'US' }), 'leyyo.core.PlainText'],
+      [IsPassportNumber({ country: 'DE' }), 'leyyo.core.PlainText'],
+      [IsFqdn(), 'leyyo.core.PlainText'],
+      [IsFqdn({ allowWildcard: true }), 'leyyo.core.PlainText'],
+      [IsMacAddress(), 'leyyo.core.PlainText'],
+      [IsMacAddress({ delimiter: '-' }), 'leyyo.core.PlainText'],
+      [IsAlpha(), 'leyyo.core.PlainText'],
+      [IsAlpha({ locale: 'tr-TR' }), 'leyyo.core.PlainText'],
+      [IsAlphanumeric(), 'leyyo.core.PlainText'],
+      [IsAscii(), 'leyyo.core.PlainText'],
+      [IsMultibyte(), 'leyyo.core.PlainText'],
+      [IsLowercase(), 'leyyo.core.PlainText'],
+      [IsUppercase(), 'leyyo.core.PlainText'],
+      [IsDigits(), 'leyyo.core.PlainText'],
+      [IsDecimal(), 'leyyo.core.PlainText'],
+      [IsDecimal({ locale: 'tr-TR' }), 'leyyo.core.PlainText'],
+      [IsDecimal({ maxDecimals: 1 }), 'leyyo.core.PlainText'],
+      [IsByteLength({ min: 10 }), 'leyyo.core.PlainText'],
+      [IsByteLength({ max: 4 }), 'leyyo.core.PlainText'],
     ];
     // Each case by its index: one without samples, or with samples that fail.
     const wrong = cases.flatMap(([rule, type], index) => {
@@ -464,12 +468,16 @@ describe('[4.11] samples', () => {
   });
 
   test('[4.11.2] samples follow the options and the kind of the value', () => {
-    testMatch.same(checkedSamples(IsCountry({ alpha: 3 }), 'text').values, ['TUR', 'DEU', 'USA']);
-    testMatch.same(checkedSamples(IsLatitude(), 'number').values, [41.0082, 39.9334]);
-    testMatch.same(checkedSamples(IsMacAddress({ delimiter: '-' }), 'text').values, [
-      '00-1a-2b-3c-4d-5e',
-      '02-00-5e-10-00-01',
+    testMatch.same(checkedSamples(IsCountry({ alpha: 3 }), 'leyyo.core.PlainText').values, [
+      'TUR',
+      'DEU',
+      'USA',
     ]);
-    testMatch.same(checkedSamples(IsLatLong({ dms: true }), 'text').values, []);
+    testMatch.same(checkedSamples(IsLatitude(), 'number').values, [41.0082, 39.9334]);
+    testMatch.same(
+      checkedSamples(IsMacAddress({ delimiter: '-' }), 'leyyo.core.PlainText').values,
+      ['00-1a-2b-3c-4d-5e', '02-00-5e-10-00-01'],
+    );
+    testMatch.same(checkedSamples(IsLatLong({ dms: true }), 'leyyo.core.PlainText').values, []);
   });
 });

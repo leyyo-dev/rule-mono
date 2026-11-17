@@ -61,3 +61,16 @@
   - then as needed: commerce (`Gtin` / `Ean13` / `Upc`, `Isbn`, `Isin`, `Lei`, `VatNumber`,
     `PostalCode<{ country }>`, `CardExpiry`; no CVV), network (`IpCidr`, `Hostname`, `Jwt`,
     `Base64`, `Base64Url`, `JsonText`, `HttpHeaderName`), i18n (`LanguageCode`, `Subdivision`).
+
+## Docs out of date (user, 2026-11-17)
+
+Found while writing `docs/use-cases.md`; the code is right, the docs follow it.
+
+- [11][mid] The READMEs of `workspaces/validator`, `pipe`, `format` and `sanitize` and the JSDoc of
+  `sanitize/src/sanitize-html.ts` still write `@Field('text')` / `@Field('integer')`; use
+  `leyyo.core.PlainText` / `leyyo.core.Integer`.
+- [12][mid] The JSDoc of `RequiresAny` (`workspaces/validator/src/list.ts`) shows
+  `@RequiresAny('email', 'phone')`; the signature takes one array, `@RequiresAny(['email',
+'phone'])`.
+- [13][mid] The root README and `CONTRIBUTING.md` leave `workspaces/types` (`@leyyo/rule-types`) out
+  of their workspace lists.

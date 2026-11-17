@@ -1,0 +1,428 @@
+# Use cases
+
+The reasons behind the field rules, written down for the examples, the tutorials and the
+getting-started guide (Phase 6 of leyyo/common-mono's `todo.md`), so each one can tell the story
+behind its API. One section per feature: the situation, what a NestJS team does today, what Leyyo
+offers, and what it brings.
+
+## One rule that checks, documents and gives samples
+
+**Situation.** A field has a rule (`MinLength(2)`, an IBAN of Turkey). The same fact is needed in
+three places: the server checks it, the OpenAPI document shows it as JSON Schema, and the
+document's example value has to pass it. Written three times, the three drift: the document says
+`minLength: 1` while the code asks for 2, and the example IBAN is refused by the server.
+
+**In NestJS.** class-validator checks the value. `@nestjs/swagger` with its CLI plugin reads the
+TypeScript types and some class-validator decorators (`@Min`, `@MaxLength`, ...), but most rules
+reach the document only through a hand-written `@ApiProperty({ pattern, example })`. Examples are
+written by hand, and nothing checks that they pass the validators.
+
+**What Leyyo offers.** A validator is one definition that carries its check, its JSON Schema
+keywords (`json-schema`) and, for formats, its sample values (`sample`), all fitting its options.
+`@leyyo/doc` reads them; nothing is repeated on the field.
+
+```ts
+export const IsIban = defineValidator<IbanOptions | undefined>({
+  fqn: 'leyyo.rule.IsIban',
+  canonical: 'leyyo.rule.ToIban',
+  message: 'Must be an IBAN',
+  properties: {
+    ...byKind({ string: () => ({ pattern: IBAN.source }) }),
+    ...samples({ string: (options) => SAMPLE_IBANS.filter(/* of options.countries */) }),
+  },
+  check: (value, options) => /* ... */,
+});
+```
+
+**What it brings.**
+
+- The document cannot say less or other than the server checks: both come from one definition.
+- Examples pass the rules; the tests of each validator check that every sample passes it.
+- Samples are published test values only (test IBANs and card numbers, `example.com`), never
+  real data.
+- `byKind` picks the keywords by the field's type: `NotEmpty` is `minLength: 1` on a text and
+  `minItems: 1` on an array.
+
+**Why it is shaped this way.** A rule JSON Schema cannot express (words, lines, dates relative to
+now) gives no keyword rather than a wrong one; the document lists it by name instead
+(`x-leyyo-rules`).
+
+## Pipes that run at a fixed stage and never change their input
+
+**Situation.** Inputs need cleaning before they are checked: a comma list split, a default filled,
+a text lower-cased in Turkish. Some changes belong to the answer instead (a value sent as a JSON
+text). When a transform runs at the wrong time, the validator sees the raw value; when it mutates
+the input in place, a retry or a second read sees it changed twice.
+
+**In NestJS.** class-transformer's `@Transform` runs during `plainToInstance`, with
+`toClassOnly` / `toPlainOnly` as the only control of its direction. It may change the object in
+place, and nothing says whether it is safe to run twice.
+
+**What Leyyo offers.** `@leyyo/rule-pipe`: each pipe has its own mode in the pipeline of
+`@leyyo/core` (`beforeCast` on the raw input, `beforeValidate` after the cast, `response` on the
+copy that is sent), returns new lists, sets, maps and objects, and is idempotent.
+
+```ts
+import { Field } from '@leyyo/core';
+import { Lowercase, Split, Unique } from '@leyyo/rule-pipe';
+
+class SearchQuery {
+  @Field('leyyo.core.PlainText') @Lowercase('tr') term!: string;
+  @Field('leyyo.core.PlainText[]') @Split(',') @Unique() tags!: string[];
+}
+```
+
+**What it brings.**
+
+- The order is not a matter of decorator order: `Split` always runs before the cast, `Unique`
+  after it, before the validators.
+- A pipe never surprises a caller that keeps the original input; the tests check idempotence.
+- The document shows what the server does to a value (`x-leyyo-pipes`), on the side it does it.
+
+**Why it is shaped this way.** The mode is the pipe's own, not an option of each use (the old
+`dir`), since a pipe that works on the raw text makes no sense after the cast. `Multiply` and
+`Divide` are the known exceptions to idempotence and say so (todo [6]).
+
+## Rules on the items, keys and values of a collection
+
+**Situation.** A list of tags must have items of at least three letters; the keys of a header map
+must start with `x-`; every value of a price table must be positive.
+
+**In NestJS.** class-validator has `each: true`, which checks the items of an array, a set or the
+values of a map. It cannot check the keys of a map or of a plain object, and a rule on the list
+and a rule on its items cannot be told apart in the decorator list.
+
+**What Leyyo offers.** Every validator and pipe has the scopes `.items`, `.keys` and `.values`,
+covering arrays, `List`, `Set`, `Map` and `Record`:
+
+```ts
+class Filter {
+  @Field('string[]') @MinItems(1) @MinLength.items(3) tags!: string[];
+  @Field('Record<string, leyyo.core.Integer>')
+  @Min.values(1)
+  @StartsWith.keys('x-')
+  limits!: Record<string, number>;
+}
+```
+
+**What it brings.**
+
+- Keys are checked like values, also for `Record`s that come from JSON.
+- The whole list and its items can carry the same rule with other options (`@MinLength(2)` and
+  `@MinLength.items(3)`).
+- The document puts each keyword where its part is: `items`, `propertyNames`,
+  `additionalProperties`.
+
+## Rules on the whole object
+
+**Situation.** A contact form needs an e-mail or a phone, at least one. A payment takes a card or
+an IBAN, never both. These are rules of the object, not of a field.
+
+**In NestJS.** class-validator has no class-level decorators; a team writes a custom constraint
+on one field that reads the others through `ValidationArguments.object`, or checks it in the
+service, outside the 400/422 of validation.
+
+**What Leyyo offers.** `RequiresAny`, `RequiresEvery`, `BanKeysAny` and `BanKeysEvery` of
+`@leyyo/rule-validator` sit on the class (or on an object field) and run after the fields:
+
+```ts
+@RequiresAny(['email', 'phone'])
+class Contact {
+  @Field('string | undefined') email?: string;
+  @Field('string | undefined') phone?: string;
+}
+```
+
+**What it brings.**
+
+- The rule fails as a normal `ValidationError` (422), with the same message, path and i18n key as
+  any field rule.
+- The document gets it as JSON Schema (`anyOf` of `required`, `not: { required }`).
+
+## Dates relative to now and by their parts
+
+**Situation.** A delivery date must be tomorrow or later; a booking must fall on a weekday. Both
+depend on the time of the call, and "tomorrow" means 00:00 of the next day, not 24 hours from now.
+
+**In NestJS.** class-validator's `@MinDate` and `@MaxDate` take a date (or a function giving one);
+the edge of the day, time zones and parts such as the weekday are hand-written code in a custom
+constraint.
+
+**What Leyyo offers.** `After`, `Before`, `InRange` and `NotInRange` of `@leyyo/rule-validator`,
+in UTC, with ISO weeks:
+
+```ts
+class BookingDto {
+  @Field('date')
+  @After({ amount: 1, unit: 'day', edge: ['start', 'day'] }) // tomorrow 00:00 UTC or later
+  @InRange({ part: 'day-of-week', between: [1, 5] }) // Monday to Friday
+  day!: Date;
+}
+```
+
+**What it brings.**
+
+- The rule reads like the requirement, with no date math in the DTO.
+- A wrong amount, unit or part fails where the rule is used, not on the first call.
+
+## Wrong options fail where the rule is used
+
+**Situation.** A developer writes `@MinLength(-1)` or `@Divide(0)`. The mistake should stop the
+service at start, not pass silently or fail one user's call in production.
+
+**In NestJS.** class-validator takes any option; a negative length simply never fails, and a
+mistake shows up only as a wrong answer.
+
+**What Leyyo offers.** Each rule checks its options when the decorator is made, with the checks of
+`@leyyo/rule` (`checkCount`, `checkPattern`, `checkOneOf`, ...). A wrong one is the developer error
+`leyyo.rule.invalid-option` with `rule`, `option`, `expected`, a `hint` and a `fix`.
+
+**What it brings.**
+
+- A broken rule never reaches a deployment: importing the DTO fails.
+- The error says how to fix it, so the developer does not read the rule's source.
+- An own rule written with the same checks behaves like the built-in ones.
+
+## Violations that are errors with a name, never with the value
+
+**Situation.** A front end shows the message of a broken rule in the user's language, and a log
+must not hold the password that failed `MinLength`.
+
+**In NestJS.** class-validator gives `ValidationError` objects with `constraints` keyed by rule
+name and English messages; `value` and `target` are on them unless `forbidUnknownValues` and
+`validationError: { target: false, value: false }` are set. Translating them needs nestjs-i18n
+and a mapping by hand.
+
+**What Leyyo offers.** A broken rule is a `RuleViolationError` inside the `ValidationError` (422)
+of `@leyyo/core`, with its path (`$.user.tags[2]`), its rule's FQN (`leyyo.rule.MinLength`), and
+the rule's options as params. The FQN is the i18n key; the texts of every rule ship in the
+package's `src/assets/i18n/en.json`. The rejected value never goes in.
+
+**What it brings.**
+
+- One error shape for DTO validation, zod schemas and asserts in code.
+- Messages are translated by key, with no mapping table.
+- Logs and answers never carry the value that failed.
+
+## zod as one copy, with Leyyo's errors
+
+**Situation.** Part of a team prefers zod schemas; libraries bring their own copy of zod; a
+`ZodError` reaches the client as a 500 or in zod's own shape.
+
+**In NestJS.** nestjs-zod gives a `ZodValidationPipe` and DTOs from schemas; it does this job
+well. The errors are zod's issues, and several copies of zod may live in one process.
+
+**What Leyyo offers.** `@leyyo/rule-zod` is the only package that installs zod; projects import
+`z` from it. `validator.parse` turns issues into `RuleViolationError`s
+(`leyyo.rule.zod.too_small`), and the validators of the other rule packages ask zod for the
+checks it has, keeping their own messages.
+
+```ts
+import { validator, z } from '@leyyo/rule-zod';
+
+const Order = z.object({ id: z.uuid(), amount: z.number().positive() });
+const order = validator.parse(Order, input); // z.output<typeof Order>, or a ValidationError
+```
+
+**What it brings.**
+
+- One zod per process (the package guard refuses a second copy of the package).
+- The same 422 and the same i18n keys as the DTO rules; `validator.onCustomError` maps a custom
+  refinement to an application error once.
+- Unions, maps and sets report one violation at their path, so rejected values do not leak
+  through nested issues.
+
+## Chained asserts in code, with the DTO pipeline
+
+**Situation.** Not every value comes through a DTO: a query read by hand, a message from a queue,
+a value from a config file. Checking it with `if` chains gives errors of another shape than the
+API's.
+
+**In NestJS.** Code calls class-validator's functions (`isInt`, `isUUID`) and throws its own
+`BadRequestException`, or uses `typia.assert<T>()`, which is fast and type-driven but needs its
+compiler transform and has its own error type.
+
+**What Leyyo offers.** `assert` of `@leyyo/rule-assert`: one chain over the types of
+`@leyyo/core` and every validator, throwing the same `ValidationError` as the DTOs.
+
+```ts
+import { assert } from '@leyyo/rule-assert';
+
+const limit = assert(query.limit, 'limit').integer().between({ min: 1, max: 100 }).value;
+const order = assert(body, 'order').type<OrderDto>('com.acme.OrderDto').value; // full pipeline
+assert(tags, 'tags')
+  .array()
+  .each((i) => i.text().minLength(2));
+```
+
+**What it brings.**
+
+- A DTO type runs the whole input pipeline (pipes, validators, groups, nested DTOs).
+- Three modes: `assert` (422), `assert.dev(key, ...)` (a developer error for setup mistakes) and
+  `assert.check(...)` (no throw, `.ok`).
+- `assert.onError` turns failures into the application's own error class, once.
+- No build step: it uses the registry the application already has.
+
+## Format values made in code
+
+**Situation.** An IBAN comes from a CSV import, not from a request. It must be normalised the way
+the API would (no spaces, upper case) and checked the same way, and a test needs a constant typed
+as an IBAN.
+
+**In NestJS.** There is no link between the validator and a value made in code: a team writes a
+helper that strips spaces and calls `isIBAN`, and a test constant is a plain `string`.
+
+**What Leyyo offers.** The format validators with a canonical form have a value maker each
+(`email`, `iban`, `phoneNumber`, `isoDate`, `uuid`), typed with the branded formats of
+`@leyyo/rule-types`:
+
+```ts
+import { iban } from '@leyyo/rule-validator';
+
+const value = iban.parse(' tr33 0006 1005 1978 6457 8413 26 '); // 'TR330006100519786457841326'
+iban.parse(text, { countries: ['TR'] }); // a ValidationError (422) when it does not pass
+iban.of('TR330006100519786457841326'); // tests and constants: a developer error when wrong
+iban.is(value); // already one, in its canonical form
+```
+
+**What it brings.**
+
+- A value made in code equals one that came through the API.
+- A branded `Iban` cannot be filled with a plain `string` by mistake.
+
+## Rules written as TypeScript types (2026-11-15)
+
+**Situation.** A shared `-types` package describes the DTOs for the front end and other services.
+The rules live on the server's classes, so the types say `string` where the server wants an IBAN
+of Turkey or a text of at most 200 characters.
+
+**In NestJS.** typia (with nestia) writes rules as type tags (`string & tags.MaxLength<200>`) and
+does this well; it needs its compiler transform. class-validator rules exist only on classes.
+
+**What Leyyo offers.** `@leyyo/rule-types`, with no runtime code and no dependency: format types
+(`Iban<{ countries: ['TR'] }>`, `PlainText<{ max: 200 }>`, `Integer<{ min: 18 }>`) and one tag
+per validator and pipe (`leyyo.Trim`, `leyyo.MaxLength<200>`), generated from the rule
+definitions. `leyyo gen` reads them into the type records.
+
+```ts
+import type { Email, Iban, Integer, PlainText, leyyo } from '@leyyo/rule-types';
+
+export interface CreateOrderDto {
+  iban: Iban<{ countries: ['TR'] }>;
+  email: Email;
+  name: PlainText<{ max: 200 }> & leyyo.Trim;
+  age?: Integer<{ min: 18 }>;
+}
+```
+
+**What it brings.**
+
+- An Angular application and a `-types` package get the rules without Node.js code.
+- The tags cannot drift from the rules: they are generated, and `npm run check` fails when they
+  are out of date.
+- Marks such as `ServerSet<T>` and `Secret<T>` travel with the type too.
+
+**Why it is shaped this way.** The reasoning (names that never equal a global, `WebUrl` not `Url`;
+branded versus constrained formats) is in `docs/type-reflection.md` of leyyo/common-mono.
+
+## HTML cleaning and operator injection
+
+**Situation.** A comment field takes rich text; a filter field takes a free JSON object that goes
+to a document store. The first can carry a `<script>`, the second `{ "password": { "$ne": "" } }`.
+
+**In NestJS.** class-sanitizer (unmaintained) or a `@Transform` around sanitize-html, and
+express-mongo-sanitize as Express middleware, which only covers HTTP and changes the body in
+place.
+
+**What Leyyo offers.** `@leyyo/rule-sanitize`: `@SanitizeHtml(options?)`, a pipe with an allow
+list (no tag at all by default), and `@NoOperators()`, a check that refuses `$` keys, dotted keys
+and objects nested deeper than 32 levels with `UnsafeKeyError` (400).
+
+```ts
+class CommentDto {
+  @SanitizeHtml() @Field('leyyo.core.PlainText') title!: string;
+  @SanitizeHtml({ allowedTags: ['b', 'i', 'a'], allowedAttributes: { a: ['href'] } })
+  @Field('leyyo.core.PlainText')
+  body!: string;
+}
+
+pipeline.use(registry.get(NoOperators)); // every call, on every transport; or @NoOperators()
+```
+
+**What it brings.**
+
+- Refusing instead of silently removing keys, so a client learns its input was wrong.
+- The same guard on HTTP, GraphQL, WebSocket, gRPC and messages, since it is a check of the
+  pipeline.
+- One copy of sanitize-html in the process.
+
+## Precognition: validate without running the handler (planned, todo [8])
+
+**Situation.** A long form wants to show the server's errors while the user fills it, field by
+field, without a second set of rules in the front end and without creating anything.
+
+**In NestJS.** Nothing; a team adds a separate `validate` endpoint per form, or duplicates the
+rules in the front end.
+
+**What Leyyo plans.** Like Laravel's Precognition: the handler's own route with a
+`Precognition: true` header (and `Precognition-Validate-Only` for some fields) runs the pipes and
+validators of the input and answers 204 or the validation errors, never reaching the handler.
+Authentication and authorization still run. The server side is in leyyo/server-mono.
+
+**What it brings.**
+
+- The front end shows exactly the errors the real call would give.
+- No endpoint and no rule written twice.
+
+## New format types and country packages (planned, todo [10])
+
+**Situation.** Teams keep writing the same patterns: Kafka topic names, Redis keys, money in minor
+units, time zones, ULIDs, Turkish tax numbers with their check digits.
+
+**In NestJS.** class-validator has many formats and some locale validators; the naming rules of a
+platform (topics, consumer groups, metric names) and national numbers such as TCKN or VKN are
+custom constraints.
+
+**What Leyyo plans.** Format types with their validators, each with its own FQN: `DotParts` and
+the named formats on it (`KafkaTopic`, `ConsumerGroup`, `I18nKey`), `RedisKey`, `MetricName`,
+then the basics (`Natural`, `Decimal<{ scale }>`, `Money`), safety (`SafePath`, `Password`,
+`Otp`), time (`TimeZone`, `IsoDuration`, `CronExpression`) and identifiers (`Ulid`, `Cuid2`,
+`Slug`, `Urn`, `Fqn`). Everything of one country goes into one package: `@leyyo/rule-tr` with
+`Tckn`, `Vkn` and `MersisNo`, their canonical pipes, and a dependency-free `types` subpath.
+
+**What it brings.**
+
+- The platform's own naming rules are checked in DTOs, not in reviews.
+- A country's rules are installed only where they are needed.
+
+## Any Standard Schema library as a rule (proposed, 2026-11-17)
+
+**Situation.** Teams pick their schema library by taste: zod, Valibot, ArkType or TypeBox. Most of
+them now implement Standard Schema (`~standard.validate`), a small shared interface. A team on
+Valibot does not want to move to zod only to use its schemas in a Leyyo DTO, and a library they use
+may ship ArkType schemas.
+
+**In NestJS.** Each library has its own integration (nestjs-zod, community pipes for Valibot or
+TypeBox), each with its own error shape. A pipe built on Standard Schema would cover them all, but
+the errors are still the library's issues, not Nest's.
+
+**What Leyyo would offer.** A rule that takes any Standard Schema value and runs it in the field
+pipeline, as `@leyyo/rule-zod` does for zod today: its issues become items of the one
+`ValidationError`, each with its path, and the JSON Schema part comes from the library when it can
+give one. The API is not decided yet.
+
+**What it brings.**
+
+- Four schema libraries at the cost of one interface, without a package per library.
+- One error shape whatever library a team or a dependency prefers.
+- `@leyyo/rule-zod` keeps what Standard Schema does not have: one copy of zod, zod's texts in the
+  caller's language and its JSON Schema.
+
+## At parity with NestJS
+
+Most single-field validators (about 120 across `@leyyo/rule-validator` and `@leyyo/rule-format`)
+and the plain pipes have a counterpart in class-validator and class-transformer: numbers, lengths,
+patterns, `IsIn`, UUIDs, IPs, locales, colors, coordinates, hashes, `@ValidateIf`. The breadth is
+similar. What Leyyo adds on them is described above: one definition for check, document and
+sample; typed violations with FQN keys; option checks at start; one copy of `zod`, `validator` and
+`sanitize-html` per process.

@@ -1,12 +1,7 @@
 import { defineValidator } from '@leyyo/core';
 import { byKind, checkFlag, samples } from '@leyyo/rule';
 import validator from 'validator';
-
-/** Options of `@IsLatLong`. */
-export interface LatLongOptions {
-  /** Degrees, minutes and seconds (`41° 0′ 36″ N, 28° 58′ 48″ E`) instead of decimals; `false` by default. */
-  readonly dms?: boolean;
-}
+import type { LatLongOptions } from '@leyyo/rule-types';
 
 /**
  * A latitude (`limit` 90) or longitude (180): a number from `-limit` to `limit`, or a text the
@@ -60,3 +55,5 @@ export const IsLongitude = defineValidator({
   },
   check: (value) => (inRange(value, 180) ? undefined : {}),
 });
+
+export type { LatLongOptions } from '@leyyo/rule-types';

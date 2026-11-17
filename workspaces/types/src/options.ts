@@ -1,0 +1,235 @@
+// The options of the rules of leyyo/rule-mono, moved here so -types packages and front ends can
+// write them as type arguments (`Iban<{ countries: ['TR'] }>`); the rule packages import them.
+import type { HashAlgorithm } from './hash-algorithm.ts';
+import type { HashEncoding } from './hash-encoding.ts';
+
+// @leyyo/rule-format
+
+/** Options of `@IsCountry`. */
+export interface CountryOptions {
+  /**
+   * `2` for `TR` (ISO 3166-1 alpha-2, the default) or `3` for `TUR` (alpha-3).
+   * @see ISO 3166-1
+   */
+  readonly alpha?: 2 | 3;
+}
+
+/** Options of `@IsRgbColor`. */
+export interface RgbColorOptions {
+  /** Whether percentages pass too (`rgb(10%,20%,30%)`); `true` by default. */
+  readonly percent?: boolean;
+  /** Whether spaces may follow the commas (`rgb(1, 2, 3)`); `false` by default. */
+  readonly spaces?: boolean;
+}
+
+/** Options of `@IsBase32`. */
+export interface Base32Options {
+  /**
+   * Crockford's alphabet (`0-9`, `A-Z` without `I`, `L`, `O`, `U`) instead of RFC 4648's.
+   * @see RFC 4648
+   */
+  readonly crockford?: boolean;
+}
+
+/** Options of `@IsBase64`. */
+export interface Base64Options {
+  /**
+   * The URL-safe alphabet (`-` and `_`, padding optional) of RFC 4648; `false` by default.
+   * @see RFC 4648
+   */
+  readonly urlSafe?: boolean;
+}
+
+/** Options of `@IsLatLong`. */
+export interface LatLongOptions {
+  /** Degrees, minutes and seconds (`41° 0′ 36″ N, 28° 58′ 48″ E`) instead of decimals; `false` by default. */
+  readonly dms?: boolean;
+}
+
+/** Options of `@IsHash`. */
+export interface HashOptions {
+  readonly algorithm: HashAlgorithm;
+  /** `hex` by default. */
+  readonly encoding?: HashEncoding;
+}
+
+/** Options of `@IsIssn`. */
+export interface IssnOptions {
+  /** Whether the hyphen must be there (`0378-5955`, not `03785955`); `false` by default. */
+  readonly requireHyphen?: boolean;
+  /** Whether the check character `X` must be upper case; `false` by default. */
+  readonly caseSensitive?: boolean;
+}
+
+/** Options of `@IsImei`. */
+export interface ImeiOptions {
+  /** Whether the form with hyphens (`35-209900-176148-1`) passes too; `false` by default. */
+  readonly allowHyphens?: boolean;
+}
+
+/** Options of `@IsPassportNumber`. */
+export interface PassportOptions {
+  /** The country that issued it, as its two-letter code (`TR`); one the validator library knows. */
+  readonly country: string;
+}
+
+/** Options of `@IsFqdn`. */
+export interface FqdnOptions {
+  /** Whether a top-level domain must be there (`example.com`, not `localhost`); `true` by default. */
+  readonly requireTld?: boolean;
+  /** Whether `_` may be in the labels (`_dmarc.example.com`); `false` by default. */
+  readonly allowUnderscores?: boolean;
+  /** Whether a dot may end it (`example.com.`); `false` by default. */
+  readonly allowTrailingDot?: boolean;
+  /** Whether it may start with `*.` (`*.example.com`); `false` by default. */
+  readonly allowWildcard?: boolean;
+}
+
+/** Options of `@IsMacAddress`. */
+export interface MacOptions {
+  /** What separates the six pairs: `:` (the default) or `-`. */
+  readonly delimiter?: ':' | '-';
+}
+
+/** Options of `@StripLow`. */
+export interface StripLowOptions {
+  /** Whether the line breaks `\n` and `\r` stay; `false` by default. */
+  readonly keepNewLines?: boolean;
+}
+
+/** Options of `@IsAlpha` and `@IsAlphanumeric`. */
+export interface LetterOptions {
+  /** The alphabet, as the validator library names it (`tr-TR`, `de-DE`); `en-US` by default. */
+  readonly locale?: string;
+  /** Characters allowed besides the letters, e.g. `' -'` for names with spaces and dashes. */
+  readonly ignore?: string;
+}
+
+/** Options of `@IsDecimal`. */
+export interface DecimalOptions {
+  /** The decimal separator of this locale (`tr-TR`: `1,5`); `en-US` (`1.5`) by default. */
+  readonly locale?: string;
+  /** At most this many digits after the separator; any number by default. */
+  readonly maxDecimals?: number;
+  /** Whether the separator and a decimal part must be there (`1` fails); `false` by default. */
+  readonly force?: boolean;
+}
+
+/** Options of `@IsByteLength`; at least one of them. */
+export interface ByteLengthOptions {
+  readonly min?: number;
+  readonly max?: number;
+}
+
+// @leyyo/rule-pipe
+
+/** Options of `@Unique`. */
+export interface UniqueOptions {
+  /** What makes two items the same, e.g. `(order) => order.id`; the whole item by default. */
+  readonly by?: (item: unknown) => unknown;
+}
+
+/** Options of `@Sort`. */
+export interface SortOptions {
+  /** Orders two items as `Array.prototype.sort` does; numbers, texts and dates in their own order by default. */
+  readonly compare?: (a: unknown, b: unknown) => number;
+}
+
+/** Options of `@Replace`. */
+export interface ReplaceOptions {
+  /** The text to find; every occurrence is replaced. */
+  readonly search: string;
+  /** What comes instead; nothing by default. */
+  readonly replacement?: string;
+}
+
+/** Options of `@Extract`: the text between the first `start` and the next `end`. */
+export interface ExtractOptions {
+  readonly start: string;
+  readonly end: string;
+}
+
+/** Options of `@Substring`, as `String.prototype.substring` takes them. */
+export interface SubstringOptions {
+  readonly start: number;
+  /** Not included; the end of the text by default. */
+  readonly end?: number;
+}
+
+/** Options of `@PadStart` and `@PadEnd`. */
+export interface PadOptions {
+  /** The length to fill up to. */
+  readonly length: number;
+  /** What fills it; a space by default. */
+  readonly fill?: string;
+}
+
+// @leyyo/rule-sanitize
+
+/** What `@SanitizeHtml` keeps; everything else is removed. */
+export interface SanitizeHtmlOptions {
+  /** Tags kept (`['b', 'i', 'a']`); none by default, so every tag is removed. */
+  readonly allowedTags?: readonly string[];
+  /** Attributes kept, by tag (`{ a: ['href'] }`); none by default. */
+  readonly allowedAttributes?: Readonly<Record<string, readonly string[]>>;
+  /** URL schemes kept in links; `http`, `https` and `mailto` by default. */
+  readonly allowedSchemes?: readonly string[];
+}
+
+// @leyyo/rule-validator
+
+/** A value that can be ordered: a number or bigint, a text, or a date. */
+export type Comparable = number | bigint | string | Date;
+
+/** Options of `@Between` and `@NotBetween`; both ends belong to the range. */
+export interface RangeOptions<T extends Comparable = Comparable> {
+  readonly min: T;
+  readonly max: T;
+}
+
+/** Options of `@IsIban`. */
+export interface IbanOptions {
+  /** Countries the IBAN may belong to, as their two-letter codes: `['TR', 'DE']`; any by default. */
+  readonly countries?: readonly string[];
+}
+
+/** Options of `@IsUuid`. */
+export interface UuidOptions {
+  /**
+   * The version the UUID must have, 1 to 8 (RFC 9562); any by default.
+   * @see RFC 9562
+   */
+  readonly version?: number;
+}
+
+/** Options of `@IsIp`. */
+export interface IpOptions {
+  /** `4` or `6`; both by default. */
+  readonly version?: 4 | 6;
+}
+
+/** Options of `@IsIsoDateTime`. */
+export interface IsoDateTimeOptions {
+  /** Whether an offset such as `+03:00` is allowed besides `Z`; `false` by default. */
+  readonly offset?: boolean;
+}
+
+/** Options of `@NotDuplicated`. */
+export interface NotDuplicatedOptions {
+  /** What makes two items the same, e.g. `(order) => order.id`; the whole item by default. */
+  readonly by?: (item: unknown) => unknown;
+}
+
+/** Options of `@BetweenLength`; both ends belong to the range. */
+export interface LengthRange {
+  readonly min: number;
+  readonly max: number;
+}
+
+/** Options of `@CharAt` and `@NotCharAt`. */
+export interface CharAtOptions {
+  /** One character. */
+  readonly char: string;
+  /** Its index, from 0. */
+  readonly index: number;
+}

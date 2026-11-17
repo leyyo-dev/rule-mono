@@ -1,0 +1,183 @@
+// The format types of the validators that exist, named after what a value is. A format with a
+// canonical form is branded (`Format`); one that only constrains is `Constrained`. Personal data
+// is marked `pii` in its JSDoc; the catalog object of its validator carries the same mark.
+import type { CaseName } from './case-alias.ts';
+import type { Constrained, Format } from './format.ts';
+import type {
+  Base32Options,
+  Base64Options,
+  CountryOptions,
+  DecimalOptions,
+  FqdnOptions,
+  HashOptions,
+  IbanOptions,
+  ImeiOptions,
+  IpOptions,
+  IsoDateTimeOptions,
+  IssnOptions,
+  LatLongOptions,
+  MacOptions,
+  PassportOptions,
+  RgbColorOptions,
+  UuidOptions,
+} from './options.ts';
+
+/** Options of `WebUrl`, the validator `Url` of `@leyyo/core`. */
+export interface UrlOptions {
+  /** Allowed protocols without the colon, e.g. `['https']`; any by default. */
+  readonly protocols?: readonly string[];
+}
+
+/** Options of `PlainText`, the format `leyyo.core.PlainText` (leyyo/common-mono [105]). */
+export interface PlainTextOptions {
+  /** At least this many characters. */
+  readonly min?: number;
+  /** At most this many characters. */
+  readonly max?: number;
+  /** Whether a line break is refused; `false` by default. */
+  readonly singleLine?: boolean;
+  /** The value a pipe fills in when it is missing. */
+  readonly default?: string;
+}
+
+/** Options of `Integer`, the format `leyyo.core.Integer` (leyyo/common-mono [105]). */
+export interface IntegerOptions {
+  /** The smallest value allowed. */
+  readonly min?: number;
+  /** The largest value allowed. */
+  readonly max?: number;
+  /** The value a pipe fills in when it is missing. */
+  readonly default?: number;
+}
+
+// Branded: a value of these went through the validator and its canonical pipe.
+
+/** An email address in its canonical form; `pii`. */
+export type Email = Format<'leyyo.core.Email'>;
+/** An IBAN in its electronic form, without spaces and in upper case (`TR33...`); `pii`. */
+export type Iban<O extends IbanOptions | undefined = IbanOptions | undefined> = Format<
+  'leyyo.rule.IsIban',
+  O
+>;
+/** A phone number in the E.164 form (`+905551234567`); `pii`. */
+export type PhoneNumber = Format<'leyyo.rule.IsPhoneNumber'>;
+/** A date as `YYYY-MM-DD`, never a JavaScript `Date`. */
+export type IsoDate = Format<'leyyo.rule.IsIsoDate'>;
+/** A UUID in lower case (RFC 9562). */
+export type Uuid<O extends UuidOptions | undefined = UuidOptions | undefined> = Format<
+  'leyyo.rule.IsUuid',
+  O
+>;
+
+// Constrained: a plain value fits, the rule only checks it.
+
+/** A text with no surrounding spaces and at least one character. */
+export type PlainText<O extends PlainTextOptions | undefined = PlainTextOptions | undefined> =
+  Constrained<'leyyo.core.PlainText', O>;
+/** A safe integer, from -(2⁵³ − 1) to 2⁵³ − 1 (`Number.isSafeInteger`); larger values are `bigint`. */
+export type Integer<O extends IntegerOptions | undefined = IntegerOptions | undefined> =
+  Constrained<'leyyo.core.Integer', O, number>;
+/** A URL, of the given protocols when they are set. */
+export type WebUrl<O extends UrlOptions | undefined = UrlOptions | undefined> = Constrained<
+  'leyyo.core.Url',
+  O
+>;
+/** A host name (RFC 1123) or an IP address. */
+export type Host = Constrained<'leyyo.core.Host'>;
+/** A port number, from 1 to 65535. */
+export type Port = Constrained<'leyyo.core.Port', undefined, number>;
+/** A BIC / SWIFT code of a bank. */
+export type Bic = Constrained<'leyyo.rule.IsBic'>;
+/** A payment card number that passes the Luhn check; `pii`. */
+export type CardNumber = Constrained<'leyyo.rule.IsCardNumber'>;
+/** A country code of ISO 3166-1, alpha-2 by default. */
+export type CountryCode<O extends CountryOptions | undefined = CountryOptions | undefined> =
+  Constrained<'leyyo.rule.IsCountry', O>;
+/** A currency code of ISO 4217 (`TRY`, `EUR`). */
+export type CurrencyCode = Constrained<'leyyo.rule.IsCurrency'>;
+/** A `data:` URI (RFC 2397). */
+export type DataUri = Constrained<'leyyo.rule.IsDataUri'>;
+/** A fully qualified domain name (`example.com`). */
+export type Fqdn<O extends FqdnOptions | undefined = FqdnOptions | undefined> = Constrained<
+  'leyyo.rule.IsFqdn',
+  O
+>;
+/** A color as `#rgb` or `#rrggbb`. */
+export type HexColor = Constrained<'leyyo.rule.IsHexColor'>;
+/** A color as `rgb(...)` or `rgba(...)`. */
+export type RgbColor<O extends RgbColorOptions | undefined = RgbColorOptions | undefined> =
+  Constrained<'leyyo.rule.IsRgbColor', O>;
+/** A hash digest of the given algorithm, hex by default. */
+export type HashDigest<O extends HashOptions = HashOptions> = Constrained<'leyyo.rule.IsHash', O>;
+/** An IMEI number of a mobile device; `pii`. */
+export type Imei<O extends ImeiOptions | undefined = ImeiOptions | undefined> = Constrained<
+  'leyyo.rule.IsImei',
+  O
+>;
+/** An IPv4 or IPv6 address. */
+export type IpAddress<O extends IpOptions | undefined = IpOptions | undefined> = Constrained<
+  'leyyo.rule.IsIp',
+  O
+>;
+/** A date and time of ISO 8601 in UTC (`2026-11-17T10:00:00Z`). */
+export type IsoDateTime<O extends IsoDateTimeOptions | undefined = IsoDateTimeOptions | undefined> =
+  Constrained<'leyyo.rule.IsIsoDateTime', O>;
+/** A time of day as `HH:mm` or `HH:mm:ss`. */
+export type IsoTime = Constrained<'leyyo.rule.IsIsoTime'>;
+/** An ISRC code of a recording. */
+export type Isrc = Constrained<'leyyo.rule.IsIsrc'>;
+/** An ISSN of a serial publication. */
+export type Issn<O extends IssnOptions | undefined = IssnOptions | undefined> = Constrained<
+  'leyyo.rule.IsIssn',
+  O
+>;
+/** A latitude and a longitude in one text. */
+export type LatLong<O extends LatLongOptions | undefined = LatLongOptions | undefined> =
+  Constrained<'leyyo.rule.IsLatLong', O>;
+/** A latitude in decimal degrees, from -90 to 90, as a number or a text. */
+export type Latitude = Constrained<'leyyo.rule.IsLatitude', undefined, number | string>;
+/** A longitude in decimal degrees, from -180 to 180, as a number or a text. */
+export type Longitude = Constrained<'leyyo.rule.IsLongitude', undefined, number | string>;
+/** A language tag of BCP 47 (`tr-TR`). */
+export type LocaleTag = Constrained<'leyyo.rule.IsLocale'>;
+/** A MAC address. */
+export type MacAddress<O extends MacOptions | undefined = MacOptions | undefined> = Constrained<
+  'leyyo.rule.IsMacAddress',
+  O
+>;
+/** A media type of RFC 6838 (`application/json`); not `MimeType`, a name of the DOM. */
+export type MediaType = Constrained<'leyyo.rule.IsMimeType'>;
+/** A MongoDB ObjectId as 24 hex digits. */
+export type MongoId = Constrained<'leyyo.rule.IsMongoId'>;
+/** A passport number of the given country; `pii`. */
+export type PassportNumber<O extends PassportOptions = PassportOptions> = Constrained<
+  'leyyo.rule.IsPassportNumber',
+  O
+>;
+/** A version of Semantic Versioning 2.0.0 (`1.2.3-beta.1`). */
+export type SemVer = Constrained<'leyyo.rule.IsSemVer'>;
+/** A text in Base32 (RFC 4648 or Crockford). */
+export type Base32<O extends Base32Options | undefined = Base32Options | undefined> = Constrained<
+  'leyyo.rule.IsBase32',
+  O
+>;
+/** A text in Base58. */
+export type Base58 = Constrained<'leyyo.rule.IsBase58'>;
+/** A text in Base64 (RFC 4648), URL-safe when asked. */
+export type Base64<O extends Base64Options | undefined = Base64Options | undefined> = Constrained<
+  'leyyo.rule.IsBase64',
+  O
+>;
+/** A text of hexadecimal digits. */
+export type Hexadecimal = Constrained<'leyyo.rule.IsHexadecimal'>;
+/** A decimal number written as a text, in the separator of a locale. */
+export type DecimalText<O extends DecimalOptions | undefined = DecimalOptions | undefined> =
+  Constrained<'leyyo.rule.IsDecimal', O>;
+/** A text of the digits 0-9 only. */
+export type Digits = Constrained<'leyyo.rule.IsDigits'>;
+/**
+ * A text in the case `T`, by its name or an alias (`Cased<'camel'>`, `Cased<'dash'>`); it only
+ * checks, so a wrong input is never turned into another valid value. Who wants the conversion too
+ * writes `Cased<'camel'> & leyyo.ToCase<'camel'>`.
+ */
+export type Cased<T extends CaseName> = Constrained<'leyyo.text.IsCase', T>;

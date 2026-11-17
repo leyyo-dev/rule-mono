@@ -9,12 +9,7 @@ import {
   type SchemaPart,
 } from '@leyyo/rule';
 import { includesEqual, itemsOf, keysOf, show, sizeOf } from './values.ts';
-
-/** Options of `@NotDuplicated`. */
-export interface NotDuplicatedOptions {
-  /** What makes two items the same, e.g. `(order) => order.id`; the whole item by default. */
-  readonly by?: (item: unknown) => unknown;
-}
+import type { NotDuplicatedOptions } from '@leyyo/rule-types';
 
 /** Checks the items of an array or a set; any other value fails. */
 function items(test: (list: readonly unknown[]) => boolean, params: ErrorParams = {}) {
@@ -254,3 +249,5 @@ export const NotInstanceOf = defineValidator<readonly AnyClass[]>({
       ? { classes: classes.map((c) => c.name).join(', ') }
       : undefined,
 });
+
+export type { NotDuplicatedOptions } from '@leyyo/rule-types';

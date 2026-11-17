@@ -1,0 +1,51 @@
+import { readFileSync } from 'node:fs';
+import { describe, test } from 'vitest';
+import { testMatch } from '@leyyo/core/testing';
+import * as core from '@leyyo/core';
+import * as base from '@leyyo/rule';
+import * as format from '@leyyo/rule-format';
+import * as pipe from '@leyyo/rule-pipe';
+import * as sanitize from '@leyyo/rule-sanitize';
+import * as validator from '@leyyo/rule-validator';
+
+/** The FQNs of the validators and pipes the packages export. */
+function registered(): readonly string[] {
+  const fqns = new Set<string>();
+  for (const module of [core, base, format, pipe, sanitize, validator]) {
+    for (const value of Object.values(module)) {
+      if (typeof value !== 'function') {
+        continue;
+      }
+      const def = core.registry.find<{ fqn: string; category?: string }>(value as never);
+      if (def?.category === 'validator' || def?.category === 'pipe') {
+        fqns.add(def.fqn);
+      }
+    }
+  }
+  return [...fqns].sort();
+}
+
+/** The FQNs written in a source file of the package. */
+function written(file: string, pattern: RegExp): readonly string[] {
+  const text = readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
+  return [...text.matchAll(pattern)].map((m) => m[1] ?? '').sort();
+}
+
+describe('[2.1] tags and formats against the registry', () => {
+  test('[2.1.1] there is one tag for every validator and pipe of the core and leyyo/rule-mono', () => {
+    const tags = written('tags.ts', /readonly fqn: '([^']+)'/g).filter(
+      (f) => !f.startsWith('leyyo.text.'),
+    );
+    testMatch.same(tags, registered());
+  });
+
+  test('[2.1.2] every format type names a validator that exists, but the formats to come', () => {
+    const toCome = new Set(['leyyo.core.PlainText', 'leyyo.core.Integer']);
+    const known = new Set(registered());
+    const formats = written('formats.ts', /(?:Format|Constrained)<\s*'([^']+)'/g);
+    testMatch.same(
+      formats.filter((f) => !known.has(f) && !toCome.has(f) && !f.startsWith('leyyo.text.')),
+      [],
+    );
+  });
+});

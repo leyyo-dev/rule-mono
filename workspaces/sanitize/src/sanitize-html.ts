@@ -1,15 +1,6 @@
 import { definePipe } from '@leyyo/core';
 import sanitize from 'sanitize-html';
-
-/** What `@SanitizeHtml` keeps; everything else is removed. */
-export interface SanitizeHtmlOptions {
-  /** Tags kept (`['b', 'i', 'a']`); none by default, so every tag is removed. */
-  readonly allowedTags?: readonly string[];
-  /** Attributes kept, by tag (`{ a: ['href'] }`); none by default. */
-  readonly allowedAttributes?: Readonly<Record<string, readonly string[]>>;
-  /** URL schemes kept in links; `http`, `https` and `mailto` by default. */
-  readonly allowedSchemes?: readonly string[];
-}
+import type { SanitizeHtmlOptions } from '@leyyo/rule-types';
 
 /**
  * Cleans HTML of a text field before it is validated, by an allow list (`sanitize-html`): every
@@ -34,3 +25,5 @@ export const SanitizeHtml = definePipe<SanitizeHtmlOptions | undefined>({
         })
       : value,
 });
+
+export type { SanitizeHtmlOptions } from '@leyyo/rule-types';

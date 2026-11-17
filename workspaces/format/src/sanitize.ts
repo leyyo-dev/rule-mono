@@ -1,12 +1,7 @@
 import { definePipe } from '@leyyo/core';
 import validator from 'validator';
 import { checkFlag } from '@leyyo/rule';
-
-/** Options of `@StripLow`. */
-export interface StripLowOptions {
-  /** Whether the line breaks `\n` and `\r` stay; `false` by default. */
-  readonly keepNewLines?: boolean;
-}
+import type { StripLowOptions } from '@leyyo/rule-types';
 
 /** Changes a text; any other value stays as it is. */
 function text(change: (value: string) => string) {
@@ -43,3 +38,5 @@ export const StripLow = definePipe<StripLowOptions | undefined>({
   transform: (value, options) =>
     text((v) => validator.stripLow(v, options?.keepNewLines === true))(value),
 });
+
+export type { StripLowOptions } from '@leyyo/rule-types';

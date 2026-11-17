@@ -3,24 +3,7 @@ import { byKind, checkFlag, samples } from '@leyyo/rule';
 import { z, zodSchemaPart as partOf, zodTest } from '@leyyo/rule-zod';
 import validator from 'validator';
 import { onText } from './text-test.ts';
-
-/** Options of `@IsBase32`. */
-export interface Base32Options {
-  /**
-   * Crockford's alphabet (`0-9`, `A-Z` without `I`, `L`, `O`, `U`) instead of RFC 4648's.
-   * @see RFC 4648
-   */
-  readonly crockford?: boolean;
-}
-
-/** Options of `@IsBase64`. */
-export interface Base64Options {
-  /**
-   * The URL-safe alphabet (`-` and `_`, padding optional) of RFC 4648; `false` by default.
-   * @see RFC 4648
-   */
-  readonly urlSafe?: boolean;
-}
+import type { Base32Options, Base64Options } from '@leyyo/rule-types';
 
 /** The zod schema of `@IsBase64`. */
 const base64SchemaOf = (options: Base64Options | undefined): z.ZodType =>
@@ -111,3 +94,5 @@ export const IsDataUri = defineValidator({
   properties: samples({ string: () => ['data:text/plain;base64,aGVsbG8=', 'data:,Hello'] }),
   check: (value) => (dataUri(value) ? undefined : {}),
 });
+
+export type { Base32Options, Base64Options } from '@leyyo/rule-types';

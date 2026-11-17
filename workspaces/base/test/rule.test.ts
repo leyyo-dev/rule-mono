@@ -36,7 +36,7 @@ function failed(call: () => void): Readonly<Record<string, unknown>> | undefined
 guardSuite(6, '@leyyo/rule', () => import('@leyyo/rule'));
 
 describe('[6.1] package', () => {
-  test('[6.1.3] depends on no other workspace of the repository', () => {
+  test('[6.1.3] depends on no other workspace of the repository but @leyyo/rule-types', () => {
     const manifest = JSON.parse(
       readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
     ) as {
@@ -46,7 +46,7 @@ describe('[6.1] package', () => {
     const names = Object.keys({ ...manifest.peerDependencies, ...manifest.dependencies });
     testMatch.same(
       names.filter((n) => n.startsWith('@leyyo/rule')),
-      [],
+      ['@leyyo/rule-types'],
     );
   });
 });

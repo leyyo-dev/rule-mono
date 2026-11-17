@@ -359,6 +359,7 @@ describe('[4.9] package', () => {
     testMatch.same(Object.keys(manifest.peerDependencies ?? {}).sort(), [
       '@leyyo/core',
       '@leyyo/rule',
+      '@leyyo/rule-types',
       '@leyyo/rule-zod',
     ]);
   });

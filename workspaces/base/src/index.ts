@@ -26,5 +26,5 @@ export {
   checkText,
   failOption,
 } from './options.ts';
-export { TrimSideItems, type TrimSide } from './trim-side.ts';
+export { TrimSideItems, type TrimSide } from '@leyyo/rule-types';
 export { firstOfEqual, isEqual, isPlainObject } from './values.ts';

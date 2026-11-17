@@ -2,15 +2,7 @@ import { defineValidator } from '@leyyo/core';
 import { byKind, checkOneOf, samples } from '@leyyo/rule';
 import validator from 'validator';
 import { onText } from './text-test.ts';
-
-/** Options of `@IsCountry`. */
-export interface CountryOptions {
-  /**
-   * `2` for `TR` (ISO 3166-1 alpha-2, the default) or `3` for `TUR` (alpha-3).
-   * @see ISO 3166-1
-   */
-  readonly alpha?: 2 | 3;
-}
+import type { CountryOptions } from '@leyyo/rule-types';
 
 const isLocale = onText((t) => validator.isLocale(t));
 const isAlpha2 = onText((t) => validator.isISO31661Alpha2(t));
@@ -69,3 +61,5 @@ export const IsCurrency = defineValidator({
   },
   check: (value) => (isCurrency(value) ? undefined : {}),
 });
+
+export type { CountryOptions } from '@leyyo/rule-types';

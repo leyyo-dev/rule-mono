@@ -2,54 +2,18 @@ import { defineValidator } from '@leyyo/core';
 import { byKind, checkFlag, checkOneOf, failOption, samples } from '@leyyo/rule';
 import { z, zodSchemaPart as partOf, zodTest } from '@leyyo/rule-zod';
 import validator from 'validator';
-import { HashAlgorithmItems, type HashAlgorithm } from './hash-algorithm.ts';
-import { HashEncodingItems, type HashEncoding } from './hash-encoding.ts';
+import {
+  HashAlgorithmItems,
+  HashEncodingItems,
+  type FqdnOptions,
+  type HashAlgorithm,
+  type HashOptions,
+  type ImeiOptions,
+  type IssnOptions,
+  type MacOptions,
+  type PassportOptions,
+} from '@leyyo/rule-types';
 import { onText } from './text-test.ts';
-
-/** Options of `@IsHash`. */
-export interface HashOptions {
-  readonly algorithm: HashAlgorithm;
-  /** `hex` by default. */
-  readonly encoding?: HashEncoding;
-}
-
-/** Options of `@IsIssn`. */
-export interface IssnOptions {
-  /** Whether the hyphen must be there (`0378-5955`, not `03785955`); `false` by default. */
-  readonly requireHyphen?: boolean;
-  /** Whether the check character `X` must be upper case; `false` by default. */
-  readonly caseSensitive?: boolean;
-}
-
-/** Options of `@IsImei`. */
-export interface ImeiOptions {
-  /** Whether the form with hyphens (`35-209900-176148-1`) passes too; `false` by default. */
-  readonly allowHyphens?: boolean;
-}
-
-/** Options of `@IsPassportNumber`. */
-export interface PassportOptions {
-  /** The country that issued it, as its two-letter code (`TR`); one the validator library knows. */
-  readonly country: string;
-}
-
-/** Options of `@IsFqdn`. */
-export interface FqdnOptions {
-  /** Whether a top-level domain must be there (`example.com`, not `localhost`); `true` by default. */
-  readonly requireTld?: boolean;
-  /** Whether `_` may be in the labels (`_dmarc.example.com`); `false` by default. */
-  readonly allowUnderscores?: boolean;
-  /** Whether a dot may end it (`example.com.`); `false` by default. */
-  readonly allowTrailingDot?: boolean;
-  /** Whether it may start with `*.` (`*.example.com`); `false` by default. */
-  readonly allowWildcard?: boolean;
-}
-
-/** Options of `@IsMacAddress`. */
-export interface MacOptions {
-  /** What separates the six pairs: `:` (the default) or `-`. */
-  readonly delimiter?: ':' | '-';
-}
 
 /**
  * The countries the validator library knows passport numbers of. Its types leave the list out;
@@ -320,3 +284,12 @@ export const IsMacAddress = defineValidator<MacOptions | undefined>({
   },
   check: (value, options) => (macOf(value, options) ? undefined : {}),
 });
+
+export type {
+  FqdnOptions,
+  HashOptions,
+  ImeiOptions,
+  IssnOptions,
+  MacOptions,
+  PassportOptions,
+} from '@leyyo/rule-types';

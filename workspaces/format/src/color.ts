@@ -2,14 +2,7 @@ import { defineValidator } from '@leyyo/core';
 import { byKind, checkFlag, samples } from '@leyyo/rule';
 import validator from 'validator';
 import { onText } from './text-test.ts';
-
-/** Options of `@IsRgbColor`. */
-export interface RgbColorOptions {
-  /** Whether percentages pass too (`rgb(10%,20%,30%)`); `true` by default. */
-  readonly percent?: boolean;
-  /** Whether spaces may follow the commas (`rgb(1, 2, 3)`); `false` by default. */
-  readonly spaces?: boolean;
-}
+import type { RgbColorOptions } from '@leyyo/rule-types';
 
 const hexColor = onText((t) => validator.isHexColor(t));
 
@@ -46,3 +39,5 @@ export const IsRgbColor = defineValidator<RgbColorOptions | undefined>({
       ? undefined
       : {},
 });
+
+export type { RgbColorOptions } from '@leyyo/rule-types';

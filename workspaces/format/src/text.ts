@@ -2,30 +2,7 @@ import { defineValidator } from '@leyyo/core';
 import { byKind, checkByCall, checkFlag, failOption, samples } from '@leyyo/rule';
 import validator from 'validator';
 import { onText } from './text-test.ts';
-
-/** Options of `@IsAlpha` and `@IsAlphanumeric`. */
-export interface LetterOptions {
-  /** The alphabet, as the validator library names it (`tr-TR`, `de-DE`); `en-US` by default. */
-  readonly locale?: string;
-  /** Characters allowed besides the letters, e.g. `' -'` for names with spaces and dashes. */
-  readonly ignore?: string;
-}
-
-/** Options of `@IsDecimal`. */
-export interface DecimalOptions {
-  /** The decimal separator of this locale (`tr-TR`: `1,5`); `en-US` (`1.5`) by default. */
-  readonly locale?: string;
-  /** At most this many digits after the separator; any number by default. */
-  readonly maxDecimals?: number;
-  /** Whether the separator and a decimal part must be there (`1` fails); `false` by default. */
-  readonly force?: boolean;
-}
-
-/** Options of `@IsByteLength`; at least one of them. */
-export interface ByteLengthOptions {
-  readonly min?: number;
-  readonly max?: number;
-}
+import type { ByteLengthOptions, DecimalOptions, LetterOptions } from '@leyyo/rule-types';
 
 /** A locale the validator library knows for this check, and a text, when given. */
 function checkLetters(
@@ -234,3 +211,5 @@ export const IsByteLength = defineValidator<ByteLengthOptions>({
       ? undefined
       : { min: options.min ?? 0, max: options.max ?? '∞' },
 });
+
+export type { ByteLengthOptions, DecimalOptions, LetterOptions } from '@leyyo/rule-types';

@@ -7,18 +7,7 @@ import {
   isEqual,
   isPlainObject,
 } from '@leyyo/rule';
-
-/** Options of `@Unique`. */
-export interface UniqueOptions {
-  /** What makes two items the same, e.g. `(order) => order.id`; the whole item by default. */
-  readonly by?: (item: unknown) => unknown;
-}
-
-/** Options of `@Sort`. */
-export interface SortOptions {
-  /** Orders two items as `Array.prototype.sort` does; numbers, texts and dates in their own order by default. */
-  readonly compare?: (a: unknown, b: unknown) => number;
-}
+import type { SortOptions, UniqueOptions } from '@leyyo/rule-types';
 
 /** Changes an array; a set comes back as a set; any other value stays as it is. */
 function list(change: (items: readonly unknown[]) => unknown[]) {
@@ -150,3 +139,5 @@ export const SortedKeys = definePipe({
   transform: (value) =>
     entries((items) => [...items].sort(([a], [b]) => String(a).localeCompare(String(b))))(value),
 });
+
+export type { SortOptions, UniqueOptions } from '@leyyo/rule-types';

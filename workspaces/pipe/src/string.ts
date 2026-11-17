@@ -1,34 +1,11 @@
 import { definePipe } from '@leyyo/core';
 import { checkCount, checkText, failOption, TrimSideItems, type TrimSide } from '@leyyo/rule';
-
-/** Options of `@Replace`. */
-export interface ReplaceOptions {
-  /** The text to find; every occurrence is replaced. */
-  readonly search: string;
-  /** What comes instead; nothing by default. */
-  readonly replacement?: string;
-}
-
-/** Options of `@Extract`: the text between the first `start` and the next `end`. */
-export interface ExtractOptions {
-  readonly start: string;
-  readonly end: string;
-}
-
-/** Options of `@Substring`, as `String.prototype.substring` takes them. */
-export interface SubstringOptions {
-  readonly start: number;
-  /** Not included; the end of the text by default. */
-  readonly end?: number;
-}
-
-/** Options of `@PadStart` and `@PadEnd`. */
-export interface PadOptions {
-  /** The length to fill up to. */
-  readonly length: number;
-  /** What fills it; a space by default. */
-  readonly fill?: string;
-}
+import type {
+  ExtractOptions,
+  PadOptions,
+  ReplaceOptions,
+  SubstringOptions,
+} from '@leyyo/rule-types';
 
 /** Changes a text; any other value stays as it is. */
 function text(change: (value: string) => string) {
@@ -220,3 +197,10 @@ export const StripEmptyLines = definePipe<string | undefined>({
         .join(separator),
     )(value),
 });
+
+export type {
+  ExtractOptions,
+  PadOptions,
+  ReplaceOptions,
+  SubstringOptions,
+} from '@leyyo/rule-types';

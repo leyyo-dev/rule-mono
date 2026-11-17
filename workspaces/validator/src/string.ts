@@ -13,20 +13,7 @@ import {
 } from '@leyyo/rule';
 import { escapePattern, sourceOf } from './json-schema.ts';
 import { hasLineBreak, linesOf, wordCount } from './values.ts';
-
-/** Options of `@BetweenLength`; both ends belong to the range. */
-export interface LengthRange {
-  readonly min: number;
-  readonly max: number;
-}
-
-/** Options of `@CharAt` and `@NotCharAt`. */
-export interface CharAtOptions {
-  /** One character. */
-  readonly char: string;
-  /** Its index, from 0. */
-  readonly index: number;
-}
+import type { CharAtOptions, LengthRange } from '@leyyo/rule-types';
 
 /** Checks a text; any other value fails. */
 function text(test: (value: string) => boolean, params: ErrorParams = {}) {
@@ -330,3 +317,5 @@ export const MaxWords = defineValidator<number>({
   message: 'Must have at most {{max}} words',
   check: (value, max) => text((v) => wordCount(v) <= max, { max })(value),
 });
+
+export type { CharAtOptions, LengthRange } from '@leyyo/rule-types';

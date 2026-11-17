@@ -10,15 +10,7 @@ import {
   type SchemaPart,
 } from '@leyyo/rule';
 import { includesEqual, show } from './values.ts';
-
-/** A value that can be ordered: a number or bigint, a text, or a date. */
-export type Comparable = number | bigint | string | Date;
-
-/** Options of `@Between` and `@NotBetween`; both ends belong to the range. */
-export interface RangeOptions<T extends Comparable = Comparable> {
-  readonly min: T;
-  readonly max: T;
-}
+import type { Comparable, RangeOptions } from '@leyyo/rule-types';
 
 type Kind = 'number' | 'string' | 'date';
 
@@ -239,3 +231,5 @@ export const NotIn = defineValidator<readonly unknown[]>({
   ),
   check: (value, values) => (includesEqual(values, value) ? { values: show(values) } : undefined),
 });
+
+export type { Comparable, RangeOptions } from '@leyyo/rule-types';

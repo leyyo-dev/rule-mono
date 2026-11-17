@@ -1,33 +1,7 @@
 import { defineValidator } from '@leyyo/core';
 import { z, zodPasses as passes, zodSchemaPart as partOf, zodTest } from '@leyyo/rule-zod';
 import { byKind, failOption, samples } from '@leyyo/rule';
-
-/** Options of `@IsIban`. */
-export interface IbanOptions {
-  /** Countries the IBAN may belong to, as their two-letter codes: `['TR', 'DE']`; any by default. */
-  readonly countries?: readonly string[];
-}
-
-/** Options of `@IsUuid`. */
-export interface UuidOptions {
-  /**
-   * The version the UUID must have, 1 to 8 (RFC 9562); any by default.
-   * @see RFC 9562
-   */
-  readonly version?: number;
-}
-
-/** Options of `@IsIp`. */
-export interface IpOptions {
-  /** `4` or `6`; both by default. */
-  readonly version?: 4 | 6;
-}
-
-/** Options of `@IsIsoDateTime`. */
-export interface IsoDateTimeOptions {
-  /** Whether an offset such as `+03:00` is allowed besides `Z`; `false` by default. */
-  readonly offset?: boolean;
-}
+import type { IbanOptions, IpOptions, IsoDateTimeOptions, UuidOptions } from '@leyyo/rule-types';
 
 const IBAN = /^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/;
 
@@ -298,3 +272,5 @@ export const IsCardNumber = defineValidator({
   check: (value) =>
     typeof value === 'string' && /^\d{12,19}$/.test(value) && luhnOk(value) ? undefined : {},
 });
+
+export type { IbanOptions, IpOptions, IsoDateTimeOptions, UuidOptions } from '@leyyo/rule-types';

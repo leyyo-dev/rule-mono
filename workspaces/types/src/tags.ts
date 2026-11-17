@@ -919,8 +919,8 @@ export interface Replace<O extends ReplaceOptions> {
 }
 
 /**
- * A plain object (or map) with at least one of `names` among its keys. The validator
- * `leyyo.rule.RequiresAny`.
+ * A plain object (or map) with at least one of `names` among its keys; on a class it checks the DTO
+ * itself: `@RequiresAny('email', 'phone')`. The validator `leyyo.rule.RequiresAny`.
  */
 export interface RequiresAny<O extends readonly string[]> {
   readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.RequiresAny'; readonly options: O };

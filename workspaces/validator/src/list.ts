@@ -172,9 +172,13 @@ export const NotContainEvery = defineValidator<readonly unknown[]>({
     items((list) => !values.every((v) => includesEqual(list, v)), { values: show(values) })(value),
 });
 
-/** A plain object (or map) with at least one of `names` among its keys. */
+/**
+ * A plain object (or map) with at least one of `names` among its keys; on a class it checks the
+ * DTO itself: `@RequiresAny('email', 'phone')`.
+ */
 export const RequiresAny = defineValidator<readonly string[]>({
   fqn: 'leyyo.rule.RequiresAny',
+  targets: ['field', 'class'],
   validate: (values) => {
     checkList('leyyo.rule.RequiresAny', values);
   },
@@ -189,6 +193,7 @@ export const RequiresAny = defineValidator<readonly string[]>({
 /** A plain object (or map) with all of `names` among its keys. */
 export const RequiresEvery = defineValidator<readonly string[]>({
   fqn: 'leyyo.rule.RequiresEvery',
+  targets: ['field', 'class'],
   validate: (values) => {
     checkList('leyyo.rule.RequiresEvery', values);
   },
@@ -201,6 +206,7 @@ export const RequiresEvery = defineValidator<readonly string[]>({
 /** A plain object (or map) with none of `names` among its keys. */
 export const BanKeysAny = defineValidator<readonly string[]>({
   fqn: 'leyyo.rule.BanKeysAny',
+  targets: ['field', 'class'],
   validate: (values) => {
     checkList('leyyo.rule.BanKeysAny', values);
   },
@@ -217,6 +223,7 @@ export const BanKeysAny = defineValidator<readonly string[]>({
 /** A plain object (or map) that lacks at least one of `names` among its keys. */
 export const BanKeysEvery = defineValidator<readonly string[]>({
   fqn: 'leyyo.rule.BanKeysEvery',
+  targets: ['field', 'class'],
   validate: (values) => {
     checkList('leyyo.rule.BanKeysEvery', values);
   },

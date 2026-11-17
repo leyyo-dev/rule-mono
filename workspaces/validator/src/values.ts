@@ -25,12 +25,31 @@ export function itemsOf(value: unknown): readonly unknown[] | undefined {
   return value instanceof Set ? [...(value as Set<unknown>)] : undefined;
 }
 
-/** The keys of a plain object or a map; `undefined` for anything else. */
+/** The keys of a plain object, a DTO or a map; `undefined` for anything else. */
 export function keysOf(value: unknown): readonly unknown[] | undefined {
   if (value instanceof Map) {
     return [...(value as Map<unknown, unknown>).keys()];
   }
-  return isPlainObject(value) ? Object.keys(value) : undefined;
+  // A plain object, or a DTO when the rule is on its class (`@RequiresAny('email', 'phone')`): a
+  // key whose value is `undefined` is not there, as in JSON; a DTO has every field as a key.
+  if (isPlainObject(value) || isDtoValue(value)) {
+    const record = value as Readonly<Record<string, unknown>>;
+    return Object.keys(record).filter((k) => record[k] !== undefined);
+  }
+  return undefined;
+}
+
+/** An instance of a class that is no built-in collection, date or buffer: a DTO. */
+function isDtoValue(value: unknown): boolean {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    !Array.isArray(value) &&
+    !(value instanceof Set) &&
+    !(value instanceof Date) &&
+    !(value instanceof RegExp) &&
+    !ArrayBuffer.isView(value)
+  );
 }
 
 /** The lines of a text, whatever its line breaks. */

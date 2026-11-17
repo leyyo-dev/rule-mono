@@ -825,3 +825,25 @@ describe('[1.14] canonical forms', () => {
     assert.throws(() => email.of('nope'), DeveloperError);
   });
 });
+
+describe('[1.15] object validators on a class', () => {
+  test('[1.15.1] RequiresAny on a class checks the DTO after its fields', () => {
+    @RequiresAny(['email', 'phone'])
+    class Contact {
+      @Field('string | undefined') email?: string;
+      @Field('string | undefined') phone?: string;
+    }
+    testMatch.same(parseInput<Contact>({ email: 'a@b.co' }, Contact).email, 'a@b.co');
+    assert.throws(() => parseInput({}, Contact), ValidationError);
+  });
+
+  test('[1.15.2] BanKeysEvery on a class refuses a DTO with all of the keys', () => {
+    @BanKeysEvery(['card', 'iban'])
+    class Payment {
+      @Field('string | undefined') card?: string;
+      @Field('string | undefined') iban?: string;
+    }
+    testMatch.same(parseInput<Payment>({ card: '4' }, Payment).card, '4');
+    assert.throws(() => parseInput({ card: '4', iban: 'TR' }, Payment), ValidationError);
+  });
+});

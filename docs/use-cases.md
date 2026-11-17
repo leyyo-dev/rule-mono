@@ -395,7 +395,7 @@ then the basics (`Natural`, `Decimal<{ scale }>`, `Money`), safety (`SafePath`, 
 - The platform's own naming rules are checked in DTOs, not in reviews.
 - A country's rules are installed only where they are needed.
 
-## Any Standard Schema library as a rule (proposed, 2026-11-17)
+## Any Standard Schema library as a rule (planned, todo [14])
 
 **Situation.** Teams pick their schema library by taste: zod, Valibot, ArkType or TypeBox. Most of
 them now implement Standard Schema (`~standard.validate`), a small shared interface. A team on

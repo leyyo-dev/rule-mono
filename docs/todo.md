@@ -74,3 +74,11 @@ Found while writing `docs/use-cases.md`; the code is right, the docs follow it.
 'phone'])`.
 - [13][mid] The root README and `CONTRIBUTING.md` leave `workspaces/types` (`@leyyo/rule-types`) out
   of their workspace lists.
+
+## Standard Schema (user, 2026-11-18)
+
+- [14][low] Add a rule that takes any **Standard Schema** value (`~standard.validate`: Valibot,
+  ArkType, TypeBox, zod) and runs it in the field pipeline like `@leyyo/rule-zod`: its issues
+  become items of the one `ValidationError` with their paths, and the JSON Schema comes from the
+  library when it gives one. The API is not decided; `@leyyo/rule-zod` stays for zod's texts and
+  its one copy.

@@ -5,7 +5,7 @@ import type { SanitizeHtmlOptions } from '@leyyo/rule-types';
 /**
  * Cleans HTML of a text field before it is validated, by an allow list (`sanitize-html`): every
  * tag and attribute not allowed is removed, scripts and event handlers always. Without options the
- * text keeps no tag at all: `@SanitizeHtml() @Field('text') comment!: string`; with them, a
+ * text keeps no tag at all: `@SanitizeHtml() @Field('leyyo.core.PlainText') comment!: string`; with them, a
  * rich text: `@SanitizeHtml({ allowedTags: ['b', 'i', 'a'], allowedAttributes: { a: ['href'] } })`.
  */
 export const SanitizeHtml = definePipe<SanitizeHtmlOptions | undefined>({

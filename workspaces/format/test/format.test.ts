@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, test } from 'vitest';
 import { strict as assert } from 'node:assert';
 import { testMatch } from '@leyyo/core/testing';
-import { registry, resolveType } from '@leyyo/core';
+import { Field, parseInput, registry, resolveType, ValidationError } from '@leyyo/core';
 import {
   Escape,
   IsAlpha,
@@ -479,5 +479,17 @@ describe('[4.11] samples', () => {
       ['00-1a-2b-3c-4d-5e', '02-00-5e-10-00-01'],
     );
     testMatch.same(checkedSamples(IsLatLong({ dms: true }), 'leyyo.core.PlainText').values, []);
+  });
+});
+
+describe('[4.12] format types', () => {
+  test('[4.12.1] Latitude and Longitude are numbers; a numeric text is read as one', () => {
+    class Point {
+      @Field('leyyo.rule.IsLatitude') lat!: number;
+      @Field('leyyo.rule.IsLongitude') long!: number;
+    }
+    const point = parseInput<Point>({ lat: '41.0082', long: 28.9784 }, Point);
+    testMatch.same([point.lat, point.long], [41.0082, 28.9784]);
+    assert.throws(() => parseInput<Point>({ lat: 91, long: 0 }, Point), ValidationError);
   });
 });

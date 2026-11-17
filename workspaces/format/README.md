@@ -67,7 +67,8 @@ class ReleaseDto {
 | pipes       | `Escape`, `Unescape`, `StripLow`                                                                                                     |
 
 - The validators check texts; any other value fails. `IsLatitude` and `IsLongitude` also take
-  numbers.
+  numbers; as format types (`Latitude`, `Longitude` of `@leyyo/rule-types`) the value is a number,
+  and a numeric text is read as one.
 - Locales are the validator library's (`tr-TR`, `de-DE`); a locale it does not know fails where
   the rule is used, as a `DeveloperError` with the key `leyyo.rule.invalid-option`.
 - `IsBase64` and `IsHexadecimal` let an empty text pass; add `@NotEmpty()` of

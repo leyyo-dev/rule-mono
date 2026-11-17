@@ -134,10 +134,10 @@ export type Issn<O extends IssnOptions | undefined = IssnOptions | undefined> = 
 /** A latitude and a longitude in one text. */
 export type LatLong<O extends LatLongOptions | undefined = LatLongOptions | undefined> =
   Constrained<'leyyo.rule.IsLatLong', O>;
-/** A latitude in decimal degrees, from -90 to 90, as a number or a text. */
-export type Latitude = Constrained<'leyyo.rule.IsLatitude', undefined, number | string>;
-/** A longitude in decimal degrees, from -180 to 180, as a number or a text. */
-export type Longitude = Constrained<'leyyo.rule.IsLongitude', undefined, number | string>;
+/** A latitude in decimal degrees, from -90 to 90; a numeric text is read as a number. */
+export type Latitude = Constrained<'leyyo.rule.IsLatitude', undefined, number>;
+/** A longitude in decimal degrees, from -180 to 180; a numeric text is read as a number. */
+export type Longitude = Constrained<'leyyo.rule.IsLongitude', undefined, number>;
 /** A language tag of BCP 47 (`tr-TR`). */
 export type LocaleTag = Constrained<'leyyo.rule.IsLocale'>;
 /** A MAC address. */

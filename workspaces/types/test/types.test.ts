@@ -1,6 +1,8 @@
 import { describe, expectTypeOf, test } from 'vitest';
 import type {
   Cased,
+  Discriminated,
+  DiscriminatedKeys,
   CaseOf,
   Email,
   Iban,
@@ -71,5 +73,27 @@ describe('[3.4] marks', () => {
     const open: Open = { a: 'y' };
     expectTypeOf(closed).toExtend<leyyo.Strict>();
     expectTypeOf(open.a).toEqualTypeOf<string>();
+  });
+});
+
+describe('[3.5] unions', () => {
+  interface Car {
+    model: string;
+  }
+  interface Truck {
+    load: number;
+  }
+
+  test('[3.5.1] Discriminated adds the field to each member, so TypeScript narrows on it', () => {
+    type Vehicle = Discriminated<'type', { cr: Car; tr: Truck }>;
+    expectTypeOf<Vehicle>().toEqualTypeOf<
+      (Car & { readonly type: 'cr' }) | (Truck & { readonly type: 'tr' })
+    >();
+    const narrow = (v: Vehicle): number | string => (v.type === 'tr' ? v.load : v.model);
+    expectTypeOf(narrow).returns.toEqualTypeOf<number | string>();
+  });
+
+  test('[3.5.2] DiscriminatedKeys is the union of its members', () => {
+    expectTypeOf<DiscriminatedKeys<{ model: Car; load: Truck }>>().toEqualTypeOf<Car | Truck>();
   });
 });

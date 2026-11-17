@@ -12,3 +12,4 @@ export type * from './options.ts';
 /** The rule tags, one per validator and pipe: `string & leyyo.Trim & leyyo.MaxLength<200>`. */
 export type * as leyyo from './tags.ts';
 export { TrimSideItems, type TrimSide } from './trim-side.ts';
+export type { Discriminated, DiscriminatedKeys } from './unions.ts';

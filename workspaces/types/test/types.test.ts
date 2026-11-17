@@ -1,5 +1,15 @@
 import { describe, expectTypeOf, test } from 'vitest';
-import type { Cased, CaseOf, Email, Iban, Integer, PlainText, leyyo } from '@leyyo/rule-types';
+import type {
+  Cased,
+  CaseOf,
+  Email,
+  Iban,
+  Integer,
+  PlainText,
+  Secret,
+  ServerSet,
+  leyyo,
+} from '@leyyo/rule-types';
 
 describe('[3.1] branded formats', () => {
   test('[3.1.1] a plain text is not an Iban, an Iban is a text', () => {
@@ -40,5 +50,26 @@ describe('[3.3] cases', () => {
   test('[3.3.2] Cased takes a name or an alias, and a plain text fits it', () => {
     expectTypeOf<string>().toExtend<Cased<'kebab'>>();
     expectTypeOf<string>().toExtend<Cased<'dash'>>();
+  });
+});
+
+describe('[3.4] marks', () => {
+  test('[3.4.1] ServerSet and Secret keep the type and take a plain value', () => {
+    expectTypeOf<string>().toExtend<ServerSet<string>>();
+    expectTypeOf<ServerSet<string>>().toExtend<string>();
+    expectTypeOf<string>().toExtend<Secret<string>>();
+  });
+
+  test('[3.4.2] the class markers are interfaces a type extends', () => {
+    interface Closed extends leyyo.Strict {
+      a: string;
+    }
+    interface Open extends leyyo.AllowExtraProperties {
+      a: string;
+    }
+    const closed: Closed = { a: 'x' };
+    const open: Open = { a: 'y' };
+    expectTypeOf(closed).toExtend<leyyo.Strict>();
+    expectTypeOf(open.a).toEqualTypeOf<string>();
   });
 });

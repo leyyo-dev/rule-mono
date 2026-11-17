@@ -33,8 +33,10 @@ function written(file: string, pattern: RegExp): readonly string[] {
 
 describe('[2.1] tags and formats against the registry', () => {
   test('[2.1.1] there is one tag for every validator and pipe of the core and leyyo/rule-mono', () => {
+    // The class markers of the core are no validators or pipes; leyyo/text-mono checks its own.
+    const markers = new Set(['leyyo.core.Strict', 'leyyo.core.AllowExtraProperties']);
     const tags = written('tags.ts', /readonly fqn: '([^']+)'/g).filter(
-      (f) => !f.startsWith('leyyo.text.'),
+      (f) => !f.startsWith('leyyo.text.') && !markers.has(f),
     );
     testMatch.same(tags, registered());
   });

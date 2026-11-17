@@ -78,6 +78,15 @@ interface CreateUserDto {
 The tags are generated from the definitions of the rules by `commands/rule-types.cjs`
 (`npm run x:tags`); `npm run check` fails when they are out of date. Never edit `src/tags.ts`.
 
+## Marks
+
+- `ServerSet<T>`: a field the server sets (`id`, `createdAt`); its input value is ignored and it
+  is read-only in documents. `@ServerSet()` of `@leyyo/core` is the same on a class field.
+- `Secret<T>`: masked in logs and answers, like `@Secret()`.
+- `interface X extends leyyo.Strict` refuses the input fields it does not declare,
+  `leyyo.AllowExtraProperties` keeps them; without either the application's `INPUT_EXTRA` decides
+  (dropped with a log by default).
+
 ## Options
 
 The options of the rules of leyyo/rule-mono (`IbanOptions`, `CountryOptions`, ...) live here; the

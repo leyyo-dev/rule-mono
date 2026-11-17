@@ -65,6 +65,14 @@ export interface After<O> {
 }
 
 /**
+ * Keeps the input fields a type does not declare, as they came. The class marker
+ * `leyyo.core.AllowExtraProperties`.
+ */
+export interface AllowExtraProperties {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.core.AllowExtraProperties' };
+}
+
+/**
  * Puts `suffix` at the end of a text that does not end with it. The pipe `leyyo.rule.AppendEnd`.
  */
 export interface AppendEnd<O extends string> {
@@ -982,6 +990,14 @@ export interface Split<O extends string> {
 /** A text that starts with `prefix`. The validator `leyyo.rule.StartsWith`. */
 export interface StartsWith<O extends string> {
   readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.StartsWith'; readonly options: O };
+}
+
+/**
+ * Refuses the input fields a type does not declare: `interface X extends leyyo.Strict`. The class
+ * marker `leyyo.core.Strict`.
+ */
+export interface Strict {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.core.Strict' };
 }
 
 /**

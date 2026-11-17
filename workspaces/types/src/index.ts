@@ -6,6 +6,7 @@ export { CaseTypeItems, type CaseType } from './case-type.ts';
 export type { Constrained, Format } from './format.ts';
 export type * from './formats.ts';
 export { HashAlgorithmItems, type HashAlgorithm } from './hash-algorithm.ts';
+export type { Secret, ServerSet } from './markers.ts';
 export { HashEncodingItems, type HashEncoding } from './hash-encoding.ts';
 export type * from './options.ts';
 /** The rule tags, one per validator and pipe: `string & leyyo.Trim & leyyo.MaxLength<200>`. */

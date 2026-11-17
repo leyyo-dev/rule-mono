@@ -7,3 +7,7 @@ export declare const format: unique symbol;
 export declare const formatOptions: unique symbol;
 /** The key of a rule tag: the FQN of its validator or pipe and its options. */
 export declare const ruleTag: unique symbol;
+/** The key of the mark of a field the server sets (`ServerSet<T>`). */
+export declare const serverSet: unique symbol;
+/** The key of the mark of a secret field (`Secret<T>`). */
+export declare const secret: unique symbol;

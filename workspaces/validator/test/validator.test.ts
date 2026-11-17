@@ -1,7 +1,7 @@
 import { afterEach, describe, test, vi } from 'vitest';
 import { strict as assert } from 'node:assert';
 import { testMatch } from '@leyyo/core/testing';
-import { Field, parseInput, registry, ValidationError } from '@leyyo/core';
+import { DeveloperError, Field, parseInput, registry, ruleOf, ValidationError } from '@leyyo/core';
 import {
   After,
   BanKeysAny,
@@ -75,6 +75,11 @@ import {
   RequiresEvery,
   SingleLine,
   StartsWith,
+  email,
+  iban,
+  isoDate,
+  phoneNumber,
+  uuid,
 } from '@leyyo/rule-validator';
 import * as rules from '@leyyo/rule-validator';
 import { z, zodTest } from '@leyyo/rule-zod';
@@ -773,5 +778,50 @@ describe('[1.13] hardening', () => {
       wrongOption(() => IsTrimmed('start')),
       undefined,
     );
+  });
+});
+
+describe('[1.14] canonical forms', () => {
+  test('[1.14.1] the format validators name their canonical pipes', () => {
+    const canonicalOf = (decorator: unknown): unknown =>
+      (ruleOf(decorator)?.spec as { canonical?: string } | undefined)?.canonical;
+    testMatch.same([IsIban(), IsUuid(), IsPhoneNumber(), IsIsoDate()].map(canonicalOf), [
+      'leyyo.rule.ToIban',
+      'leyyo.rule.ToUuid',
+      'leyyo.rule.ToPhoneNumber',
+      'leyyo.rule.ToIsoDate',
+    ]);
+  });
+
+  test('[1.14.2] iban.parse takes the spaces out and upper-cases it; a wrong one fails', () => {
+    testMatch.same(iban.parse(' tr33 0006 1005 1978 6457 8413 26 '), 'TR330006100519786457841326');
+    assert.throws(() => iban.parse('TR00 0000'), ValidationError);
+    assert.throws(
+      () => iban.parse('TR330006100519786457841326', { countries: ['DE'] }),
+      ValidationError,
+    );
+  });
+
+  test('[1.14.3] phoneNumber.parse strips the separators; a national form still fails', () => {
+    testMatch.same(phoneNumber.parse('+90 (555) 123-45-67'), '+905551234567');
+    assert.throws(() => phoneNumber.parse('0555 123 45 67'), ValidationError);
+  });
+
+  test('[1.14.4] isoDate.parse takes a Date or a date-time as its date in UTC', () => {
+    testMatch.same(isoDate.parse(new Date(Date.UTC(2026, 10, 17, 23, 30))), '2026-11-17');
+    testMatch.same(isoDate.parse('2026-11-17T23:30:00-03:00'), '2026-11-18');
+    testMatch.same(isoDate.parse(' 2026-11-17 '), '2026-11-17');
+  });
+
+  test('[1.14.5] uuid.parse lower-cases; is answers only for the canonical form', () => {
+    const value = '0190A3E2-7B6C-7C3D-9E4F-1A2B3C4D5E6F';
+    testMatch.same(uuid.parse(value), value.toLowerCase());
+    assert.equal(uuid.is(value), false);
+    assert.equal(uuid.is(value.toLowerCase()), true);
+  });
+
+  test('[1.14.6] email.parse lower-cases only the domain; of fails as a developer error', () => {
+    testMatch.same(email.parse(' Ali@Example.COM'), 'Ali@example.com');
+    assert.throws(() => email.of('nope'), DeveloperError);
   });
 });

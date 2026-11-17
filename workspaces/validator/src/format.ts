@@ -130,6 +130,7 @@ const ISO_TIME = z.iso.time();
  */
 export const IsUuid = defineValidator<UuidOptions | undefined>({
   fqn: 'leyyo.rule.IsUuid',
+  canonical: 'leyyo.rule.ToUuid',
   validate: (options) => {
     checkUuidVersion('leyyo.rule.IsUuid', options);
   },
@@ -169,6 +170,7 @@ export const IsIp = defineValidator<IpOptions | undefined>({
  */
 export const IsPhoneNumber = defineValidator({
   fqn: 'leyyo.rule.IsPhoneNumber',
+  canonical: 'leyyo.rule.ToPhoneNumber',
   message: 'Must be a phone number in the E.164 form',
   properties: {
     ...byKind({ string: () => partOf(E164) }),
@@ -184,6 +186,7 @@ export const IsPhoneNumber = defineValidator({
  */
 export const IsIsoDate = defineValidator({
   fqn: 'leyyo.rule.IsIsoDate',
+  canonical: 'leyyo.rule.ToIsoDate',
   message: 'Must be a date as YYYY-MM-DD',
   // No samples: the `date` format says enough.
   properties: byKind({ string: () => partOf(ISO_DATE) }),
@@ -232,6 +235,7 @@ export const IsIsoDateTime = defineValidator<IsoDateTimeOptions | undefined>({
  */
 export const IsIban = defineValidator<IbanOptions | undefined>({
   fqn: 'leyyo.rule.IsIban',
+  canonical: 'leyyo.rule.ToIban',
   validate: (options) => {
     checkCountries('leyyo.rule.IsIban', options);
   },

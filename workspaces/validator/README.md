@@ -95,6 +95,26 @@ class ProductDto {
 - Texts: `src/assets/i18n/en.json` holds the message of every validator under `leyyo.rule.error`, by
   its name (`MinLength`), the key leyyo/core looks up for a broken rule (the leyyo `txt` rule).
 
+## Canonical forms and format values
+
+The format validators with a canonical form name the pipe that turns a value into it
+(`canonical` of their definition): `IsIban` → `ToIban` (no spaces, upper case), `IsUuid` →
+`ToUuid` (lower case), `IsPhoneNumber` → `ToPhoneNumber` (the separators taken out; a national
+form without `+` still fails), `IsIsoDate` → `ToIsoDate` (a `Date` or a date-time as its date in
+UTC), and the core's `Email` → `ToEmail` (trimmed, the domain in lower case).
+
+Values of the branded format types of `@leyyo/rule-types` are made in code the same way, with an
+object per format: `email`, `iban`, `phoneNumber`, `isoDate`, `uuid`.
+
+```ts
+import { iban } from '@leyyo/rule-validator';
+
+const value = iban.parse(' tr33 0006 1005 1978 6457 8413 26 '); // 'TR330006100519786457841326'
+iban.parse(text, { countries: ['TR'] }); // a ValidationError (422) when it does not pass
+iban.of('TR330006100519786457841326'); // in tests and constants: a developer error when wrong
+iban.is(value); // whether it already is one, in its canonical form
+```
+
 ## Coming from `@leyyo/validator-mfu`
 
 - `type/*` (`IsString`, `IsInteger`, ...) are gone: the field's type casts and checks.

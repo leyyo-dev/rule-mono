@@ -19,6 +19,13 @@ const EXTERNAL = [
   ['Port', 'validator', 'leyyo.core.Port', undefined, 'A port number, 1 to 65535 (`@leyyo/core`).'],
   ['Url', 'validator', 'leyyo.core.Url', 'UrlOptions | undefined', 'A URL (`@leyyo/core`).'],
   [
+    'ToEmail',
+    'pipe',
+    'leyyo.core.ToEmail',
+    undefined,
+    'An email address trimmed, its domain in lower case (`@leyyo/core`).',
+  ],
+  [
     'Pii',
     'pipe',
     'leyyo.core.Pii',
@@ -129,7 +136,7 @@ function jsdoc(text) {
 }
 
 function optionsOf(type, names) {
-  if (type === undefined) {
+  if (type === undefined || type === 'undefined') {
     return undefined;
   }
   const words = type.match(/[A-Za-z_]\w*/g) ?? [];

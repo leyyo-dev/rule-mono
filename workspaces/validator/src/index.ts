@@ -42,6 +42,8 @@ export {
   type IsoDateTimeOptions,
   type UuidOptions,
 } from './format.ts';
+export { ToIban, ToIsoDate, ToPhoneNumber, ToUuid } from './canonical.ts';
+export { email, iban, isoDate, phoneNumber, uuid } from './formats.ts';
 export { IsEmpty, NotEmpty } from './general.ts';
 export {
   BanKeysAny,

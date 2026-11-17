@@ -1010,14 +1010,53 @@ export interface ToCase<O extends CaseName> {
   readonly [ruleTag]?: { readonly fqn: 'leyyo.text.ToCase'; readonly options: O };
 }
 
+/**
+ * An email address trimmed, its domain in lower case (`@leyyo/core`). The pipe
+ * `leyyo.core.ToEmail`.
+ */
+export interface ToEmail {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.core.ToEmail' };
+}
+
+/**
+ * An IBAN in its electronic form: no spaces, upper case (`tr33 0006 1005` → `TR3300061005`). The
+ * pipe `leyyo.rule.ToIban`.
+ */
+export interface ToIban {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.ToIban' };
+}
+
+/**
+ * A date as `YYYY-MM-DD`: a `Date` and a date-time of ISO 8601 become their date in UTC
+ * (`2026-11-17T23:30:00-03:00` → `2026-11-18`); a text that is no date-time is only trimmed. The
+ * pipe `leyyo.rule.ToIsoDate`.
+ */
+export interface ToIsoDate {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.ToIsoDate' };
+}
+
 /** Sends the value as a JSON text in the answer. The pipe `leyyo.rule.ToJsonString`. */
 export interface ToJsonString {
   readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.ToJsonString' };
 }
 
+/**
+ * A phone number with its separators taken out (`+90 (555) 123-45-67` → `+905551234567`); a
+ * national form without `+` stays as it is and fails `IsPhoneNumber`. The pipe
+ * `leyyo.rule.ToPhoneNumber`.
+ */
+export interface ToPhoneNumber {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.ToPhoneNumber' };
+}
+
 /** Turns a text into a slug (`@leyyo/text-slug`). The pipe `leyyo.text.ToSlug`. */
 export interface ToSlug<O> {
   readonly [ruleTag]?: { readonly fqn: 'leyyo.text.ToSlug'; readonly options: O };
+}
+
+/** A UUID in lower case, without surrounding spaces. The pipe `leyyo.rule.ToUuid`. */
+export interface ToUuid {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.ToUuid' };
 }
 
 /**

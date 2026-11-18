@@ -15,6 +15,7 @@ const isCurrency = onText((t) => validator.isISO4217(t));
  */
 export const IsLocale = defineValidator({
   fqn: 'leyyo.rule.IsLocale',
+  primitive: 'string',
   message: 'Must be a locale',
   properties: samples({ string: () => ['en-US', 'tr-TR', 'de-DE'] }),
   check: (value) => (isLocale(value) ? undefined : {}),
@@ -27,6 +28,7 @@ export const IsLocale = defineValidator({
  */
 export const IsCountry = defineValidator<CountryOptions | undefined>({
   fqn: 'leyyo.rule.IsCountry',
+  primitive: 'string',
   validate: (options) => {
     checkOneOf('leyyo.rule.IsCountry', options?.alpha, 'alpha', [2, 3]);
   },
@@ -54,6 +56,7 @@ export const IsCountry = defineValidator<CountryOptions | undefined>({
  */
 export const IsCurrency = defineValidator({
   fqn: 'leyyo.rule.IsCurrency',
+  primitive: 'string',
   message: 'Must be a currency code',
   properties: {
     ...byKind({ string: () => ({ pattern: '^[A-Za-z]{3}$' }) }),

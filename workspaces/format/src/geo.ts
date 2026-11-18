@@ -20,6 +20,7 @@ function inRange(value: unknown, limit: 90 | 180): boolean {
 /** A point as one text, latitude then longitude: `41.0082,28.9784`, `(41.0082, 28.9784)`. */
 export const IsLatLong = defineValidator<LatLongOptions | undefined>({
   fqn: 'leyyo.rule.IsLatLong',
+  primitive: 'string',
   validate: (options) => {
     checkFlag('leyyo.rule.IsLatLong', options?.dms, 'dms');
   },

@@ -9,6 +9,7 @@ const hexColor = onText((t) => validator.isHexColor(t));
 /** A color in CSS hexadecimal form, with or without `#`: `#fff`, `#ffff`, `#a1b2c3`, `#a1b2c3d4`. */
 export const IsHexColor = defineValidator({
   fqn: 'leyyo.rule.IsHexColor',
+  primitive: 'string',
   message: 'Must be a hexadecimal color',
   properties: {
     ...byKind({
@@ -24,6 +25,7 @@ export const IsHexColor = defineValidator({
 /** A color in CSS `rgb(...)` or `rgba(...)` form: `rgb(255,0,0)`, `rgba(255,0,0,0.5)`. */
 export const IsRgbColor = defineValidator<RgbColorOptions | undefined>({
   fqn: 'leyyo.rule.IsRgbColor',
+  primitive: 'string',
   validate: (options) => {
     checkFlag('leyyo.rule.IsRgbColor', options?.percent, 'percent');
     checkFlag('leyyo.rule.IsRgbColor', options?.spaces, 'spaces');

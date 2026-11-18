@@ -87,6 +87,7 @@ function checkFlags(rule: string, options: object | undefined, names: readonly s
  */
 export const IsHash = defineValidator<HashOptions>({
   fqn: 'leyyo.rule.IsHash',
+  primitive: 'string',
   validate: (options) => {
     const rule = 'leyyo.rule.IsHash';
     if (!(HashAlgorithmItems as readonly unknown[]).includes(options.algorithm)) {
@@ -105,6 +106,7 @@ export const IsHash = defineValidator<HashOptions>({
 /** A MongoDB ObjectId: 24 hexadecimal digits, either case. */
 export const IsMongoId = defineValidator({
   fqn: 'leyyo.rule.IsMongoId',
+  primitive: 'string',
   message: 'Must be a MongoDB ObjectId',
   properties: {
     ...byKind({ string: () => ({ pattern: '^[0-9a-fA-F]{24}$' }) }),
@@ -116,6 +118,7 @@ export const IsMongoId = defineValidator({
 /** A version of Semantic Versioning 2.0: `1.2.3`, `1.0.0-beta.1+build.5`; no `v` in front. */
 export const IsSemVer = defineValidator({
   fqn: 'leyyo.rule.IsSemVer',
+  primitive: 'string',
   message: 'Must be a semantic version',
   properties: samples({ string: () => ['1.2.3', '2.0.0-beta.1'] }),
   check: (value) => (semVer(value) ? undefined : {}),
@@ -128,6 +131,7 @@ export const IsSemVer = defineValidator({
  */
 export const IsMimeType = defineValidator({
   fqn: 'leyyo.rule.IsMimeType',
+  primitive: 'string',
   message: 'Must be a MIME type',
   properties: samples({ string: () => ['application/json', 'image/png'] }),
   check: (value) => (mimeType(value) ? undefined : {}),
@@ -139,6 +143,7 @@ export const IsMimeType = defineValidator({
  */
 export const IsIsrc = defineValidator({
   fqn: 'leyyo.rule.IsIsrc',
+  primitive: 'string',
   message: 'Must be an ISRC',
   properties: samples({ string: () => ['USRC17607839', 'GBAYE0601498'] }),
   check: (value) => (isrc(value) ? undefined : {}),
@@ -147,6 +152,7 @@ export const IsIsrc = defineValidator({
 /** An International Standard Serial Number with a right check character: `0378-5955`, `2049-3630`. */
 export const IsIssn = defineValidator<IssnOptions | undefined>({
   fqn: 'leyyo.rule.IsIssn',
+  primitive: 'string',
   validate: (options) => {
     checkFlags('leyyo.rule.IsIssn', options, ['requireHyphen', 'caseSensitive']);
   },
@@ -169,6 +175,7 @@ export const IsIssn = defineValidator<IssnOptions | undefined>({
  */
 export const IsImei = defineValidator<ImeiOptions | undefined>({
   fqn: 'leyyo.rule.IsImei',
+  primitive: 'string',
   validate: (options) => {
     checkFlags('leyyo.rule.IsImei', options, ['allowHyphens']);
   },
@@ -194,6 +201,7 @@ export const IsImei = defineValidator<ImeiOptions | undefined>({
  */
 export const IsBic = defineValidator({
   fqn: 'leyyo.rule.IsBic',
+  primitive: 'string',
   message: 'Must be a BIC',
   properties: {
     ...byKind({
@@ -211,6 +219,7 @@ export const IsBic = defineValidator({
  */
 export const IsPassportNumber = defineValidator<PassportOptions>({
   fqn: 'leyyo.rule.IsPassportNumber',
+  primitive: 'string',
   validate: (options) => {
     if (!PASSPORT_COUNTRIES.includes(options.country)) {
       failOption(
@@ -238,6 +247,7 @@ export const IsPassportNumber = defineValidator<PassportOptions>({
  */
 export const IsFqdn = defineValidator<FqdnOptions | undefined>({
   fqn: 'leyyo.rule.IsFqdn',
+  primitive: 'string',
   validate: (options) => {
     checkFlags('leyyo.rule.IsFqdn', options, [
       'requireTld',
@@ -267,6 +277,7 @@ export const IsFqdn = defineValidator<FqdnOptions | undefined>({
  */
 export const IsMacAddress = defineValidator<MacOptions | undefined>({
   fqn: 'leyyo.rule.IsMacAddress',
+  primitive: 'string',
   validate: (options) => {
     checkOneOf('leyyo.rule.IsMacAddress', options?.delimiter, 'delimiter', [':', '-']);
   },

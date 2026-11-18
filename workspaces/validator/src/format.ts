@@ -130,6 +130,7 @@ const ISO_TIME = z.iso.time();
  */
 export const IsUuid = defineValidator<UuidOptions | undefined>({
   fqn: 'leyyo.rule.IsUuid',
+  primitive: 'string',
   canonical: 'leyyo.rule.ToUuid',
   validate: (options) => {
     checkUuidVersion('leyyo.rule.IsUuid', options);
@@ -152,6 +153,7 @@ export const IsUuid = defineValidator<UuidOptions | undefined>({
  */
 export const IsIp = defineValidator<IpOptions | undefined>({
   fqn: 'leyyo.rule.IsIp',
+  primitive: 'string',
   validate: (options) => {
     checkIpVersion('leyyo.rule.IsIp', options);
   },
@@ -170,6 +172,7 @@ export const IsIp = defineValidator<IpOptions | undefined>({
  */
 export const IsPhoneNumber = defineValidator({
   fqn: 'leyyo.rule.IsPhoneNumber',
+  primitive: 'string',
   canonical: 'leyyo.rule.ToPhoneNumber',
   message: 'Must be a phone number in the E.164 form',
   properties: {
@@ -186,6 +189,7 @@ export const IsPhoneNumber = defineValidator({
  */
 export const IsIsoDate = defineValidator({
   fqn: 'leyyo.rule.IsIsoDate',
+  primitive: 'string',
   canonical: 'leyyo.rule.ToIsoDate',
   message: 'Must be a date as YYYY-MM-DD',
   // No samples: the `date` format says enough.
@@ -200,6 +204,7 @@ export const IsIsoDate = defineValidator({
  */
 export const IsIsoTime = defineValidator({
   fqn: 'leyyo.rule.IsIsoTime',
+  primitive: 'string',
   message: 'Must be a time as HH:MM:SS',
   properties: {
     ...byKind({ string: () => partOf(ISO_TIME) }),
@@ -217,6 +222,7 @@ export const IsIsoTime = defineValidator({
  */
 export const IsIsoDateTime = defineValidator<IsoDateTimeOptions | undefined>({
   fqn: 'leyyo.rule.IsIsoDateTime',
+  primitive: 'string',
   validate: (options) => {
     checkOffset('leyyo.rule.IsIsoDateTime', options);
   },
@@ -235,6 +241,7 @@ export const IsIsoDateTime = defineValidator<IsoDateTimeOptions | undefined>({
  */
 export const IsIban = defineValidator<IbanOptions | undefined>({
   fqn: 'leyyo.rule.IsIban',
+  primitive: 'string',
   canonical: 'leyyo.rule.ToIban',
   validate: (options) => {
     checkCountries('leyyo.rule.IsIban', options);
@@ -267,6 +274,7 @@ export const IsIban = defineValidator<IbanOptions | undefined>({
  */
 export const IsCardNumber = defineValidator({
   fqn: 'leyyo.rule.IsCardNumber',
+  primitive: 'string',
   message: 'Must be a card number',
   properties: {
     ...byKind({ string: () => ({ pattern: '^\\d{12,19}$' }) }),

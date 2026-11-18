@@ -143,6 +143,7 @@ export const IsUppercase = defineValidator({
 /** The digits 0 to 9 only, at least one; no sign, no separator (`007` passes). */
 export const IsDigits = defineValidator({
   fqn: 'leyyo.rule.IsDigits',
+  primitive: 'string',
   message: 'Must contain only digits',
   properties: {
     ...byKind({ string: () => ({ pattern: '^[0-9]+$' }) }),
@@ -157,6 +158,7 @@ export const IsDigits = defineValidator({
  */
 export const IsDecimal = defineValidator<DecimalOptions | undefined>({
   fqn: 'leyyo.rule.IsDecimal',
+  primitive: 'string',
   validate: (options) => {
     const rule = 'leyyo.rule.IsDecimal';
     checkCount(rule, options?.maxDecimals, 'maxDecimals');

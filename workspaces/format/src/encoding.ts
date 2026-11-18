@@ -76,6 +76,7 @@ export const IsBase64 = defineValidator<Base64Options | undefined>({
  */
 export const IsHexadecimal = defineValidator({
   fqn: 'leyyo.rule.IsHexadecimal',
+  primitive: 'string',
   message: 'Must be hexadecimal',
   properties: {
     ...byKind({ string: () => partOf(HEX) }),
@@ -90,6 +91,7 @@ export const IsHexadecimal = defineValidator({
  */
 export const IsDataUri = defineValidator({
   fqn: 'leyyo.rule.IsDataUri',
+  primitive: 'string',
   message: 'Must be a data URI',
   properties: samples({ string: () => ['data:text/plain;base64,aGVsbG8=', 'data:,Hello'] }),
   check: (value) => (dataUri(value) ? undefined : {}),

@@ -82,3 +82,16 @@ Found while writing `docs/use-cases.md`; the code is right, the docs follow it.
   become items of the one `ValidationError` with their paths, and the JSON Schema comes from the
   library when it gives one. The API is not decided; `@leyyo/rule-zod` stays for zod's texts and
   its one copy.
+
+## From the validator inventory (user, 2026-11-20)
+
+- [15][mid] Give the validators of the format types `Base32`, `Base58` and `Base64`
+  (`format/src/encoding.ts`) their `primitive`: used as a type (`Base64` of `@leyyo/rule-types`)
+  `formatOf` throws `leyyo.core.format.no-primitive` (read from the code, not run); the tag form
+  `string & leyyo.IsBase64` works.
+- [16][low] Give `IsTrimmed` a text per side (`validator/src/string.ts` near 225,
+  `validator/src/assets/i18n/en.json` near 33): with its default side `'both'` it says "Must have no
+  white space at the both".
+- [17][low] Write the JSDoc example of `RequiresAny` with the array option,
+  `@RequiresAny(['email', 'phone'])`, not `@RequiresAny('email', 'phone')`
+  (`validator/src/list.ts` near 176, `types/src/tags.ts` near 931).

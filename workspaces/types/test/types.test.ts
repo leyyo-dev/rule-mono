@@ -28,6 +28,18 @@ describe('[3.1] branded formats', () => {
     expectTypeOf<Email>().not.toExtend<Iban>();
     expectTypeOf<Iban>().not.toExtend<Email>();
   });
+
+  test('[3.1.4] a field of a format type takes only a checked value, its tag any text (site validators)', () => {
+    // leyyo-sample-start: rule#1
+    interface PersonDto {
+      email: Email;
+      emailAsSent: string & leyyo.Email;
+    }
+    // leyyo-sample-end
+    expectTypeOf<string>().not.toExtend<PersonDto['email']>();
+    expectTypeOf<string>().toExtend<PersonDto['emailAsSent']>();
+    expectTypeOf<PersonDto['email']>().toExtend<string>();
+  });
 });
 
 describe('[3.2] constraining formats and tags', () => {
@@ -39,6 +51,16 @@ describe('[3.2] constraining formats and tags', () => {
   test('[3.2.2] tags constrain without branding', () => {
     expectTypeOf<'abc'>().toExtend<string & leyyo.Trim & leyyo.MaxLength<200>>();
     expectTypeOf<5>().toExtend<number & leyyo.Min<1> & leyyo.Max<10>>();
+  });
+
+  test('[3.2.3] a tag with an option constrains a text without branding it (site validators)', () => {
+    // leyyo-sample-start: rule#2
+    interface BikeModelDto {
+      name: string & leyyo.MaxLength<200>;
+    }
+    // leyyo-sample-end
+    expectTypeOf<string>().toExtend<BikeModelDto['name']>();
+    expectTypeOf<BikeModelDto['name']>().toExtend<string>();
   });
 });
 

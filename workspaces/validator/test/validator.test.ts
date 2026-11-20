@@ -669,6 +669,20 @@ describe('[1.10] json schema', () => {
     testMatch.same(parseInput<Tags>({ tags: ['abc', 'abcd'] }, Tags).tags, ['abc', 'abcd']);
     assert.throws(() => parseInput({ tags: ['abc', 'ab'] }, Tags), ValidationError);
   });
+
+  test('[1.10.6] a decorator on a field checks the input and gives its keyword (site validators)', () => {
+    // leyyo-sample-start: rule#3
+    class BikeModelDto {
+      @Field('string') @MaxLength(200) name!: string;
+    }
+    // leyyo-sample-end
+    assert.equal(
+      parseInput<BikeModelDto>({ name: 'a'.repeat(200) }, BikeModelDto).name.length,
+      200,
+    );
+    assert.throws(() => parseInput({ name: 'a'.repeat(201) }, BikeModelDto), ValidationError);
+    testMatch.same(part(MaxLength(200), 'string'), { maxLength: 200 });
+  });
 });
 
 describe('[1.11] texts', () => {

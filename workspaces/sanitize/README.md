@@ -20,6 +20,18 @@
 <!-- banner:end -->
 <!-- prettier-ignore-end -->
 
+🟩 leyyo
+🟩 rule
+🟩 pipe
+🟩 sanitize
+🟩 xss
+🟩 nosql-injection
+
+🟦 typescript
+
+🟥 x-be-component
+🟥 x-mr-child
+
 # @leyyo/rule-sanitize
 
 Input sanitizing of Leyyo: HTML cleaned by an allow list, and inputs with MongoDB operators or

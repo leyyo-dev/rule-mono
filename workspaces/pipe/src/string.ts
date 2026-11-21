@@ -1,4 +1,4 @@
-import { definePipe } from '@leyyo/core';
+import { definePipe, languageTags } from '@leyyo/core';
 import { checkCount, checkText, failOption, TrimSideItems, type TrimSide } from '@leyyo/rule';
 import type {
   ExtractOptions,
@@ -54,14 +54,8 @@ function checkLocale(rule: string, locale: unknown): void {
   if (locale === undefined) {
     return;
   }
-  let isValid = typeof locale === 'string' && locale !== '';
-  if (isValid) {
-    try {
-      Intl.getCanonicalLocales(locale as string);
-    } catch {
-      isValid = false;
-    }
-  }
+  const isValid =
+    typeof locale === 'string' && locale !== '' && languageTags.canonical(locale) !== undefined;
   if (!isValid) {
     failOption(rule, 'value', "a BCP 47 language tag, e.g. 'tr'");
   }

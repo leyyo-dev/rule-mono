@@ -46,7 +46,7 @@ npm install @leyyo/rule-validator @leyyo/rule @leyyo/rule-zod @leyyo/util-date @
 import { Field } from '@leyyo/core';
 import { Between, IsIn, MinLength, NotEmpty } from '@leyyo/rule-validator';
 
-class ProductDto {
+class BikeDto {
   @Field('text') @NotEmpty() @MinLength(2) name!: string;
   @Field('integer') @Between({ min: 1, max: 99 }) quantity!: number;
   @Field('text') @IsIn(['tr', 'en']) language!: string;

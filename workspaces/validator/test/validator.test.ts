@@ -1,7 +1,17 @@
 import { afterEach, describe, test, vi } from 'vitest';
 import { strict as assert } from 'node:assert';
 import { testMatch } from '@leyyo/core/testing';
-import { DeveloperError, Field, parseInput, registry, ruleOf, ValidationError } from '@leyyo/core';
+import {
+  DeveloperError,
+  Field,
+  parseInput,
+  Pii,
+  redact,
+  registry,
+  ruleOf,
+  transform,
+  ValidationError,
+} from '@leyyo/core';
 import {
   After,
   BanKeysAny,
@@ -868,5 +878,37 @@ describe('[1.15] object validators on a class', () => {
     }
     testMatch.same(parseInput<Payment>({ card: '4' }, Payment).card, '4');
     assert.throws(() => parseInput({ card: '4', iban: 'TR' }, Payment), ValidationError);
+  });
+});
+
+describe('[1.16] masks of personal data', () => {
+  test('[1.16.1] a phone, an IBAN and a card number keep only what a reader needs in the log', () => {
+    class SupplierDto {
+      @Field('leyyo.rule.IsPhoneNumber') @Pii() phone!: string;
+      @Field('leyyo.rule.IsIban') @Pii() iban!: string;
+      @Field('leyyo.core.PlainText') @IsCardNumber() @Pii() card!: string;
+      @Field('leyyo.rule.IsIban') @Pii({ mask: 'none' }) shownIban!: string;
+      @Field('leyyo.core.PlainText') @IsCardNumber() backupCard!: string;
+    }
+    const supplier = parseInput<SupplierDto>(
+      {
+        phone: '+442079460321',
+        iban: 'GB82 WEST 1234 5698 7654 32',
+        card: '4111111111111111',
+        shownIban: 'GB82WEST12345698765432',
+        backupCard: '5555555555554444',
+      },
+      SupplierDto,
+    );
+    testMatch.like(redact(supplier), {
+      phone: '*********0321',
+      iban: 'GB****************5432',
+      card: '************1111',
+      // Kept on purpose with mask: 'none'; masked by its validator without @Pii.
+      shownIban: 'GB82WEST12345698765432',
+      backupCard: '************4444',
+    });
+    // The answer keeps them: the record is the caller's own.
+    testMatch.like(transform(supplier, 'response'), { phone: '+442079460321' });
   });
 });

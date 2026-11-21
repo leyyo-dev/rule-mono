@@ -1,4 +1,4 @@
-import { defineValidator } from '@leyyo/core';
+import { defineValidator, piiMasker } from '@leyyo/core';
 import { z, zodPasses as passes, zodSchemaPart as partOf, zodTest } from '@leyyo/rule-zod';
 import { byKind, failOption, samples } from '@leyyo/rule';
 import type { IbanOptions, IpOptions, IsoDateTimeOptions, UuidOptions } from '@leyyo/rule-types';
@@ -174,6 +174,8 @@ export const IsPhoneNumber = defineValidator({
   fqn: 'leyyo.rule.IsPhoneNumber',
   primitive: 'string',
   canonical: 'leyyo.rule.ToPhoneNumber',
+  // As personal data (`@Pii()`): the last four digits stay, `*********0123`.
+  mask: (value) => piiMasker.last(value),
   message: 'Must be a phone number in the E.164 form',
   properties: {
     ...byKind({ string: () => partOf(E164) }),
@@ -243,6 +245,8 @@ export const IsIban = defineValidator<IbanOptions | undefined>({
   fqn: 'leyyo.rule.IsIban',
   primitive: 'string',
   canonical: 'leyyo.rule.ToIban',
+  // As personal data (`@Pii()`): the country and the last four characters stay, `TR**…1326`.
+  mask: (value) => piiMasker.ends(value, 2, 4),
   validate: (options) => {
     checkCountries('leyyo.rule.IsIban', options);
   },
@@ -270,11 +274,14 @@ export const IsIban = defineValidator<IbanOptions | undefined>({
 
 /**
  * A payment card number: 12 to 19 digits without spaces, with a right last digit (Luhn). It says
- * nothing about whether the card exists; never log the value (`@Secret` or `@Pii`).
+ * nothing about whether the card exists. Never log the value: mark the field `@Pii()`, which masks
+ * it to its last four digits (`************1111`, as PCI DSS allows), or `@Secret()`.
+ * @see PCI DSS 3.4
  */
 export const IsCardNumber = defineValidator({
   fqn: 'leyyo.rule.IsCardNumber',
   primitive: 'string',
+  mask: (value) => piiMasker.last(value),
   message: 'Must be a card number',
   properties: {
     ...byKind({ string: () => ({ pattern: '^\\d{12,19}$' }) }),

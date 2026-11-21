@@ -59,7 +59,7 @@ export interface CreateOrderDto {
   `WebUrl`, `CountryCode`, `IpAddress`, ...
 - Names never equal a global of JavaScript, TypeScript or the DOM (`WebUrl`, not `Url`;
   `MediaType`, not `MimeType`; `LocaleTag`, not `Locale`); a test checks it.
-- An own format: `type TaxNumber = Format<'com.acme.IsTaxNumber'>`.
+- An own format: `type TaxNumber = Format<'velo.IsTaxNumber'>`.
 
 ## Rule tags
 

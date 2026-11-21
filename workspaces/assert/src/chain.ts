@@ -144,7 +144,7 @@ export class AssertChain<T = unknown> extends AssertRules {
   /**
    * The value is of `type`: any type expression `@Field` takes, a built-in (`integer`,
    * `List<text>`), a literal or enum by its FQN or unique short name, or a DTO by its FQN,
-   * without importing it (`com.acme.OrderStatus`, `com.acme.Page<com.acme.OrderDto>`), or the
+   * without importing it (`velo.OrderStatus`, `velo.Page<velo.OrderDto>`), or the
    * class itself. A type with a DTO runs the
    * whole input pipeline of leyyo/core (pipes, casts of JSON values, validators, nested DTOs) and
    * reports every problem; any other type is checked as it is, nothing converted (`'12'` is not

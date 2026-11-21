@@ -249,7 +249,7 @@ compiler transform and has its own error type.
 import { assert } from '@leyyo/rule-assert';
 
 const limit = assert(query.limit, 'limit').integer().between({ min: 1, max: 100 }).value;
-const order = assert(body, 'order').type<OrderDto>('com.acme.OrderDto').value; // full pipeline
+const order = assert(body, 'order').type<OrderDto>('velo.OrderDto').value; // full pipeline
 assert(tags, 'tags')
   .array()
   .each((i) => i.text().minLength(2));

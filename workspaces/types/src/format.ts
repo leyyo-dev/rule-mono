@@ -10,7 +10,7 @@ import type { format, formatOptions } from './symbols.ts';
  * Only a format with a canonical form is branded; one that only constrains a value is a
  * {@link Constrained} type.
  * @example
- * type TaxNumber = Format<'com.acme.IsTaxNumber'>;
+ * type TaxNumber = Format<'velo.IsTaxNumber'>;
  */
 export type Format<F extends string, O = undefined, P = string> = P & {
   readonly [format]: F;

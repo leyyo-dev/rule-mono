@@ -45,8 +45,8 @@ npm install @leyyo/rule-assert @leyyo/rule-format @leyyo/rule-validator @leyyo/r
 import { assert } from '@leyyo/rule-assert';
 
 const limit = assert(query.limit, 'limit').integer().between({ min: 1, max: 100 }).value;
-const status = assert(input.status, 'status').type<OrderStatus>('com.acme.OrderStatus').value;
-const order = assert(body, 'order').type<OrderDto>('com.acme.OrderDto').value;
+const status = assert(input.status, 'status').type<OrderStatus>('velo.OrderStatus').value;
+const order = assert(body, 'order').type<OrderDto>('velo.OrderDto').value;
 assert(tags, 'tags')
   .array()
   .each((i) => i.text().minLength(2));
@@ -62,7 +62,7 @@ assert(id, 'id').oneOf(
 - Type steps: `text()`, `integer()`, `number()`, `boolean()`, `bigint()`, `date()`,
   `array(item?)`, `object()`, `function()`, `class()` and `type(expr)`. `type` takes every type
   expression `@Field` takes: built-ins, a literal or enum by its FQN or unique short name, a DTO
-  by its FQN or its class, generics (`com.acme.Page<com.acme.OrderDto>`). Nothing is imported;
+  by its FQN or its class, generics (`velo.Page<velo.OrderDto>`). Nothing is imported;
   the module that defines the type must be loaded.
 - A type that holds a DTO runs the whole input pipeline of `@leyyo/core`: pipes, casts of JSON
   values, validators, `@ValidateIf`, groups (`type(OrderDto, { groups: ['create'] })`) and nested

@@ -30,14 +30,14 @@ const EXTERNAL = [
     'pipe',
     'leyyo.core.Pii',
     "{ readonly mask?: 'type' | 'full' | 'partial' | 'remove' } | undefined",
-    'Masks personal data in logs and answers (`@leyyo/core`).',
+    'Masks personal data in logs and error params, by the mask of its type or validator (`@leyyo/core`); answers keep it.',
   ],
   [
     'Secret',
     'pipe',
     'leyyo.core.Secret',
     '{ readonly clearEnv?: boolean } | undefined',
-    'A secret of a config, never logged (`@leyyo/core`).',
+    'A secret: masked in logs and error params, never sent in answers (`@leyyo/core`).',
   ],
   [
     'Strict',

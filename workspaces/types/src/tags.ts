@@ -894,7 +894,10 @@ export interface PadStart<O extends PadOptions> {
   readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.PadStart'; readonly options: O };
 }
 
-/** Masks personal data in logs and answers (`@leyyo/core`). The pipe `leyyo.core.Pii`. */
+/**
+ * Masks personal data in logs and error params, by the mask of its type or validator
+ * (`@leyyo/core`); answers keep it. The pipe `leyyo.core.Pii`.
+ */
 export interface Pii<
   O extends { readonly mask?: 'type' | 'full' | 'partial' | 'remove' } | undefined = undefined,
 > {
@@ -959,7 +962,10 @@ export interface SanitizeHtml<O extends SanitizeHtmlOptions | undefined = undefi
   readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.SanitizeHtml'; readonly options: O };
 }
 
-/** A secret of a config, never logged (`@leyyo/core`). The pipe `leyyo.core.Secret`. */
+/**
+ * A secret: masked in logs and error params, never sent in answers (`@leyyo/core`). The pipe
+ * `leyyo.core.Secret`.
+ */
 export interface Secret<O extends { readonly clearEnv?: boolean } | undefined = undefined> {
   readonly [ruleTag]?: { readonly fqn: 'leyyo.core.Secret'; readonly options: O };
 }

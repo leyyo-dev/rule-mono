@@ -10,7 +10,7 @@ import type { secret, serverSet } from './symbols.ts';
 export type ServerSet<T> = T & { readonly [serverSet]?: true };
 
 /**
- * A secret field: masked in logs and answers. The mark is optional: a `T` fits it. The same as
+ * A secret field: masked in logs and error params, never sent in answers. The mark is optional: a `T` fits it. The same as
  * `@Secret()` of `@leyyo/core` on a field.
  */
 export type Secret<T> = T & { readonly [secret]?: true };

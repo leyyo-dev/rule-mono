@@ -82,7 +82,7 @@ The tags are generated from the definitions of the rules by `commands/rule-types
 
 - `ServerSet<T>`: a field the server sets (`id`, `createdAt`); its input value is ignored and it
   is read-only in documents. `@ServerSet()` of `@leyyo/core` is the same on a class field.
-- `Secret<T>`: masked in logs and answers, like `@Secret()`.
+- `Secret<T>`: masked in logs and error params, never sent in answers, like `@Secret()`.
 - `interface X extends leyyo.Strict` refuses the input fields it does not declare,
   `leyyo.AllowExtraProperties` keeps them; without either the application's `INPUT_EXTRA` decides
   (dropped with a log by default).

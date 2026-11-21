@@ -104,3 +104,14 @@ Found while writing `docs/use-cases.md`; the code is right, the docs follow it.
   project writes its own `defineValidator` with `targets: ['field', 'class']`. With their tags in
   `@leyyo/rule-types` for the interface form, their JSON Schema part, and a card on the site's
   validator page (card 60 says leyyo has none).
+
+## Masks of personal data (user, 2026-11-21)
+
+- [19][hot] Give the validators of personal data their `mask` (`ValidatorSpec.mask` of `@leyyo/core`,
+  built 2026-11-21 in common-mono, with `piiMasker`): `IsPhoneNumber` → `piiMasker.last(value)`
+  (`*********0000`), `IsIban` → `piiMasker.ends(value, 2, 4)` (`GB****************5432`),
+  `IsCardNumber` → `piiMasker.last(value)` (`************4242`); with a test per mask through
+  `redact` of a DTO with `@Pii()`.
+  - Waits for `@leyyo/core` with `mask` on Verdaccio; rule-mono resolves `@leyyo/core` 2.0.16 now.
+  - Then decide whether a field with such a validator is masked in logs also without `@Pii`
+    (`IsCardNumber` today only says "never log the value" in its JSDoc).

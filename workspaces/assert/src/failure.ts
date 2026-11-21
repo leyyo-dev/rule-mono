@@ -34,12 +34,31 @@ export type AssertErrorHandler = (error: ValidationError, failure: AssertFailure
 
 /** One problem of a failed step: a value of a wrong type or a broken rule. */
 export type AssertProblem = TypeMismatchError | RuleViolationError;
-
 /** The handler set with `assert.onError`, and the errors of a failed step. */
-class AssertFailures {
+export interface AssertFailures {
+  /** Sets the handler once; a second call is a mistake in the setup. */
+  set(handler: AssertErrorHandler): void;
+  /** Removes the handler; for tests only. */
+  reset(): void;
+  /**
+   * The error of a failed step of a throwing chain, after the handler had its chance to throw its
+   * own. A handler that throws something other than a leyyo error made a mistake.
+   */
+  toError(problems: readonly AssertProblem[], failure: AssertFailure): BaseError;
+  /**
+   * The developer error of a failed step of `assert.dev`; leyyo's error is its cause. It is made
+   * with its constructor, not `from`, so it takes no `$status` of the cause.
+   */
+  toDeveloperError(
+    key: string,
+    problems: readonly AssertProblem[],
+    failure: AssertFailure,
+  ): DeveloperError;
+}
+
+class AssertFailuresImpl implements AssertFailures {
   private _handler: AssertErrorHandler | undefined;
 
-  /** Sets the handler once; a second call is a mistake in the setup. */
   set(handler: AssertErrorHandler): void {
     if (typeof handler !== 'function') {
       throw new DeveloperError('leyyo.rule.assert.invalid-handler', {
@@ -57,15 +76,10 @@ class AssertFailures {
     this._handler = handler;
   }
 
-  /** Removes the handler; for tests only. */
   reset(): void {
     this._handler = undefined;
   }
 
-  /**
-   * The error of a failed step of a throwing chain, after the handler had its chance to throw its
-   * own. A handler that throws something other than a leyyo error made a mistake.
-   */
   toError(problems: readonly AssertProblem[], failure: AssertFailure): BaseError {
     const error = ValidationError.of(
       problems,
@@ -88,10 +102,6 @@ class AssertFailures {
     return error;
   }
 
-  /**
-   * The developer error of a failed step of `assert.dev`; leyyo's error is its cause. It is made
-   * with its constructor, not `from`, so it takes no `$status` of the cause.
-   */
   toDeveloperError(
     key: string,
     problems: readonly AssertProblem[],
@@ -114,7 +124,7 @@ class AssertFailures {
 }
 
 /** The failures of every chain of the process. */
-export const assertFailures = new AssertFailures();
+export const assertFailures: AssertFailures = new AssertFailuresImpl();
 
 /** What failed in `problems`: the first one decides the kind, the rule and the params. */
 export function failureOf(

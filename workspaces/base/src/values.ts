@@ -1,15 +1,6 @@
 // The comparison every rule package uses, so pipes and validators agree on what is equal.
 import { collection, type EqualOptions } from '@leyyo/util-collection';
 
-/** Whether a value is a plain object (`{}` or `Object.create(null)`), not an array, map or class. */
-export function isPlainObject(value: unknown): value is Readonly<Record<string, unknown>> {
-  if (typeof value !== 'object' || value === null) {
-    return false;
-  }
-  const proto: unknown = Object.getPrototypeOf(value);
-  return proto === Object.prototype || proto === null;
-}
-
 /**
  * How rule-mono compares with `collection.isEqual`: `5` equals `5n`, class instances (and boxed
  * primitives, typed arrays) only themselves, and an invalid date only itself.

@@ -17,7 +17,6 @@ import {
   firstOfEqual,
   isEqual,
   isJsonValue,
-  isPlainObject,
   samples,
   TrimSideItems,
 } from '@leyyo/rule';
@@ -162,13 +161,6 @@ describe('[6.4] values', () => {
 
   test('[6.4.2] firstOfEqual marks the first of equal values', () => {
     testMatch.same(firstOfEqual([1, 1n, { a: 1 }, { a: 1 }, 2]), [true, false, true, false, true]);
-  });
-
-  test('[6.4.3] isPlainObject takes {} and null-prototype objects only', () => {
-    assert.equal(isPlainObject({}), true);
-    assert.equal(isPlainObject(Object.create(null)), true);
-    assert.equal(isPlainObject([]), false);
-    assert.equal(isPlainObject(new Map()), false);
   });
 
   test('[6.4.4] isJsonValue takes what JSON writes as it is', () => {

@@ -1,12 +1,5 @@
-import { definePipe } from '@leyyo/core';
-import {
-  checkCount,
-  checkList,
-  checkText,
-  firstOfEqual,
-  isEqual,
-  isPlainObject,
-} from '@leyyo/rule';
+import { definePipe, isPlainObject } from '@leyyo/core';
+import { checkCount, checkList, checkText, firstOfEqual, isEqual } from '@leyyo/rule';
 import type { SortOptions, UniqueOptions } from '@leyyo/rule-types';
 
 /** Changes an array; a set comes back as a set; any other value stays as it is. */

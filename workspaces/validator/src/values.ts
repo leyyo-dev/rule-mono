@@ -1,4 +1,5 @@
-import { isEqual, isPlainObject } from '@leyyo/rule';
+import { isPlainObject } from '@leyyo/core';
+import { isEqual } from '@leyyo/rule';
 
 /** Breaks of a line: `\r\n`, `\r` or `\n`. */
 const LINE_BREAK = /\r\n|\r|\n/;

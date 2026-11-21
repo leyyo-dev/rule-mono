@@ -1,4 +1,4 @@
-// samet-define:literal
+// leyyo-define:literal
 const ITEMS = ['hex', 'base64', 'base64url'] as const;
 /** How a hash is written. */
 export type HashEncoding = (typeof ITEMS)[number];

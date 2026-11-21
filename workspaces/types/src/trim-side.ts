@@ -1,4 +1,4 @@
-// samet-define:literal
+// leyyo-define:literal
 const ITEMS = ['start', 'end', 'both'] as const;
 /** Which ends of a text `@IsTrimmed` checks and `@Trim` trims; `both` by default. */
 export type TrimSide = (typeof ITEMS)[number];

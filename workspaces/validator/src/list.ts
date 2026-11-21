@@ -174,7 +174,7 @@ export const NotContainEvery = defineValidator<readonly unknown[]>({
 
 /**
  * A plain object (or map) with at least one of `names` among its keys; on a class it checks the
- * DTO itself: `@RequiresAny('email', 'phone')`.
+ * DTO itself: `@RequiresAny(['email', 'phone'])`.
  */
 export const RequiresAny = defineValidator<readonly string[]>({
   fqn: 'leyyo.rule.RequiresAny',

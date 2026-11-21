@@ -31,7 +31,7 @@ export function keysOf(value: unknown): readonly unknown[] | undefined {
   if (value instanceof Map) {
     return [...(value as Map<unknown, unknown>).keys()];
   }
-  // A plain object, or a DTO when the rule is on its class (`@RequiresAny('email', 'phone')`): a
+  // A plain object, or a DTO when the rule is on its class (`@RequiresAny(['email', 'phone'])`): a
   // key whose value is `undefined` is not there, as in JSON; a DTO has every field as a key.
   if (isPlainObject(value) || isDtoValue(value)) {
     const record = value as Readonly<Record<string, unknown>>;

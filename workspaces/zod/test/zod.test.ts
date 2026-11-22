@@ -24,14 +24,14 @@ afterEach(() => {
 
 guardSuite(3, '@leyyo/rule-zod', () => import('@leyyo/rule-zod'));
 
-describe('[3.2] parse', () => {
+describe('parse', () => {
   const User = z.object({
     name: z.string().min(2),
     age: z.number().int().max(150),
     tags: z.array(z.enum(['a', 'b'])),
   });
 
-  test('[3.2.1] gives the parsed value back', () => {
+  test('[rule-t200] gives the parsed value back', () => {
     testMatch.same(validator.parse(User, { name: 'Ada', age: 36, tags: ['a'] }), {
       name: 'Ada',
       age: 36,
@@ -39,7 +39,7 @@ describe('[3.2] parse', () => {
     });
   });
 
-  test('[3.2.2] one RuleViolationError per issue, with the path and the rule, not the value', () => {
+  test('[rule-t201] one RuleViolationError per issue, with the path and the rule, not the value', () => {
     const error = failure(() =>
       validator.parse(User, { name: 'X', age: 'secret-value', tags: ['a', 'c'] }),
     );
@@ -69,15 +69,15 @@ describe('[3.2] parse', () => {
     assert.ok(error.items[0] instanceof UnprocessableContentError);
   });
 
-  test('[3.2.3] parseAsync runs async refinements', async () => {
+  test('[rule-t202] parseAsync runs async refinements', async () => {
     const Even = z.number().refine((n) => Promise.resolve(n % 2 === 0), 'Must be even');
     assert.equal(await validator.parseAsync(Even, 4), 4);
     await assert.rejects(validator.parseAsync(Even, 3), ValidationError);
   });
 });
 
-describe('[3.3] convert and custom errors', () => {
-  test('[3.3.1] convert takes a ZodError caught elsewhere, and nothing else', () => {
+describe('convert and custom errors', () => {
+  test('[rule-t203] convert takes a ZodError caught elsewhere, and nothing else', () => {
     const result = z.string().safeParse(1);
     assert.equal(result.success, false);
     const error = validator.convert(result.error);
@@ -85,7 +85,7 @@ describe('[3.3] convert and custom errors', () => {
     assert.throws(() => validator.convert(new Error('x') as unknown as z.ZodError), DeveloperError);
   });
 
-  test('[3.3.2] a custom rule keeps its params; onCustomError makes its own error, once', () => {
+  test('[rule-t204] a custom rule keeps its params; onCustomError makes its own error, once', () => {
     const Code = z.string().refine((s) => s.startsWith('X'), {
       message: 'Must start with X',
       params: { prefix: 'X' },
@@ -109,8 +109,8 @@ describe('[3.3] convert and custom errors', () => {
   });
 });
 
-describe('[3.4] texts', () => {
-  test('[3.4.1] every issue code of zod has an en text', () => {
+describe('texts', () => {
+  test('[rule-t205] every issue code of zod has an en text', () => {
     const texts = (en as Record<string, Record<string, string> | undefined>)[
       'leyyo.rule.zod.error'
     ];
@@ -129,7 +129,7 @@ describe('[3.4] texts', () => {
     ]);
   });
 
-  test('[3.4.2] the rules of the violations are the keys of the texts', () => {
+  test('[rule-t206] the rules of the violations are the keys of the texts', () => {
     const error = failure(() =>
       validator.parse(z.object({ a: z.string().min(3) }).strict(), { a: 'x', b: 1 }),
     );

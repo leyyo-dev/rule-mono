@@ -47,6 +47,8 @@ export const IsIban = defineValidator<IbanOptions | undefined>({
 now) gives no keyword rather than a wrong one; the document lists it by name instead
 (`x-leyyo-rules`).
 
+**rule-u20**
+
 ## Pipes that run at a fixed stage and never change their input
 
 **Situation.** Inputs need cleaning before they are checked: a comma list split, a default filled,
@@ -83,6 +85,8 @@ class SearchQuery {
 `dir`), since a pipe that works on the raw text makes no sense after the cast. `Multiply` and
 `Divide` are the known exceptions to idempotence and say so (todo [6]).
 
+**rule-u21**
+
 ## Rules on the items, keys and values of a collection
 
 **Situation.** A list of tags must have items of at least three letters; the keys of a header map
@@ -113,6 +117,8 @@ class Filter {
 - The document puts each keyword where its part is: `items`, `propertyNames`,
   `additionalProperties`.
 
+**rule-u22**
+
 ## Rules on the whole object
 
 **Situation.** A contact form needs an e-mail or a phone, at least one. A payment takes a card or
@@ -138,6 +144,8 @@ class Contact {
 - The rule fails as a normal `ValidationError` (422), with the same message, path and i18n key as
   any field rule.
 - The document gets it as JSON Schema (`anyOf` of `required`, `not: { required }`).
+
+**rule-u23**
 
 ## Dates relative to now and by their parts
 
@@ -165,6 +173,8 @@ class BookingDto {
 - The rule reads like the requirement, with no date math in the DTO.
 - A wrong amount, unit or part fails where the rule is used, not on the first call.
 
+**rule-u24**
+
 ## Wrong options fail where the rule is used
 
 **Situation.** A developer writes `@MinLength(-1)` or `@Divide(0)`. The mistake should stop the
@@ -182,6 +192,8 @@ mistake shows up only as a wrong answer.
 - A broken rule never reaches a deployment: importing the DTO fails.
 - The error says how to fix it, so the developer does not read the rule's source.
 - An own rule written with the same checks behaves like the built-in ones.
+
+**rule-u25**
 
 ## Violations that are errors with a name, never with the value
 
@@ -203,6 +215,8 @@ package's `src/assets/i18n/en.json`. The rejected value never goes in.
 - One error shape for DTO validation, zod schemas and asserts in code.
 - Messages are translated by key, with no mapping table.
 - Logs and answers never carry the value that failed.
+
+**rule-u26**
 
 ## zod as one copy, with Leyyo's errors
 
@@ -231,6 +245,8 @@ const order = validator.parse(Order, input); // z.output<typeof Order>, or a Val
   refinement to an application error once.
 - Unions, maps and sets report one violation at their path, so rejected values do not leak
   through nested issues.
+
+**rule-u27**
 
 ## Chained asserts in code, with the DTO pipeline
 
@@ -263,6 +279,8 @@ assert(tags, 'tags')
 - `assert.onError` turns failures into the application's own error class, once.
 - No build step: it uses the registry the application already has.
 
+**rule-u28**
+
 ## Format values made in code
 
 **Situation.** An IBAN comes from a CSV import, not from a request. It must be normalised the way
@@ -289,6 +307,8 @@ iban.is(value); // already one, in its canonical form
 
 - A value made in code equals one that came through the API.
 - A branded `Iban` cannot be filled with a plain `string` by mistake.
+
+**rule-u29**
 
 ## Rules written as TypeScript types (2026-11-15)
 
@@ -325,6 +345,8 @@ export interface CreateOrderDto {
 **Why it is shaped this way.** The reasoning (names that never equal a global, `WebUrl` not `Url`;
 branded versus constrained formats) is in `docs/type-reflection.md` of leyyo/common-mono.
 
+**rule-u30**
+
 ## HTML cleaning and operator injection
 
 **Situation.** A comment field takes rich text; a filter field takes a free JSON object that goes
@@ -356,6 +378,8 @@ pipeline.use(registry.get(NoOperators)); // every call, on every transport; or @
   pipeline.
 - One copy of sanitize-html in the process.
 
+**rule-u31**
+
 ## Precognition: validate without running the handler (planned, todo [8])
 
 **Situation.** A long form wants to show the server's errors while the user fills it, field by
@@ -373,6 +397,8 @@ Authentication and authorization still run. The server side is in leyyo/server-m
 
 - The front end shows exactly the errors the real call would give.
 - No endpoint and no rule written twice.
+
+**rule-u32**
 
 ## New format types and country packages (planned, todo [10])
 
@@ -394,6 +420,8 @@ then the basics (`Natural`, `Decimal<{ scale }>`, `Money`), safety (`SafePath`, 
 
 - The platform's own naming rules are checked in DTOs, not in reviews.
 - A country's rules are installed only where they are needed.
+
+**rule-u33**
 
 ## Any Standard Schema library as a rule (planned, todo [14])
 
@@ -418,6 +446,8 @@ give one. The API is not decided yet.
 - `@leyyo/rule-zod` keeps what Standard Schema does not have: one copy of zod, zod's texts in the
   caller's language and its JSON Schema.
 
+**rule-u34**
+
 ## At parity with NestJS
 
 Most single-field validators (about 120 across `@leyyo/rule-validator` and `@leyyo/rule-format`)
@@ -426,3 +456,5 @@ patterns, `IsIn`, UUIDs, IPs, locales, colors, coordinates, hashes, `@ValidateIf
 similar. What Leyyo adds on them is described above: one definition for check, document and
 sample; typed violations with FQN keys; option checks at start; one copy of `zod`, `validator` and
 `sanitize-html` per process.
+
+**rule-u35**

@@ -66,17 +66,17 @@ standard TC39 decorators, `@leyyo/core` imported first.
 
 ## Tests
 
-- Vitest; tests live in each package's `test/` folder as `*.test.ts`, with hierarchical ids
-  (`[1.1.2] ...`). Rules run through `parseInput` of leyyo/core, as in an application.
+- Vitest; tests live in each package's `test/` folder as `*.test.ts`, named by their id
+  (`[rule-t12] ...`, numbers from `commands/next-id.cjs` of leyyo/common-mono).
+  Rules run through `parseInput` of leyyo/core, as in an application.
 - `describe`/`test` are imported from `vitest` (never `it`); assertions use `node:assert`
   (`import { strict as assert } from 'node:assert'`), and `testMatch` of `@leyyo/core/testing`
   where it has no form (`same`, `like`, `error`, `anyOf`, `text`, `someOf`). Never Vitest's
   `expect`; ESLint asks for `test` and for an assertion in every test.
 - The helpers every package's tests share (`run`, `parse`, `passing`, `part`, `wrongOption`,
   `badOption`, `checkedSamples`, `guardTests`) are in `test/rules.ts` at the root; no test file
-  declares its own. A guard section that is `[file.1]` of its file uses `guardSuite` of
-  `@leyyo/test/vitest` instead (zod, base); `guardTests` keeps the ids of the others. The errors a
-  call throws are read with `testTool` of `@leyyo/core/testing`.
+  declares its own. The zod and base packages use `guardSuite` of `@leyyo/test/vitest` instead
+  of `guardTests`. The errors a call throws are read with `testTool` of `@leyyo/core/testing`.
 
 ## Before committing
 
@@ -103,7 +103,7 @@ version of a package that did not change.
   `EndsWith`, `Contains`, `MinItems`, `MaxItems` (arrays and sets), `IsInstanceOf`, `MinDate`,
   `MaxDate`.
 - What changed with zod: infinities fail the number rules; `IsDivisibleBy(0.1)` accepts `0.3`
-  (zod's `multipleOf` allows for float error). Test `[1.2.4]`.
+  (zod's `multipleOf` allows for float error). Test `rule-t147`.
 - Own code: negations, `Equals` and `IsIn` (`5` equals `5n` and objects compare deeply, which
   `z.literal` does not), objects and maps, lines and words, relative dates, date parts,
   comparisons of texts, dates and bigints.

@@ -51,8 +51,8 @@ afterEach(() => {
   assert.$testReset();
 });
 
-describe('[5.1] type steps', () => {
-  test('[5.1.1] checks without converting and gives the value back', () => {
+describe('type steps', () => {
+  test('[rule-t38] checks without converting and gives the value back', () => {
     strictAssert.equal(assert(12, 'limit').integer().value, 12);
     testMatch.same(problemsOf(testTool.errorOf(() => assert('12', 'limit').integer())), [
       'type $.limit',
@@ -62,7 +62,7 @@ describe('[5.1] type steps', () => {
     testMatch.same(problemsOf(testTool.errorOf(() => assert(1.5).integer())), ['type $']);
   });
 
-  test('[5.1.2] type takes expressions and literals by FQN without importing them', () => {
+  test('[rule-t39] type takes expressions and literals by FQN without importing them', () => {
     strictAssert.equal(assert('open', 'status').type('com.test.assert.OrderStatus').value, 'open');
     strictAssert.equal(assert('open').type('OrderStatus').value, 'open');
     testMatch.same(
@@ -75,14 +75,14 @@ describe('[5.1] type steps', () => {
     );
   });
 
-  test('[5.1.3] function and class', () => {
+  test('[rule-t40] function and class', () => {
     strictAssert.equal(assert(() => 1).function().ok, true);
     strictAssert.equal(assert(LineDto).class().value, LineDto);
     testMatch.same(problemsOf(testTool.errorOf(() => assert(String, 'c').class())), ['type $.c']);
     testMatch.same(problemsOf(testTool.errorOf(() => assert(1).function())), ['type $']);
   });
 
-  test('[5.1.4] a type of a unit not loaded yet names the unit', () => {
+  test('[rule-t41] a type of a unit not loaded yet names the unit', () => {
     defineUnit('com.test.assert.lazy', {
       entries: { 'com.test.assert.LazyDto': () => Promise.resolve({}) },
     });
@@ -97,21 +97,21 @@ describe('[5.1] type steps', () => {
   });
 });
 
-describe('[5.2] DTOs', () => {
+describe('DTOs', () => {
   const body = {
     status: 'open',
     lines: [{ sku: 'ab', qty: '2' }],
     createdAt: '2026-10-31T10:00:00Z',
   };
 
-  test('[5.2.1] runs the input pipeline: JSON values are converted, the value is the instance', () => {
+  test('[rule-t42] runs the input pipeline: JSON values are converted, the value is the instance', () => {
     const order = assert(body, 'order').type<OrderDto>('com.test.assert.OrderDto').value;
     strictAssert.ok(order instanceof OrderDto);
     strictAssert.equal(order.lines[0]?.qty, 2);
     testMatch.same(order.createdAt, new Date('2026-10-31T10:00:00Z'));
   });
 
-  test('[5.2.2] every problem comes at its path below the name', () => {
+  test('[rule-t43] every problem comes at its path below the name', () => {
     const error = testTool.errorOf(() =>
       assert({ ...body, status: 'x', lines: [{ sku: 'a', qty: 'z' }] }, 'order').type(OrderDto),
     );
@@ -122,7 +122,7 @@ describe('[5.2] DTOs', () => {
     ]);
   });
 
-  test('[5.2.3] generic types and lists of DTOs', () => {
+  test('[rule-t44] generic types and lists of DTOs', () => {
     const lines = assert([{ sku: 'ab', qty: 1 }], 'lines').type<LineDto[]>(
       'com.test.assert.LineDto[]',
     ).value;
@@ -134,8 +134,8 @@ describe('[5.2] DTOs', () => {
   });
 });
 
-describe('[5.3] rule steps', () => {
-  test('[5.3.1] run the validators with their messages and FQNs', () => {
+describe('rule steps', () => {
+  test('[rule-t45] run the validators with their messages and FQNs', () => {
     strictAssert.equal(assert(5, 'limit').integer().between({ min: 1, max: 9 }).value, 5);
     const error = testTool.errorOf(() => assert(50, 'limit').integer().between({ min: 1, max: 9 }));
     testMatch.same(problemsOf(error), ['rule $.limit leyyo.rule.Between']);
@@ -144,7 +144,7 @@ describe('[5.3] rule steps', () => {
     strictAssert.equal(assert('a@b.co').email().ok, true);
   });
 
-  test('[5.3.2] rule takes any validator with its scope', () => {
+  test('[rule-t46] rule takes any validator with its scope', () => {
     testMatch.same(
       problemsOf(testTool.errorOf(() => assert(['ab', 'c'], 'tags').rule(MinLength.items(2)))),
       ['rule $.tags[1] leyyo.rule.MinLength'],
@@ -157,15 +157,15 @@ describe('[5.3] rule steps', () => {
   });
 });
 
-describe('[5.4] optional, each, oneOf', () => {
-  test('[5.4.1] optional lets undefined pass and skips the rest', () => {
+describe('optional, each, oneOf', () => {
+  test('[rule-t47] optional lets undefined pass and skips the rest', () => {
     strictAssert.equal(assert(undefined, 'port').optional().integer().port().value, undefined);
     testMatch.same(problemsOf(testTool.errorOf(() => assert(null, 'port').optional().integer())), [
       'type $.port',
     ]);
   });
 
-  test('[5.4.2] each checks every item at its own path', () => {
+  test('[rule-t48] each checks every item at its own path', () => {
     strictAssert.equal(
       assert(['ab', 'cd'])
         .array()
@@ -182,7 +182,7 @@ describe('[5.4] optional, each, oneOf', () => {
     strictAssert.equal(assert.check(new Set(['a', 1])).each((i) => i.text()).ok, false);
   });
 
-  test('[5.4.3] oneOf passes on any branch and reports every branch otherwise', () => {
+  test('[rule-t49] oneOf passes on any branch and reports every branch otherwise', () => {
     strictAssert.equal(
       assert(5).oneOf(
         (i) => i.text(),
@@ -208,8 +208,8 @@ describe('[5.4] optional, each, oneOf', () => {
   });
 });
 
-describe('[5.5] modes', () => {
-  test('[5.5.1] check answers a boolean and has no value after a failure', () => {
+describe('modes', () => {
+  test('[rule-t50] check answers a boolean and has no value after a failure', () => {
     strictAssert.equal(assert.check('x').integer().ok, false);
     strictAssert.equal(assert.check(1).integer().positive().ok, true);
     strictAssert.equal(
@@ -218,7 +218,7 @@ describe('[5.5] modes', () => {
     );
   });
 
-  test('[5.5.2] dev throws a developer error with the key, without a status', () => {
+  test('[rule-t51] dev throws a developer error with the key, without a status', () => {
     const error = testTool.errorOf(() =>
       assert.dev('sales.order.invalid-port', 'x', 'port').integer(),
     );
@@ -238,10 +238,10 @@ describe('[5.5] modes', () => {
   });
 });
 
-describe('[5.6] onError', () => {
+describe('onError', () => {
   class LimitError extends BadRequestError {}
 
-  test('[5.6.1] the handler throws its own error and gets what failed, never the value', () => {
+  test('[rule-t52] the handler throws its own error and gets what failed, never the value', () => {
     let seen: AssertFailure | undefined;
     assert.onError((_error, failure) => {
       seen = failure;
@@ -260,7 +260,7 @@ describe('[5.6] onError', () => {
     strictAssert.ok(!JSON.stringify(seen).includes('50'));
   });
 
-  test('[5.6.2] a handler that returns leaves leyyo error; dev and check skip it', () => {
+  test('[rule-t53] a handler that returns leaves leyyo error; dev and check skip it', () => {
     const handler = vi.fn();
     assert.onError(handler);
     strictAssert.ok(testTool.errorOf(() => assert('x').integer()) instanceof ValidationError);
@@ -270,7 +270,7 @@ describe('[5.6] onError', () => {
     testMatch.like(handler.mock.calls[0]?.[1], { kind: 'type', type: 'leyyo.core.Integer' });
   });
 
-  test('[5.6.3] set once; a native error of the handler becomes a developer error', () => {
+  test('[rule-t54] set once; a native error of the handler becomes a developer error', () => {
     assert.onError(() => {
       throw new TypeError('boom');
     });
@@ -287,7 +287,7 @@ describe('[5.6] onError', () => {
     strictAssert.equal((error as DeveloperError).code, 'leyyo.rule.assert.native-error');
   });
 
-  test('[5.6.4] a DTO failure is of kind dto with its type', () => {
+  test('[rule-t55] a DTO failure is of kind dto with its type', () => {
     const handler = vi.fn();
     assert.onError(handler);
     testTool.errorOf(() => assert({}, 'order').type(OrderDto));
@@ -299,7 +299,7 @@ describe('[5.6] onError', () => {
   });
 });
 
-describe('[5.7] package', () => {
+describe('package', () => {
   guardTests('5.7', '@leyyo/rule-assert', () => import('@leyyo/rule-assert'), [
     '@leyyo/core',
     '@leyyo/rule',

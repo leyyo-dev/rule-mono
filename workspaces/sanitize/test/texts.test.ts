@@ -8,8 +8,8 @@ const en = JSON.parse(
   readFileSync(new URL('../src/assets/i18n/en.json', import.meta.url), 'utf8'),
 ) as Record<string, Record<string, unknown>>;
 
-describe('[2.1] en texts', () => {
-  test('[2.1.1] every exported error class has a text', () => {
+describe('en texts', () => {
+  test('[rule-t124] every exported error class has a text', () => {
     const texts = en['leyyo.rule.error'] ?? {};
     const exported: unknown[] = Object.values(sanitize);
     const errors = exported.filter(

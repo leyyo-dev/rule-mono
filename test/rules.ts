@@ -138,12 +138,12 @@ export function wrongOption(
  * this repository the package loads first).
  */
 export function guardTests(
-  suite: string,
+  _suite: string,
   packageName: string,
   load: () => Promise<unknown>,
   resets: readonly string[] = ['@leyyo/core'],
 ): void {
-  test(`[${suite}.1] sets its key on globalThis under the shared symbol`, async () => {
+  test(`[rule-t36] sets its key on globalThis under the shared symbol`, async () => {
     await load();
     assert.equal(
       (globalThis as Record<symbol, unknown>)[Symbol.for(`${packageName}/registry`)],
@@ -152,7 +152,7 @@ export function guardTests(
     assert.equal(packageGuard.has(packageName), true);
   });
 
-  test(`[${suite}.2] importing it again throws the duplicate error with its name`, async () => {
+  test(`[rule-t37] importing it again throws the duplicate error with its name`, async () => {
     await load();
     vi.resetModules();
     for (const name of resets) {

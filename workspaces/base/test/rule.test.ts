@@ -34,8 +34,8 @@ function failed(call: () => void): Readonly<Record<string, unknown>> | undefined
 
 guardSuite(6, '@leyyo/rule', () => import('@leyyo/rule'));
 
-describe('[6.1] package', () => {
-  test('[6.1.3] depends on no other workspace of the repository but @leyyo/rule-types', () => {
+describe('package', () => {
+  test('[rule-t56] depends on no other workspace of the repository but @leyyo/rule-types', () => {
     const manifest = JSON.parse(
       readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
     ) as {
@@ -50,8 +50,8 @@ describe('[6.1] package', () => {
   });
 });
 
-describe('[6.2] option checks', () => {
-  test('[6.2.1] a wrong option is leyyo.rule.invalid-option with the rule, the option, a hint and a fix', () => {
+describe('option checks', () => {
+  test('[rule-t57] a wrong option is leyyo.rule.invalid-option with the rule, the option, a hint and a fix', () => {
     const params = failed(() =>
       failOption('leyyo.rule.MinLength', 'value', 'an integer, 0 or more'),
     );
@@ -65,7 +65,7 @@ describe('[6.2] option checks', () => {
     assert.equal(typeof params?.['hint'], 'string');
   });
 
-  test('[6.2.2] the checks pass good options and refuse wrong ones', () => {
+  test('[rule-t58] the checks pass good options and refuse wrong ones', () => {
     assert.equal(
       failed(() => {
         checkCount('leyyo.rule.X', 0);
@@ -123,7 +123,7 @@ describe('[6.2] option checks', () => {
     );
   });
 
-  test('[6.2.3] a throw of a library check becomes the developer error of the option', () => {
+  test('[rule-t59] a throw of a library check becomes the developer error of the option', () => {
     const fine = (): void => undefined;
     const unknownLocale = (): void => {
       throw new RangeError('unknown locale');
@@ -143,27 +143,27 @@ describe('[6.2] option checks', () => {
   });
 });
 
-describe('[6.3] literals', () => {
-  test('[6.3.1] TrimSide is registered under its FQN and has an en text for each value', () => {
+describe('literals', () => {
+  test('[rule-t60] TrimSide is registered under its FQN and has an en text for each value', () => {
     const all = en as Record<string, Record<string, string> | undefined>;
     assert.equal(resolveType('leyyo.rule.TrimSide').name, 'leyyo.rule.TrimSide');
     testMatch.same(Object.keys(all['leyyo.rule.TrimSide'] ?? {}).sort(), [...TrimSideItems].sort());
   });
 });
 
-describe('[6.4] values', () => {
-  test('[6.4.1] isEqual compares deeply, 5 equals 5n, an invalid date only itself', () => {
+describe('values', () => {
+  test('[rule-t61] isEqual compares deeply, 5 equals 5n, an invalid date only itself', () => {
     assert.equal(isEqual(5, 5n), true);
     assert.equal(isEqual({ a: [1, new Date(0)] }, { a: [1, new Date(0)] }), true);
     assert.equal(isEqual(new Set([1, 2]), new Set([2, 1])), true);
     assert.equal(isEqual(new Date(Number.NaN), new Date(Number.NaN)), false);
   });
 
-  test('[6.4.2] firstOfEqual marks the first of equal values', () => {
+  test('[rule-t62] firstOfEqual marks the first of equal values', () => {
     testMatch.same(firstOfEqual([1, 1n, { a: 1 }, { a: 1 }, 2]), [true, false, true, false, true]);
   });
 
-  test('[6.4.4] isJsonValue takes what JSON writes as it is', () => {
+  test('[rule-t63] isJsonValue takes what JSON writes as it is', () => {
     assert.equal(isJsonValue({ a: [1, 'x', null, true] }), true);
     assert.equal(isJsonValue(Number.NaN), false);
     assert.equal(isJsonValue(new Date(0)), false);
@@ -171,8 +171,8 @@ describe('[6.4] values', () => {
   });
 });
 
-describe('[6.5] json schema', () => {
-  test('[6.5.1] the named properties have the names documents read', () => {
+describe('json schema', () => {
+  test('[rule-t64] the named properties have the names documents read', () => {
     testMatch.same(Object.keys(byKind({ string: () => ({ minLength: 1 }) })), ['json-schema']);
     testMatch.same(Object.keys(always(() => ({ minimum: 1 }))), ['json-schema']);
     testMatch.same(Object.keys(samples({ string: () => ['TR'] })), ['sample']);

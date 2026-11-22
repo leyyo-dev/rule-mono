@@ -31,8 +31,8 @@ function written(file: string, pattern: RegExp): readonly string[] {
   return [...text.matchAll(pattern)].map((m) => m[1] ?? '').sort();
 }
 
-describe('[2.1] tags and formats against the registry', () => {
-  test('[2.1.1] there is one tag for every validator and pipe of the core and leyyo/rule-mono', () => {
+describe('tags and formats against the registry', () => {
+  test('[rule-t127] there is one tag for every validator and pipe of the core and leyyo/rule-mono', () => {
     // The class markers of the core are no validators or pipes; leyyo/text-mono checks its own.
     const markers = new Set(['leyyo.core.Strict', 'leyyo.core.AllowExtraProperties']);
     // The built-in formats of the core are written as formats (`formats.ts`), not as tags.
@@ -46,7 +46,7 @@ describe('[2.1] tags and formats against the registry', () => {
     );
   });
 
-  test('[2.1.2] every format type names a validator that exists', () => {
+  test('[rule-t128] every format type names a validator that exists', () => {
     const known = new Set(registered());
     const formats = written('formats.ts', /(?:Format|Constrained)<\s*'([^']+)'/g);
     testMatch.same(

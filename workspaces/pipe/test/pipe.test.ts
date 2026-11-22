@@ -55,18 +55,18 @@ function each(pipe: FieldDecorator, values: readonly unknown[], type = 'unknown'
   });
 }
 
-describe('[2.1] general', () => {
-  test('[2.1.1] Default fills undefined and null before the cast', () => {
+describe('general', () => {
+  test('[rule-t97] Default fills undefined and null before the cast', () => {
     testMatch.same(each(Default(5), [undefined, null, 0, 7], 'leyyo.core.Integer'), [5, 5, 0, 7]);
   });
 
-  test('[2.1.2] FromJsonString reads JSON texts and leaves the rest to the cast', () => {
+  test('[rule-t98] FromJsonString reads JSON texts and leaves the rest to the cast', () => {
     testMatch.same(run(FromJsonString(), '{"a":[1]}'), { a: [1] });
     testMatch.same(run(FromJsonString(), '[1,2]', 'leyyo.core.Integer[]'), [1, 2]);
     assert.equal(run(FromJsonString(), 'not json'), 'not json');
   });
 
-  test('[2.1.3] ToJsonString writes the value as JSON in the answer only', () => {
+  test('[rule-t99] ToJsonString writes the value as JSON in the answer only', () => {
     class Answer {
       @Field('unknown') @ToJsonString() filter: unknown;
     }
@@ -76,19 +76,19 @@ describe('[2.1] general', () => {
   });
 });
 
-describe('[2.2] number', () => {
-  test('[2.2.1] crops into a range instead of refusing', () => {
+describe('number', () => {
+  test('[rule-t100] crops into a range instead of refusing', () => {
     testMatch.same(each(CropMin(0), [-5, 3], 'number'), [0, 3]);
     testMatch.same(each(CropMax(10), [50, 3], 'number'), [10, 3]);
   });
 
-  test('[2.2.2] rounds', () => {
+  test('[rule-t101] rounds', () => {
     testMatch.same(each(Floor(), [2.7, -2.2], 'number'), [2, -3]);
     testMatch.same(each(Round(), [2.5, 2.4, -2.5], 'number'), [3, 2, -2]);
     testMatch.same(each(Trunc(), [2.7, -2.7], 'number'), [2, -2]);
   });
 
-  test('[2.2.3] Multiply and Divide convert units; they are not idempotent', () => {
+  test('[rule-t102] Multiply and Divide convert units; they are not idempotent', () => {
     assert.equal(run(Multiply(1000), 1.5, 'number'), 1500);
     assert.equal(run(Divide(100), 5000, 'number'), 50);
     assert.equal(run(Divide(100), run(Divide(100), 5000, 'number'), 'number'), 0.5);
@@ -96,8 +96,8 @@ describe('[2.2] number', () => {
   });
 });
 
-describe('[2.3] string', () => {
-  test('[2.3.1] trims and changes case', () => {
+describe('string', () => {
+  test('[rule-t103] trims and changes case', () => {
     testMatch.same(each(Trim(), [' a ', 'b'], 'leyyo.core.PlainText'), ['a', 'b']);
     testMatch.same(each(Trim('start'), [' a '], 'string'), ['a ']);
     testMatch.same(each(Trim('end'), [' a '], 'string'), [' a']);
@@ -106,7 +106,7 @@ describe('[2.3] string', () => {
     testMatch.same(each(Uppercase('tr'), ['istanbul'], 'leyyo.core.PlainText'), ['İSTANBUL']);
   });
 
-  test('[2.3.2] replaces, extracts and cuts', () => {
+  test('[rule-t104] replaces, extracts and cuts', () => {
     testMatch.same(each(Replace({ search: '-' }), ['a-b-c'], 'leyyo.core.PlainText'), ['abc']);
     testMatch.same(
       each(Replace({ search: '-', replacement: '+' }), ['a-b'], 'leyyo.core.PlainText'),
@@ -118,7 +118,7 @@ describe('[2.3] string', () => {
     testMatch.same(each(CropLength(3), ['abcdef', 'ab'], 'leyyo.core.PlainText'), ['abc', 'ab']);
   });
 
-  test('[2.3.3] pads and appends once', () => {
+  test('[rule-t105] pads and appends once', () => {
     testMatch.same(
       each(PadStart({ length: 4, fill: '0' }), ['7', '12345'], 'leyyo.core.PlainText'),
       ['0007', '12345'],
@@ -131,7 +131,7 @@ describe('[2.3] string', () => {
     testMatch.same(each(AppendEnd('/'), ['a', 'a/'], 'leyyo.core.PlainText'), ['a/', 'a/']);
   });
 
-  test('[2.3.4] tabs and empty lines', () => {
+  test('[rule-t106] tabs and empty lines', () => {
     testMatch.same(each(RemoveTabs(), ['a\tb'], 'leyyo.core.PlainText'), ['a b']);
     testMatch.same(each(RemoveTabs(''), ['a\tb'], 'leyyo.core.PlainText'), ['ab']);
     testMatch.same(each(StripEmptyLines(), ['a\n\n  \nb', 'a\r\n\r\nb'], 'leyyo.core.PlainText'), [
@@ -141,13 +141,13 @@ describe('[2.3] string', () => {
   });
 });
 
-describe('[2.4] list', () => {
-  test('[2.4.1] Split turns a text into a list before the cast', () => {
+describe('list', () => {
+  test('[rule-t107] Split turns a text into a list before the cast', () => {
     testMatch.same(run(Split(','), '1,2,3', 'leyyo.core.Integer[]'), [1, 2, 3]);
     testMatch.same(run(Split(','), '', 'leyyo.core.PlainText[]'), []);
   });
 
-  test('[2.4.2] unique items, sorted items; sets stay sets', () => {
+  test('[rule-t108] unique items, sorted items; sets stay sets', () => {
     testMatch.same(each(Unique(), [[1, 2, 1, { a: 1 }, { a: 1 }]]), [[1, 2, { a: 1 }]]);
     const byId = Unique({ by: (i) => (i as { id: number }).id });
     testMatch.same(each(byId, [[{ id: 1 }, { id: 1, x: 2 }, { id: 2 }]]), [[{ id: 1 }, { id: 2 }]]);
@@ -161,7 +161,7 @@ describe('[2.4] list', () => {
     ]);
   });
 
-  test('[2.4.3] adds and removes items without changing the input', () => {
+  test('[rule-t109] adds and removes items without changing the input', () => {
     const input = [1, 2];
     testMatch.same(each(AddItems([2, 3]), [input, undefined]), [
       [1, 2, 3],
@@ -190,7 +190,7 @@ describe('[2.4] list', () => {
     );
   });
 
-  test('[2.4.4] keys of objects and maps', () => {
+  test('[rule-t110] keys of objects and maps', () => {
     testMatch.same(each(AddKeys({ b: 2 }), [{ a: 1, b: 1 }, undefined]), [
       { a: 1, b: 2 },
       { b: 2 },
@@ -216,7 +216,7 @@ describe('[2.4] list', () => {
     );
   });
 
-  test('[2.4.5] values of another kind stay as they are', () => {
+  test('[rule-t111] values of another kind stay as they are', () => {
     assert.equal(run(Trim(), 5), 5);
     assert.equal(run(Round(), 'x'), 'x');
     assert.equal(run(Unique(), 'x'), 'x');
@@ -226,8 +226,8 @@ describe('[2.4] list', () => {
   });
 });
 
-describe('[2.5] options', () => {
-  test('[2.5.1] wrong options are refused where the pipe is used', () => {
+describe('options', () => {
+  test('[rule-t112] wrong options are refused where the pipe is used', () => {
     testMatch.same(
       wrongOption(() => Divide(0)),
       bad('Divide'),
@@ -255,13 +255,13 @@ describe('[2.5] options', () => {
   });
 });
 
-describe('[2.6] package', () => {
+describe('package', () => {
   guardTests('2.6', '@leyyo/rule-pipe', () => import('@leyyo/rule-pipe'), [
     '@leyyo/core',
     '@leyyo/rule',
   ]);
 
-  test('[2.6.3] Trim takes the sides of TrimSide of @leyyo/rule, and nothing else', () => {
+  test('[rule-t113] Trim takes the sides of TrimSide of @leyyo/rule, and nothing else', () => {
     for (const side of TrimSideItems) {
       assert.equal(
         wrongOption(() => Trim(side)),
@@ -275,7 +275,7 @@ describe('[2.6] package', () => {
   });
 });
 
-describe('[2.7] json schema', () => {
+describe('json schema', () => {
   /** The `json-schema` part the only pipe of a field gives in `direction`. */
   function part(pipe: FieldDecorator, direction: 'input' | 'output'): unknown {
     class Probe {
@@ -295,7 +295,7 @@ describe('[2.7] json schema', () => {
     });
   }
 
-  test('[2.7.1] Default gives the default of the input; ToJsonString the text of the answer', () => {
+  test('[rule-t114] Default gives the default of the input; ToJsonString the text of the answer', () => {
     testMatch.same(part(Default(['a']), 'input'), { default: ['a'] });
     assert.equal(part(Default(['a']), 'output'), undefined);
     assert.equal(part(Default(new Date(0)), 'input'), undefined);
@@ -308,8 +308,8 @@ describe('[2.7] json schema', () => {
   });
 });
 
-describe('[2.8] hardening', () => {
-  test('[2.8.1] Default gives every use its own copy of an object default', () => {
+describe('hardening', () => {
+  test('[rule-t115] Default gives every use its own copy of an object default', () => {
     const pipe = Default({ tags: ['a'] });
     const first = run(pipe, undefined) as { tags: string[] };
     first.tags.push('changed');
@@ -335,7 +335,7 @@ describe('[2.8] hardening', () => {
     );
   });
 
-  test('[2.8.2] Unique compares in one pass, also for objects', () => {
+  test('[rule-t116] Unique compares in one pass, also for objects', () => {
     const list = Array.from({ length: 2000 }, (_v, index) => ({ id: index % 1000 }));
     const isEqual = vi.spyOn(collection, 'isEqual');
     try {
@@ -348,7 +348,7 @@ describe('[2.8] hardening', () => {
     assert.equal((run(Unique(), invalid) as unknown[]).length, 2);
   });
 
-  test('[2.8.3] Lowercase and Uppercase take a BCP 47 locale', () => {
+  test('[rule-t117] Lowercase and Uppercase take a BCP 47 locale', () => {
     testMatch.same(
       wrongOption(() => Lowercase('not a locale!')),
       bad('Lowercase'),
@@ -364,7 +364,7 @@ describe('[2.8] hardening', () => {
     assert.equal(run(Uppercase('tr'), 'i'), 'İ');
   });
 
-  test('[2.8.4] Trim takes only start, end or both', () => {
+  test('[rule-t118] Trim takes only start, end or both', () => {
     testMatch.same(
       wrongOption(() => Trim('x' as never)),
       bad('Trim'),
@@ -378,7 +378,7 @@ describe('[2.8] hardening', () => {
       undefined,
     );
   });
-  test('[2.8.5] ToJsonString writes a bigint as a text; a cycle is a developer error, never a native one', () => {
+  test('[rule-t119] ToJsonString writes a bigint as a text; a cycle is a developer error, never a native one', () => {
     class Answer {
       @Field('unknown') @ToJsonString() filter: unknown;
     }

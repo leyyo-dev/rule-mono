@@ -38,8 +38,8 @@ function exportsOf(): readonly string[] {
   return module === undefined ? [] : checker.getExportsOfModule(module).map((s) => s.name);
 }
 
-describe('[1.1] names', () => {
-  test('[1.1.1] no export equals a global of JavaScript, TypeScript or the DOM, ignoring case', () => {
+describe('names', () => {
+  test('[rule-t125] no export equals a global of JavaScript, TypeScript or the DOM, ignoring case', () => {
     const taken = globals();
     const names = exportsOf();
     assert.ok(names.length > 50, `only ${String(names.length)} exports found`);
@@ -50,7 +50,7 @@ describe('[1.1] names', () => {
     );
   });
 
-  test('[1.1.2] the rule tags live under the `leyyo` namespace only', () => {
+  test('[rule-t126] the rule tags live under the `leyyo` namespace only', () => {
     const names = exportsOf();
     assert.ok(names.includes('leyyo'));
     assert.ok(!names.includes('MaxLength') && !names.includes('Trim'));

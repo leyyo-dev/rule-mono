@@ -13,23 +13,23 @@ import type {
   leyyo,
 } from '@leyyo/rule-types';
 
-describe('[3.1] branded formats', () => {
-  test('[3.1.1] a plain text is not an Iban, an Iban is a text', () => {
+describe('branded formats', () => {
+  test('[rule-t129] a plain text is not an Iban, an Iban is a text', () => {
     expectTypeOf<string>().not.toExtend<Iban>();
     expectTypeOf<Iban>().toExtend<string>();
   });
 
-  test('[3.1.2] an Iban of some countries is an Iban, not the other way', () => {
+  test('[rule-t130] an Iban of some countries is an Iban, not the other way', () => {
     expectTypeOf<Iban<{ countries: ['TR'] }>>().toExtend<Iban>();
     expectTypeOf<Iban>().not.toExtend<Iban<{ countries: ['TR'] }>>();
   });
 
-  test('[3.1.3] two formats never fit each other', () => {
+  test('[rule-t131] two formats never fit each other', () => {
     expectTypeOf<Email>().not.toExtend<Iban>();
     expectTypeOf<Iban>().not.toExtend<Email>();
   });
 
-  test('[3.1.4] a field of a format type takes only a checked value, its tag any text (site validators)', () => {
+  test('[rule-t132] a field of a format type takes only a checked value, its tag any text (site validators)', () => {
     // leyyo-sample-start: rule#1
     interface PersonDto {
       email: Email;
@@ -42,18 +42,18 @@ describe('[3.1] branded formats', () => {
   });
 });
 
-describe('[3.2] constraining formats and tags', () => {
-  test('[3.2.1] a plain value fits a constraining format', () => {
+describe('constraining formats and tags', () => {
+  test('[rule-t133] a plain value fits a constraining format', () => {
     expectTypeOf<string>().toExtend<PlainText<{ max: 200 }>>();
     expectTypeOf<number>().toExtend<Integer<{ min: 18 }>>();
   });
 
-  test('[3.2.2] tags constrain without branding', () => {
+  test('[rule-t134] tags constrain without branding', () => {
     expectTypeOf<'abc'>().toExtend<string & leyyo.Trim & leyyo.MaxLength<200>>();
     expectTypeOf<5>().toExtend<number & leyyo.Min<1> & leyyo.Max<10>>();
   });
 
-  test('[3.2.3] a tag with an option constrains a text without branding it (site validators)', () => {
+  test('[rule-t135] a tag with an option constrains a text without branding it (site validators)', () => {
     // leyyo-sample-start: rule#2
     interface BikeModelDto {
       name: string & leyyo.MaxLength<200>;
@@ -64,27 +64,27 @@ describe('[3.2] constraining formats and tags', () => {
   });
 });
 
-describe('[3.3] cases', () => {
-  test('[3.3.1] an alias stands for its name', () => {
+describe('cases', () => {
+  test('[rule-t136] an alias stands for its name', () => {
     expectTypeOf<CaseOf<'dash'>>().toEqualTypeOf<'kebab'>();
     expectTypeOf<CaseOf<'header'>>().toEqualTypeOf<'train'>();
     expectTypeOf<CaseOf<'camel'>>().toEqualTypeOf<'camel'>();
   });
 
-  test('[3.3.2] Cased takes a name or an alias, and a plain text fits it', () => {
+  test('[rule-t137] Cased takes a name or an alias, and a plain text fits it', () => {
     expectTypeOf<string>().toExtend<Cased<'kebab'>>();
     expectTypeOf<string>().toExtend<Cased<'dash'>>();
   });
 });
 
-describe('[3.4] marks', () => {
-  test('[3.4.1] ServerSet and Secret keep the type and take a plain value', () => {
+describe('marks', () => {
+  test('[rule-t138] ServerSet and Secret keep the type and take a plain value', () => {
     expectTypeOf<string>().toExtend<ServerSet<string>>();
     expectTypeOf<ServerSet<string>>().toExtend<string>();
     expectTypeOf<string>().toExtend<Secret<string>>();
   });
 
-  test('[3.4.2] the class markers are interfaces a type extends', () => {
+  test('[rule-t139] the class markers are interfaces a type extends', () => {
     interface Closed extends leyyo.Strict {
       a: string;
     }
@@ -98,7 +98,7 @@ describe('[3.4] marks', () => {
   });
 });
 
-describe('[3.5] unions', () => {
+describe('unions', () => {
   interface Car {
     model: string;
   }
@@ -106,7 +106,7 @@ describe('[3.5] unions', () => {
     load: number;
   }
 
-  test('[3.5.1] Discriminated adds the field to each member, so TypeScript narrows on it', () => {
+  test('[rule-t140] Discriminated adds the field to each member, so TypeScript narrows on it', () => {
     type Vehicle = Discriminated<'type', { cr: Car; tr: Truck }>;
     expectTypeOf<Vehicle>().toEqualTypeOf<
       (Car & { readonly type: 'cr' }) | (Truck & { readonly type: 'tr' })
@@ -115,7 +115,7 @@ describe('[3.5] unions', () => {
     expectTypeOf(narrow).returns.toEqualTypeOf<number | string>();
   });
 
-  test('[3.5.2] DiscriminatedKeys is the union of its members', () => {
+  test('[rule-t141] DiscriminatedKeys is the union of its members', () => {
     expectTypeOf<DiscriminatedKeys<{ model: Car; load: Truck }>>().toEqualTypeOf<Car | Truck>();
   });
 });

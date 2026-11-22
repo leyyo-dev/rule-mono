@@ -107,28 +107,28 @@ import {
   type FieldDecorator,
 } from '../../../test/rules.ts';
 
-describe('[1.1] general', () => {
-  test('[1.1.1] NotEmpty refuses missing values, blank texts and empty collections', () => {
+describe('general', () => {
+  test('[rule-t142] NotEmpty refuses missing values, blank texts and empty collections', () => {
     assert.equal(run(NotEmpty(), undefined), 'Must not be empty');
     testMatch.same(passing(NotEmpty(), [null, '', '  \n', [], new Set(), new Map(), {}]), []);
     assert.equal(passing(NotEmpty(), ['a', [1], { a: 1 }, 0, false, new Date()]).length, 6);
   });
 
-  test('[1.1.2] IsEmpty takes blank texts and empty collections only', () => {
+  test('[rule-t143] IsEmpty takes blank texts and empty collections only', () => {
     assert.equal(passing(IsEmpty(), ['', ' \t', [], new Set(), new Map(), {}]).length, 6);
     testMatch.same(passing(IsEmpty(), ['a', [1], { a: 1 }, 0, false]), []);
     assert.equal(run(IsEmpty(), undefined), undefined);
   });
 });
 
-describe('[1.2] number', () => {
-  test('[1.2.1] Min and Max include their limits; other types fail', () => {
+describe('number', () => {
+  test('[rule-t144] Min and Max include their limits; other types fail', () => {
     testMatch.same(passing(Min(3), [2, 3, 4, 3n, 2n, '5', Number.NaN]), [3, 4, 3n]);
     testMatch.same(passing(Max(3), [2, 3, 4, 4n]), [2, 3]);
     assert.equal(run(Min(3), 1), 'Must be at least 3');
   });
 
-  test('[1.2.2] signs', () => {
+  test('[rule-t145] signs', () => {
     const values = [-1, 0, 1];
     testMatch.same(passing(IsPositive(), values), [1]);
     testMatch.same(passing(IsNegative(), values), [-1]);
@@ -136,14 +136,14 @@ describe('[1.2] number', () => {
     testMatch.same(passing(NotNegative(), values), [0, 1]);
   });
 
-  test('[1.2.3] divisibility, also for negative numbers and bigints', () => {
+  test('[rule-t146] divisibility, also for negative numbers and bigints', () => {
     testMatch.same(passing(IsDivisibleBy(3), [6, -9, 7, 1.5, 12n]), [6, -9, 12n]);
     testMatch.same(passing(NotDivisibleBy(3), [6, 7, -7, 13n]), [7, -7, 13n]);
     testMatch.same(passing(IsEven(), [2, -2, 3, -3, 2.5, 4n]), [2, -2, 4n]);
     testMatch.same(passing(IsOdd(), [3, -3, 2, 2.5, 5n]), [3, -3, 5n]);
   });
 
-  test('[1.2.4] zod decides for numbers: no infinities, float divisors work', () => {
+  test('[rule-t147] zod decides for numbers: no infinities, float divisors work', () => {
     testMatch.same(passing(Min(5), [Number.POSITIVE_INFINITY, 6]), [6]);
     testMatch.same(passing(IsPositive(), [Number.POSITIVE_INFINITY, 1]), [1]);
     testMatch.same(passing(IsDivisibleBy(0.1), [0.3, 0.35]), [0.3]);
@@ -151,8 +151,8 @@ describe('[1.2] number', () => {
   });
 });
 
-describe('[1.3] compare', () => {
-  test('[1.3.1] numbers, texts and dates against a limit of the same kind', () => {
+describe('compare', () => {
+  test('[rule-t148] numbers, texts and dates against a limit of the same kind', () => {
     testMatch.same(passing(GreaterThan(5), [5, 6, 6n, '7']), [6, 6n]);
     testMatch.same(passing(GreaterThanOrEqualTo('m'), ['a', 'm', 'z', 13]), ['m', 'z']);
     const limit = new Date('2026-01-01T00:00:00Z');
@@ -164,13 +164,13 @@ describe('[1.3] compare', () => {
     assert.equal(run(GreaterThan(5), 1), 'Must be greater than 5');
   });
 
-  test('[1.3.2] Between and NotBetween include both ends', () => {
+  test('[rule-t149] Between and NotBetween include both ends', () => {
     testMatch.same(passing(Between({ min: 1, max: 3 }), [0, 1, 2, 3, 4, '2']), [1, 2, 3]);
     testMatch.same(passing(NotBetween({ min: 1, max: 3 }), [0, 1, 3, 4, '9']), [0, 4]);
     assert.equal(run(Between({ min: 1, max: 3 }), 9), 'Must be between 1 and 3');
   });
 
-  test('[1.3.3] Equals and NotEqual compare deeply', () => {
+  test('[rule-t150] Equals and NotEqual compare deeply', () => {
     assert.equal(
       passing(Equals({ a: [1, new Date(0)] }), [{ a: [1, new Date(0)] }, { a: [1] }]).length,
       1,
@@ -185,28 +185,28 @@ describe('[1.3] compare', () => {
     testMatch.same(passing(NotEqual('x'), ['x', 'y']), ['y']);
   });
 
-  test('[1.3.4] IsIn and NotIn check filled values', () => {
+  test('[rule-t151] IsIn and NotIn check filled values', () => {
     testMatch.same(passing(IsIn(['tr', 'en']), ['tr', 'de']), ['tr']);
     testMatch.same(passing(NotIn(['tr', 'en']), ['tr', 'de']), ['de']);
     assert.equal(run(IsIn(['tr', 'en']), 'de'), 'Must be one of tr, en');
   });
 });
 
-describe('[1.4] string', () => {
-  test('[1.4.1] lengths', () => {
+describe('string', () => {
+  test('[rule-t152] lengths', () => {
     testMatch.same(passing(MinLength(2), ['a', 'ab', 12]), ['ab']);
     testMatch.same(passing(MaxLength(2), ['ab', 'abc']), ['ab']);
     testMatch.same(passing(BetweenLength({ min: 0, max: 1 }), ['', 'a', 'ab']), ['', 'a']);
   });
 
-  test('[1.4.2] patterns; the g flag does not carry over between checks', () => {
+  test('[rule-t153] patterns; the g flag does not carry over between checks', () => {
     const global = Matches(/^a/g);
     testMatch.same(passing(global, ['ab', 'ab', 'b']), ['ab', 'ab']);
     testMatch.same(passing(Matches('^[0-9]+$'), ['12', '1a']), ['12']);
     testMatch.same(passing(NotMatch(/x/), ['abc', 'xyz']), ['abc']);
   });
 
-  test('[1.4.3] starts, ends, contains and characters at an index', () => {
+  test('[rule-t154] starts, ends, contains and characters at an index', () => {
     testMatch.same(passing(StartsWith('ab'), ['abc', 'cab']), ['abc']);
     testMatch.same(passing(NotStartWith('ab'), ['abc', 'cab']), ['cab']);
     testMatch.same(passing(EndsWith('ab'), ['cab', 'abc']), ['cab']);
@@ -217,7 +217,7 @@ describe('[1.4] string', () => {
     testMatch.same(passing(NotCharAt({ char: 'b', index: 1 }), ['abc', 'bac', 'a']), ['bac', 'a']);
   });
 
-  test('[1.4.4] white space, trimming and tabs', () => {
+  test('[rule-t155] white space, trimming and tabs', () => {
     testMatch.same(passing(IsTrimmed(), ['a', ' a', 'a ']), ['a']);
     testMatch.same(passing(IsTrimmed('start'), ['a ', ' a']), ['a ']);
     testMatch.same(passing(IsTrimmed('end'), [' a', 'a ']), [' a']);
@@ -225,7 +225,7 @@ describe('[1.4] string', () => {
     testMatch.same(passing(NoWhitespace(), ['ab', 'a b', 'a\nb']), ['ab']);
   });
 
-  test('[1.4.5] lines: \\n, \\r\\n and \\r all break a line', () => {
+  test('[rule-t156] lines: \\n, \\r\\n and \\r all break a line', () => {
     testMatch.same(passing(SingleLine(), ['a', 'a\nb', 'a\r\nb', 'a\rb']), ['a']);
     testMatch.same(passing(Multiline(), ['a', 'a\nb']), ['a\nb']);
     testMatch.same(passing(NoEmptyLines(), ['a\nb', 'a\n\nb', 'a\n  \nb', '']), ['a\nb', '']);
@@ -233,14 +233,14 @@ describe('[1.4] string', () => {
     testMatch.same(passing(MaxLines(2), ['a\nb', 'a\nb\nc']), ['a\nb']);
   });
 
-  test('[1.4.6] words', () => {
+  test('[rule-t157] words', () => {
     testMatch.same(passing(MinWords(2), ['one', ' one  two ']), [' one  two ']);
     testMatch.same(passing(MaxWords(2), ['one two', 'one two three']), ['one two']);
   });
 });
 
-describe('[1.5] list', () => {
-  test('[1.5.1] sizes of arrays, sets, maps and objects; an empty one is counted too', () => {
+describe('list', () => {
+  test('[rule-t158] sizes of arrays, sets, maps and objects; an empty one is counted too', () => {
     assert.equal(
       passing(MinItems(1), [[], [1], new Set([1]), new Map([[1, 1]]), { a: 1 }, {}, 'a']).length,
       4,
@@ -248,7 +248,7 @@ describe('[1.5] list', () => {
     testMatch.same(passing(MaxItems(1), [[1], [1, 2]]), [[1]]);
   });
 
-  test('[1.5.2] duplicates, by the whole item or by a key', () => {
+  test('[rule-t159] duplicates, by the whole item or by a key', () => {
     testMatch.same(
       passing(NotDuplicated(), [
         [1, 2],
@@ -267,14 +267,14 @@ describe('[1.5] list', () => {
     );
   });
 
-  test('[1.5.3] items an array or a set contains', () => {
+  test('[rule-t160] items an array or a set contains', () => {
     assert.equal(passing(ContainsAny([1, 2]), [[2, 3], [3], new Set([1])]).length, 2);
     testMatch.same(passing(ContainsEvery([1, 2]), [[1, 2, 3], [1]]), [[1, 2, 3]]);
     testMatch.same(passing(NotContainAny([1, 2]), [[3], [2, 3]]), [[3]]);
     testMatch.same(passing(NotContainEvery([1, 2]), [[1], [1, 2]]), [[1]]);
   });
 
-  test('[1.5.4] keys of an object or a map', () => {
+  test('[rule-t161] keys of an object or a map', () => {
     assert.equal(
       passing(RequiresAny(['a', 'b']), [{ a: 1 }, { c: 1 }, new Map([['b', 1]])]).length,
       2,
@@ -284,7 +284,7 @@ describe('[1.5] list', () => {
     testMatch.same(passing(BanKeysEvery(['a', 'b']), [{ a: 1 }, { a: 1, b: 2 }]), [{ a: 1 }]);
   });
 
-  test('[1.5.5] instances of classes', () => {
+  test('[rule-t162] instances of classes', () => {
     class Animal {
       readonly legs: number = 4;
     }
@@ -294,18 +294,18 @@ describe('[1.5] list', () => {
   });
 });
 
-describe('[1.6] date', () => {
+describe('date', () => {
   afterEach(() => {
     vi.useRealTimers();
   });
 
-  test('[1.6.1] MinDate and MaxDate include their limits; other values fail', () => {
+  test('[rule-t163] MinDate and MaxDate include their limits; other values fail', () => {
     const limit = new Date('2026-01-01T00:00:00Z');
     testMatch.same(passing(MinDate(limit), [limit, new Date('2025-01-01'), '2027-01-01']), [limit]);
     testMatch.same(passing(MaxDate(limit), [limit, new Date('2027-01-01')]), [limit]);
   });
 
-  test('[1.6.2] After and Before measure from now, with an optional edge', () => {
+  test('[rule-t164] After and Before measure from now, with an optional edge', () => {
     vi.useFakeTimers({ now: new Date('2026-03-31T10:00:00Z') });
     const inAnHour = After({ amount: 1, unit: 'hour' });
     assert.equal(
@@ -342,7 +342,7 @@ describe('[1.6] date', () => {
     );
   });
 
-  test('[1.6.3] parts of a date in UTC, months and days from 1, weeks ISO', () => {
+  test('[rule-t165] parts of a date in UTC, months and days from 1, weeks ISO', () => {
     const tuesday = new Date('2026-03-31T10:00:00Z');
     const part = (p: Parameters<typeof InRange>[0]['part'], value: number): boolean =>
       run(InRange({ part: p, equals: value }), tuesday) === undefined;
@@ -364,7 +364,7 @@ describe('[1.6] date', () => {
     );
   });
 
-  test('[1.6.4] conditions on a part', () => {
+  test('[rule-t166] conditions on a part', () => {
     const weekday = InRange({ part: 'day-of-week', between: [1, 5] });
     assert.equal(passing(weekday, [new Date('2026-03-31'), new Date('2026-04-04')]).length, 1);
     const notNight = NotInRange({ part: 'hour', between: [0, 6] });
@@ -388,8 +388,8 @@ describe('[1.6] date', () => {
   });
 });
 
-describe('[1.7] format', () => {
-  test('[1.7.1] IBANs with right check digits, optionally of some countries', () => {
+describe('format', () => {
+  test('[rule-t167] IBANs with right check digits, optionally of some countries', () => {
     const valid = [
       'TR330006100519786457841326',
       'DE89370400440532013000',
@@ -409,7 +409,7 @@ describe('[1.7] format', () => {
     assert.equal(run(IsIban({ countries: ['TR'] }), 'DE89370400440532013000'), 'Must be an IBAN');
   });
 
-  test('[1.7.2] card numbers with a right Luhn digit', () => {
+  test('[rule-t168] card numbers with a right Luhn digit', () => {
     assert.equal(passing(IsCardNumber(), ['4111111111111111', '5500005555555559']).length, 2);
     testMatch.same(
       passing(IsCardNumber(), [
@@ -422,7 +422,7 @@ describe('[1.7] format', () => {
     );
   });
 
-  test('[1.7.3] UUIDs, optionally of one version', () => {
+  test('[rule-t169] UUIDs, optionally of one version', () => {
     const v4 = '550e8400-e29b-41d4-a716-446655440000';
     const v7 = '0192f0c1-8d3a-7cc2-9b1e-3f4a5b6c7d8e';
     assert.equal(passing(IsUuid(), [v4, v4.toUpperCase(), v7]).length, 3);
@@ -433,7 +433,7 @@ describe('[1.7] format', () => {
     testMatch.same(passing(IsUuid({ version: 7 }), [v4, v7]), [v7]);
   });
 
-  test('[1.7.4] IP addresses, optionally of one version', () => {
+  test('[rule-t170] IP addresses, optionally of one version', () => {
     const v4 = '192.168.1.1';
     const v6 = '2001:db8::8a2e:370:7334';
     assert.equal(passing(IsIp(), [v4, v6, '::1', '::ffff:192.168.1.1']).length, 4);
@@ -442,7 +442,7 @@ describe('[1.7] format', () => {
     testMatch.same(passing(IsIp({ version: 6 }), [v4, v6]), [v6]);
   });
 
-  test('[1.7.5] phone numbers in the E.164 form', () => {
+  test('[rule-t171] phone numbers in the E.164 form', () => {
     assert.equal(passing(IsPhoneNumber(), ['+905321234567', '+14155552671']).length, 2);
     testMatch.same(
       passing(IsPhoneNumber(), ['905321234567', '+0123456789', '+90 532 123 45 67', 905321234567]),
@@ -450,7 +450,7 @@ describe('[1.7] format', () => {
     );
   });
 
-  test('[1.7.6] ISO dates, times and moments in UTC', () => {
+  test('[rule-t172] ISO dates, times and moments in UTC', () => {
     assert.equal(passing(IsIsoDate(), ['2026-10-30', '2024-02-29']).length, 2);
     testMatch.same(passing(IsIsoDate(), ['2025-02-29', '2026-1-3', '2026-10-30T00:00:00Z']), []);
     assert.equal(passing(IsIsoTime(), ['13:45', '13:45:10', '13:45:10.123']).length, 3);
@@ -469,8 +469,8 @@ describe('[1.7] format', () => {
   });
 });
 
-describe('[1.8] options', () => {
-  test('[1.8.1] counts, numbers and divisors are checked where the rule is used', () => {
+describe('options', () => {
+  test('[rule-t173] counts, numbers and divisors are checked where the rule is used', () => {
     testMatch.same(
       wrongOption(() => MinLength(-1)),
       bad('MinLength'),
@@ -497,7 +497,7 @@ describe('[1.8] options', () => {
     );
   });
 
-  test('[1.8.2] ranges, lists, texts, patterns, dates and countries', () => {
+  test('[rule-t174] ranges, lists, texts, patterns, dates and countries', () => {
     testMatch.same(
       wrongOption(() => Between({ min: 1, max: 'z' })),
       bad('Between', 'max'),
@@ -536,7 +536,7 @@ describe('[1.8] options', () => {
     );
   });
 
-  test('[1.8.3] versions and flags of the formats', () => {
+  test('[rule-t175] versions and flags of the formats', () => {
     testMatch.same(
       wrongOption(() => IsUuid({ version: 9 })),
       bad('IsUuid', 'version'),
@@ -555,7 +555,7 @@ describe('[1.8] options', () => {
     );
   });
 
-  test('[1.8.4] relative times take whole amounts, known units and edges; ranges known parts', () => {
+  test('[rule-t176] relative times take whole amounts, known units and edges; ranges known parts', () => {
     testMatch.same(
       wrongOption(() => After({ amount: 1.5, unit: 'hour' })),
       bad('After', 'amount'),
@@ -579,7 +579,7 @@ describe('[1.8] options', () => {
   });
 });
 
-describe('[1.9] package', () => {
+describe('package', () => {
   guardTests('1.9', '@leyyo/rule-validator', () => import('@leyyo/rule-validator'), [
     '@leyyo/core',
     '@leyyo/rule',
@@ -587,8 +587,8 @@ describe('[1.9] package', () => {
   ]);
 });
 
-describe('[1.10] json schema', () => {
-  test('[1.10.1] the keyword follows the kind of the value the rule sees', () => {
+describe('json schema', () => {
+  test('[rule-t177] the keyword follows the kind of the value the rule sees', () => {
     testMatch.same(part(NotEmpty(), 'leyyo.core.PlainText'), { minLength: 1, pattern: '\\S' });
     testMatch.same(part(NotEmpty(), 'string[]'), { minItems: 1 });
     testMatch.same(part(NotEmpty(), 'Record<string, number>'), { minProperties: 1 });
@@ -606,7 +606,7 @@ describe('[1.10] json schema', () => {
     testMatch.same(part(IsOdd(), 'leyyo.core.Integer'), { multipleOf: 1, not: { multipleOf: 2 } });
   });
 
-  test('[1.10.2] patterns of texts say what the validator checks', () => {
+  test('[rule-t178] patterns of texts say what the validator checks', () => {
     const starts = part(StartsWith('a.b'), 'leyyo.core.PlainText');
     testMatch.same(starts, { pattern: '^a\\.b' });
     assert.equal(patternMatches(starts, 'a.bc'), true);
@@ -629,7 +629,7 @@ describe('[1.10] json schema', () => {
     assert.equal(part(MaxWords(5), 'leyyo.core.PlainText'), undefined);
   });
 
-  test('[1.10.3] formats come from zod, without its own format names', () => {
+  test('[rule-t179] formats come from zod, without its own format names', () => {
     const uuid = part(IsUuid({ version: 7 }), 'leyyo.core.PlainText');
     assert.equal(uuid?.['format'], 'uuid');
     assert.equal(patternMatches(uuid, '0192f0c1-8d3a-7cc2-9b1e-3f4a5b6c7d8e'), true);
@@ -649,7 +649,7 @@ describe('[1.10] json schema', () => {
     );
   });
 
-  test('[1.10.4] values, lists and keys; values JSON cannot write give nothing', () => {
+  test('[rule-t180] values, lists and keys; values JSON cannot write give nothing', () => {
     testMatch.same(part(Equals('a'), 'leyyo.core.PlainText'), { const: 'a' });
     testMatch.same(part(NotIn([1, 2]), 'leyyo.core.Integer'), { not: { enum: [1, 2] } });
     assert.equal(part(Equals(new Date(0)), 'date'), undefined);
@@ -669,7 +669,7 @@ describe('[1.10] json schema', () => {
     assert.equal(part(MinDate(new Date(0)), 'date'), undefined);
   });
 
-  test('[1.10.5] a scoped rule sees the item, key or value type, and checks each part', () => {
+  test('[rule-t181] a scoped rule sees the item, key or value type, and checks each part', () => {
     testMatch.same(part(MinLength.items(3), 'string[] | undefined'), { minLength: 3 });
     testMatch.same(part(Min.values(1), 'Record<string, leyyo.core.Integer>'), { minimum: 1 });
     testMatch.same(part(StartsWith.keys('x-'), 'Map<string, number>'), { pattern: '^x-' });
@@ -680,7 +680,7 @@ describe('[1.10] json schema', () => {
     assert.throws(() => parseInput({ tags: ['abc', 'ab'] }, Tags), ValidationError);
   });
 
-  test('[1.10.6] a decorator on a field checks the input and gives its keyword (site validators)', () => {
+  test('[rule-t182] a decorator on a field checks the input and gives its keyword (site validators)', () => {
     // leyyo-sample-start: rule#3
     class BikeModelDto {
       @Field('string') @MaxLength(200) name!: string;
@@ -695,7 +695,7 @@ describe('[1.10] json schema', () => {
   });
 });
 
-describe('[1.11] texts', () => {
+describe('texts', () => {
   const texts =
     (en as Record<string, Record<string, string> | undefined>)['leyyo.rule.error'] ?? {};
   const fqns = Object.values(rules)
@@ -707,7 +707,7 @@ describe('[1.11] texts', () => {
     .filter((d) => d?.category === 'validator')
     .map((d) => String(d?.fqn));
 
-  test('[1.11.1] every validator has an en text under its name, and no text is left over', () => {
+  test('[rule-t183] every validator has an en text under its name, and no text is left over', () => {
     assert.ok(fqns.length > 0);
     testMatch.same(
       Object.keys(texts).sort(),
@@ -716,8 +716,8 @@ describe('[1.11] texts', () => {
   });
 });
 
-describe('[1.12] samples', () => {
-  test('[1.12.1] every sample of a format rule passes the rule with its options', () => {
+describe('samples', () => {
+  test('[rule-t184] every sample of a format rule passes the rule with its options', () => {
     const cases: [FieldDecorator, string][] = [
       [IsUuid({ version: 7 }), 'leyyo.core.PlainText'],
       [IsPhoneNumber(), 'leyyo.core.PlainText'],
@@ -734,7 +734,7 @@ describe('[1.12] samples', () => {
     testMatch.same(wrong, []);
   });
 
-  test('[1.12.2] samples follow the options and the kind of the value', () => {
+  test('[rule-t185] samples follow the options and the kind of the value', () => {
     testMatch.same(checkedSamples(IsIban({ countries: ['TR'] }), 'leyyo.core.PlainText').values, [
       'TR330006100519786457841326',
     ]);
@@ -750,8 +750,8 @@ describe('[1.12] samples', () => {
   });
 });
 
-describe('[1.13] hardening', () => {
-  test('[1.13.1] the zod schemas are kept by equal options, at most 256 of them', () => {
+describe('hardening', () => {
+  test('[rule-t186] the zod schemas are kept by equal options, at most 256 of them', () => {
     const build = vi.fn((range: { min: number }) => z.number().gte(range.min));
     const test = zodTest(build);
     for (let index = 0; index < 1000; index++) {
@@ -766,7 +766,7 @@ describe('[1.13] hardening', () => {
     assert.equal(build.mock.calls.length, 302);
   });
 
-  test('[1.13.2] NotDuplicated compares in one pass, also for objects', () => {
+  test('[rule-t187] NotDuplicated compares in one pass, also for objects', () => {
     const list = Array.from({ length: 2000 }, (_v, index) => ({ id: index }));
     const isEqual = vi.spyOn(collection, 'isEqual');
     try {
@@ -781,14 +781,14 @@ describe('[1.13] hardening', () => {
     assert.equal(run(NotDuplicated(), [5, 5n]), 'Must not have duplicate items');
   });
 
-  test('[1.13.3] messages show bigints, sets and maps inside objects without failing', () => {
+  test('[rule-t188] messages show bigints, sets and maps inside objects without failing', () => {
     assert.equal(
       run(ContainsAny([{ a: 1n, s: new Set([1]), m: new Map([['k', 2]]) }]), []),
       'Must contain one of {"a":"1","s":[1],"m":[["k",2]]}',
     );
   });
 
-  test('[1.13.4] InRange and NotInRange take exactly one condition of the right shape', () => {
+  test('[rule-t189] InRange and NotInRange take exactly one condition of the right shape', () => {
     const range = (options: object) => () => InRange({ part: 'hour', ...options } as never);
     testMatch.same(wrongOption(range({})), bad('InRange', 'condition'));
     testMatch.same(wrongOption(range({ equals: 1, not: 2 })), bad('InRange', 'condition'));
@@ -802,7 +802,7 @@ describe('[1.13] hardening', () => {
     assert.equal(wrongOption(range({ notIn: [1, 2] })), undefined);
   });
 
-  test('[1.13.5] IsTrimmed takes only start, end or both', () => {
+  test('[rule-t190] IsTrimmed takes only start, end or both', () => {
     testMatch.same(
       wrongOption(() => IsTrimmed('x' as never)),
       bad('IsTrimmed', 'value'),
@@ -814,8 +814,8 @@ describe('[1.13] hardening', () => {
   });
 });
 
-describe('[1.14] canonical forms', () => {
-  test('[1.14.1] the format validators name their canonical pipes', () => {
+describe('canonical forms', () => {
+  test('[rule-t191] the format validators name their canonical pipes', () => {
     const canonicalOf = (decorator: unknown): unknown =>
       (ruleOf(decorator)?.spec as { canonical?: string } | undefined)?.canonical;
     testMatch.same([IsIban(), IsUuid(), IsPhoneNumber(), IsIsoDate()].map(canonicalOf), [
@@ -826,7 +826,7 @@ describe('[1.14] canonical forms', () => {
     ]);
   });
 
-  test('[1.14.2] iban.parse takes the spaces out and upper-cases it; a wrong one fails', () => {
+  test('[rule-t192] iban.parse takes the spaces out and upper-cases it; a wrong one fails', () => {
     testMatch.same(iban.parse(' tr33 0006 1005 1978 6457 8413 26 '), 'TR330006100519786457841326');
     assert.throws(() => iban.parse('TR00 0000'), ValidationError);
     assert.throws(
@@ -835,32 +835,32 @@ describe('[1.14] canonical forms', () => {
     );
   });
 
-  test('[1.14.3] phoneNumber.parse strips the separators; a national form still fails', () => {
+  test('[rule-t193] phoneNumber.parse strips the separators; a national form still fails', () => {
     testMatch.same(phoneNumber.parse('+90 (555) 123-45-67'), '+905551234567');
     assert.throws(() => phoneNumber.parse('0555 123 45 67'), ValidationError);
   });
 
-  test('[1.14.4] isoDate.parse takes a Date or a date-time as its date in UTC', () => {
+  test('[rule-t194] isoDate.parse takes a Date or a date-time as its date in UTC', () => {
     testMatch.same(isoDate.parse(new Date(Date.UTC(2026, 10, 17, 23, 30))), '2026-11-17');
     testMatch.same(isoDate.parse('2026-11-17T23:30:00-03:00'), '2026-11-18');
     testMatch.same(isoDate.parse(' 2026-11-17 '), '2026-11-17');
   });
 
-  test('[1.14.5] uuid.parse lower-cases; is answers only for the canonical form', () => {
+  test('[rule-t195] uuid.parse lower-cases; is answers only for the canonical form', () => {
     const value = '0190A3E2-7B6C-7C3D-9E4F-1A2B3C4D5E6F';
     testMatch.same(uuid.parse(value), value.toLowerCase());
     assert.equal(uuid.is(value), false);
     assert.equal(uuid.is(value.toLowerCase()), true);
   });
 
-  test('[1.14.6] email.parse lower-cases only the domain; of fails as a developer error', () => {
+  test('[rule-t196] email.parse lower-cases only the domain; of fails as a developer error', () => {
     testMatch.same(email.parse(' Ali@Example.COM'), 'Ali@example.com');
     assert.throws(() => email.of('nope'), DeveloperError);
   });
 });
 
-describe('[1.15] object validators on a class', () => {
-  test('[1.15.1] RequiresAny on a class checks the DTO after its fields', () => {
+describe('object validators on a class', () => {
+  test('[rule-t197] RequiresAny on a class checks the DTO after its fields', () => {
     @RequiresAny(['email', 'phone'])
     class Contact {
       @Field('string | undefined') email?: string;
@@ -870,7 +870,7 @@ describe('[1.15] object validators on a class', () => {
     assert.throws(() => parseInput({}, Contact), ValidationError);
   });
 
-  test('[1.15.2] BanKeysEvery on a class refuses a DTO with all of the keys', () => {
+  test('[rule-t198] BanKeysEvery on a class refuses a DTO with all of the keys', () => {
     @BanKeysEvery(['card', 'iban'])
     class Payment {
       @Field('string | undefined') card?: string;
@@ -881,8 +881,8 @@ describe('[1.15] object validators on a class', () => {
   });
 });
 
-describe('[1.16] masks of personal data', () => {
-  test('[1.16.1] a phone, an IBAN and a card number keep only what a reader needs in the log', () => {
+describe('masks of personal data', () => {
+  test('[rule-t199] a phone, an IBAN and a card number keep only what a reader needs in the log', () => {
     class SupplierDto {
       @Field('leyyo.rule.IsPhoneNumber') @Pii() phone!: string;
       @Field('leyyo.rule.IsIban') @Pii() iban!: string;

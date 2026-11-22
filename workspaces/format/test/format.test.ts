@@ -56,8 +56,8 @@ import {
   type FieldDecorator,
 } from '../../../test/rules.ts';
 
-describe('[4.1] codes', () => {
-  test('[4.1.1] IsLocale takes BCP 47 tags', () => {
+describe('codes', () => {
+  test('[rule-t65] IsLocale takes BCP 47 tags', () => {
     testMatch.same(passing(IsLocale(), ['tr', 'tr-TR', 'zh-Hant-TW', 'xx-xx-xx-xx', 'tr_TR!', 5]), [
       'tr',
       'tr-TR',
@@ -65,19 +65,19 @@ describe('[4.1] codes', () => {
     ]);
   });
 
-  test('[4.1.2] IsCountry takes assigned alpha-2 codes, alpha-3 with the option', () => {
+  test('[rule-t66] IsCountry takes assigned alpha-2 codes, alpha-3 with the option', () => {
     testMatch.same(passing(IsCountry(), ['TR', 'tr', 'XX', 'TUR', 90]), ['TR', 'tr']);
     testMatch.same(passing(IsCountry({ alpha: 3 }), ['TUR', 'TR', 'XXX']), ['TUR']);
     assert.equal(run(IsCountry(), 'XX'), 'Must be a country code');
   });
 
-  test('[4.1.3] IsCurrency takes ISO 4217 codes in use', () => {
+  test('[rule-t67] IsCurrency takes ISO 4217 codes in use', () => {
     testMatch.same(passing(IsCurrency(), ['TRY', 'EUR', 'XYZ', 'TR']), ['TRY', 'EUR']);
   });
 });
 
-describe('[4.2] characters', () => {
-  test('[4.2.1] IsAlpha and IsAlphanumeric follow the alphabet of a locale and ignore', () => {
+describe('characters', () => {
+  test('[rule-t68] IsAlpha and IsAlphanumeric follow the alphabet of a locale and ignore', () => {
     testMatch.same(passing(IsAlpha(), ['abc', 'çay', 'ab1', 'a b']), ['abc']);
     testMatch.same(passing(IsAlpha({ locale: 'tr-TR' }), ['çay', 'IŞIK', 'ab1']), ['çay', 'IŞIK']);
     testMatch.same(passing(IsAlpha({ ignore: ' -' }), ['Ada Lovelace', 'Jean-Luc', 'R2']), [
@@ -87,44 +87,44 @@ describe('[4.2] characters', () => {
     testMatch.same(passing(IsAlphanumeric(), ['ab12', 'ab-1']), ['ab12']);
   });
 
-  test('[4.2.2] IsAscii, IsMultibyte, IsDigits', () => {
+  test('[rule-t69] IsAscii, IsMultibyte, IsDigits', () => {
     testMatch.same(passing(IsAscii(), ['abc~', 'çay', '']), ['abc~']);
     testMatch.same(passing(IsMultibyte(), ['çay', 'abc']), ['çay']);
     testMatch.same(passing(IsDigits(), ['007', '-1', '1.5', '١٢']), ['007']);
   });
 
-  test('[4.2.3] IsLowercase and IsUppercase compare with the changed case', () => {
+  test('[rule-t70] IsLowercase and IsUppercase compare with the changed case', () => {
     testMatch.same(passing(IsLowercase(), ['abc-1', 'aBc']), ['abc-1']);
     testMatch.same(passing(IsUppercase(), ['ABC-1', 'AbC']), ['ABC-1']);
   });
 
-  test('[4.2.4] IsDecimal follows the locale, the decimals and force', () => {
+  test('[rule-t71] IsDecimal follows the locale, the decimals and force', () => {
     testMatch.same(passing(IsDecimal(), ['1.5', '-3', '.5', '1,5', 'x']), ['1.5', '-3', '.5']);
     testMatch.same(passing(IsDecimal({ locale: 'tr-TR' }), ['1,5', '1.5']), ['1,5']);
     testMatch.same(passing(IsDecimal({ maxDecimals: 2 }), ['1.25', '1.255']), ['1.25']);
     testMatch.same(passing(IsDecimal({ force: true }), ['1.0', '1']), ['1.0']);
   });
 
-  test('[4.2.5] IsByteLength counts UTF-8 bytes', () => {
+  test('[rule-t72] IsByteLength counts UTF-8 bytes', () => {
     testMatch.same(passing(IsByteLength({ max: 2 }), ['ab', 'ç', 'abc', '€']), ['ab', 'ç']);
     assert.equal(run(IsByteLength({ min: 2, max: 3 }), 'a'), 'Must be 2 to 3 bytes long');
   });
 });
 
-describe('[4.3] encodings', () => {
-  test('[4.3.1] IsBase32 and IsBase58', () => {
+describe('encodings', () => {
+  test('[rule-t73] IsBase32 and IsBase58', () => {
     testMatch.same(passing(IsBase32(), ['MZXW6===', 'mzxw6===', 'MZXW6']), ['MZXW6===']);
     testMatch.same(passing(IsBase32({ crockford: true }), ['0123ABCD', 'ABCU']), ['0123ABCD']);
     testMatch.same(passing(IsBase58(), ['3yZe7d', '0OIl']), ['3yZe7d']);
   });
 
-  test('[4.3.2] IsBase64 and IsHexadecimal ask zod', () => {
+  test('[rule-t74] IsBase64 and IsHexadecimal ask zod', () => {
     testMatch.same(passing(IsBase64(), ['aGk=', 'aGk', 'a-_b']), ['aGk=']);
     testMatch.same(passing(IsBase64({ urlSafe: true }), ['a-_b', 'aGk', 'a+/b']), ['a-_b', 'aGk']);
     testMatch.same(passing(IsHexadecimal(), ['deadBEEF', '0x1f', 'xyz']), ['deadBEEF']);
   });
 
-  test('[4.3.3] IsDataUri', () => {
+  test('[rule-t75] IsDataUri', () => {
     testMatch.same(
       passing(IsDataUri(), ['data:,Hello', 'data:image/png;base64,aGk=', 'http://x']),
       ['data:,Hello', 'data:image/png;base64,aGk='],
@@ -132,8 +132,8 @@ describe('[4.3] encodings', () => {
   });
 });
 
-describe('[4.4] identifiers', () => {
-  test('[4.4.1] IsHash checks the length and alphabet of the algorithm and encoding', () => {
+describe('identifiers', () => {
+  test('[rule-t76] IsHash checks the length and alphabet of the algorithm and encoding', () => {
     const md5 = '900150983cd24fb0d6963f7d28e17f72';
     testMatch.same(passing(IsHash({ algorithm: 'md5' }), [md5, md5.toUpperCase(), md5.slice(1)]), [
       md5,
@@ -147,7 +147,7 @@ describe('[4.4] identifiers', () => {
     );
   });
 
-  test('[4.4.2] IsMongoId, IsSemVer, IsMimeType, IsIsrc', () => {
+  test('[rule-t77] IsMongoId, IsSemVer, IsMimeType, IsIsrc', () => {
     testMatch.same(passing(IsMongoId(), ['507f1f77bcf86cd799439011', '507f1f77']), [
       '507f1f77bcf86cd799439011',
     ]);
@@ -162,7 +162,7 @@ describe('[4.4] identifiers', () => {
     testMatch.same(passing(IsIsrc(), ['USRC17607839', 'US-RC1']), ['USRC17607839']);
   });
 
-  test('[4.4.3] IsIssn and IsImei check their last character', () => {
+  test('[rule-t78] IsIssn and IsImei check their last character', () => {
     testMatch.same(passing(IsIssn(), ['0378-5955', '03785955', '0378-5954']), [
       '0378-5955',
       '03785955',
@@ -179,7 +179,7 @@ describe('[4.4] identifiers', () => {
     ]);
   });
 
-  test('[4.4.4] IsBic and IsPassportNumber', () => {
+  test('[rule-t79] IsBic and IsPassportNumber', () => {
     testMatch.same(passing(IsBic(), ['TCZBTR2A', 'TCZBTR2AXXX', 'TCZBXX2A', 'TCZB']), [
       'TCZBTR2A',
       'TCZBTR2AXXX',
@@ -190,7 +190,7 @@ describe('[4.4] identifiers', () => {
     assert.equal(run(IsPassportNumber({ country: 'TR' }), '1'), 'Must be a passport number of TR');
   });
 
-  test('[4.4.5] IsFqdn and IsMacAddress', () => {
+  test('[rule-t80] IsFqdn and IsMacAddress', () => {
     testMatch.same(
       passing(IsFqdn(), ['api.example.com', 'localhost', '_x.example.com', '-a.com']),
       ['api.example.com'],
@@ -208,8 +208,8 @@ describe('[4.4] identifiers', () => {
   });
 });
 
-describe('[4.5] colors and coordinates', () => {
-  test('[4.5.1] IsHexColor and IsRgbColor', () => {
+describe('colors and coordinates', () => {
+  test('[rule-t81] IsHexColor and IsRgbColor', () => {
     testMatch.same(passing(IsHexColor(), ['#fff', 'a1b2c3', '#a1b2c3d4', '#ff', 'red']), [
       '#fff',
       'a1b2c3',
@@ -223,7 +223,7 @@ describe('[4.5] colors and coordinates', () => {
     testMatch.same(passing(IsRgbColor({ spaces: true }), ['rgb(1, 2, 3)']), ['rgb(1, 2, 3)']);
   });
 
-  test('[4.5.2] IsLatLong, IsLatitude and IsLongitude', () => {
+  test('[rule-t82] IsLatLong, IsLatitude and IsLongitude', () => {
     testMatch.same(passing(IsLatLong(), ['41.0082,28.9784', '(41.0082, 28.9784)', '91,0']), [
       '41.0082,28.9784',
       '(41.0082, 28.9784)',
@@ -236,8 +236,8 @@ describe('[4.5] colors and coordinates', () => {
   });
 });
 
-describe('[4.6] pipes', () => {
-  test('[4.6.1] Escape and Unescape turn HTML characters into entities and back', () => {
+describe('pipes', () => {
+  test('[rule-t83] Escape and Unescape turn HTML characters into entities and back', () => {
     assert.equal(
       parse(Escape(), '<b>"a" & b</b>'),
       '&lt;b&gt;&quot;a&quot; &amp; b&lt;&#x2F;b&gt;',
@@ -246,14 +246,14 @@ describe('[4.6] pipes', () => {
     assert.equal(parse(Escape(), 5), 5);
   });
 
-  test('[4.6.2] StripLow removes control characters, line breaks unless kept', () => {
+  test('[rule-t84] StripLow removes control characters, line breaks unless kept', () => {
     assert.equal(parse(StripLow(), 'a\u0000b\nc\u007F'), 'abc');
     assert.equal(parse(StripLow({ keepNewLines: true }), 'a\u0000b\nc'), 'ab\nc');
   });
 });
 
-describe('[4.7] options', () => {
-  test('[4.7.1] locales are checked by the validator library where the rule is used', () => {
+describe('options', () => {
+  test('[rule-t85] locales are checked by the validator library where the rule is used', () => {
     testMatch.same(
       wrongOption(() => IsAlpha({ locale: 'xx' })),
       bad('IsAlpha', 'locale'),
@@ -272,7 +272,7 @@ describe('[4.7] options', () => {
     );
   });
 
-  test('[4.7.2] values, flags and lists', () => {
+  test('[rule-t86] values, flags and lists', () => {
     testMatch.same(
       wrongOption(() => IsCountry({ alpha: 4 as 2 })),
       bad('IsCountry', 'alpha'),
@@ -316,8 +316,8 @@ describe('[4.7] options', () => {
   });
 });
 
-describe('[4.8] json schema', () => {
-  test('[4.8.1] patterns and formats for texts only', () => {
+describe('json schema', () => {
+  test('[rule-t87] patterns and formats for texts only', () => {
     testMatch.same(part(IsCountry(), 'leyyo.core.PlainText'), { pattern: '^[A-Za-z]{2}$' });
     testMatch.same(part(IsCountry({ alpha: 3 }), 'leyyo.core.PlainText'), {
       pattern: '^[A-Za-z]{3}$',
@@ -329,7 +329,7 @@ describe('[4.8] json schema', () => {
     assert.equal(part(IsSemVer(), 'leyyo.core.PlainText'), undefined);
   });
 
-  test('[4.8.2] the zod ones without zod own format names', () => {
+  test('[rule-t88] the zod ones without zod own format names', () => {
     testMatch.like(part(IsBase64(), 'leyyo.core.PlainText'), { contentEncoding: 'base64' });
     assert.equal(part(IsBase64(), 'leyyo.core.PlainText')?.['format'], undefined);
     testMatch.same(part(IsHash({ algorithm: 'md5' }), 'leyyo.core.PlainText'), {
@@ -338,25 +338,25 @@ describe('[4.8] json schema', () => {
     testMatch.same(part(IsHexadecimal(), 'leyyo.core.PlainText'), { pattern: '^[0-9a-fA-F]*$' });
   });
 
-  test('[4.8.3] latitudes and longitudes give limits for numbers', () => {
+  test('[rule-t89] latitudes and longitudes give limits for numbers', () => {
     testMatch.same(part(IsLatitude(), 'number'), { minimum: -90, maximum: 90 });
     testMatch.same(part(IsLongitude(), 'number'), { minimum: -180, maximum: 180 });
     assert.equal(part(IsLatitude(), 'leyyo.core.PlainText'), undefined);
   });
 });
 
-describe('[4.9] package', () => {
+describe('package', () => {
   guardTests('4.9', '@leyyo/rule-format', () => import('@leyyo/rule-format'), [
     '@leyyo/core',
     '@leyyo/rule',
     '@leyyo/rule-zod',
   ]);
 
-  test('[4.9.3] re-exports the validator library', () => {
+  test('[rule-t90] re-exports the validator library', () => {
     assert.equal(validator.isEmail('a@b.co'), true);
   });
 
-  test('[4.9.4] takes its shared code from @leyyo/rule, not from the validators', () => {
+  test('[rule-t91] takes its shared code from @leyyo/rule, not from the validators', () => {
     const manifest = JSON.parse(
       readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
     ) as { peerDependencies?: Record<string, string> };
@@ -369,7 +369,7 @@ describe('[4.9] package', () => {
   });
 });
 
-describe('[4.10] texts', () => {
+describe('texts', () => {
   const texts =
     (en as Record<string, Record<string, string> | undefined>)['leyyo.rule.error'] ?? {};
   const fqns = Object.values(rules)
@@ -381,7 +381,7 @@ describe('[4.10] texts', () => {
     .filter((d) => d?.category === 'validator')
     .map((d) => String(d?.fqn));
 
-  test('[4.10.1] every validator has an en text under its name, and no text is left over', () => {
+  test('[rule-t92] every validator has an en text under its name, and no text is left over', () => {
     assert.ok(fqns.length > 0);
     testMatch.same(
       Object.keys(texts).sort(),
@@ -389,7 +389,7 @@ describe('[4.10] texts', () => {
     );
   });
 
-  test('[4.10.2] every literal is registered under its FQN and has an en text for each value', () => {
+  test('[rule-t93] every literal is registered under its FQN and has an en text for each value', () => {
     const all = en as Record<string, Record<string, string> | undefined>;
     const literals: [string, readonly string[]][] = [
       ['leyyo.rule.HashAlgorithm', rules.HashAlgorithmItems],
@@ -402,8 +402,8 @@ describe('[4.10] texts', () => {
   });
 });
 
-describe('[4.11] samples', () => {
-  test('[4.11.1] every sample of a rule passes the rule with its options', () => {
+describe('samples', () => {
+  test('[rule-t94] every sample of a rule passes the rule with its options', () => {
     const cases: [FieldDecorator, string][] = [
       [IsLocale(), 'leyyo.core.PlainText'],
       [IsCountry(), 'leyyo.core.PlainText'],
@@ -467,7 +467,7 @@ describe('[4.11] samples', () => {
     testMatch.same(wrong, []);
   });
 
-  test('[4.11.2] samples follow the options and the kind of the value', () => {
+  test('[rule-t95] samples follow the options and the kind of the value', () => {
     testMatch.same(checkedSamples(IsCountry({ alpha: 3 }), 'leyyo.core.PlainText').values, [
       'TUR',
       'DEU',
@@ -482,8 +482,8 @@ describe('[4.11] samples', () => {
   });
 });
 
-describe('[4.12] format types', () => {
-  test('[4.12.1] Latitude and Longitude are numbers; a numeric text is read as one', () => {
+describe('format types', () => {
+  test('[rule-t96] Latitude and Longitude are numbers; a numeric text is read as one', () => {
     class Point {
       @Field('leyyo.rule.IsLatitude') lat!: number;
       @Field('leyyo.rule.IsLongitude') long!: number;

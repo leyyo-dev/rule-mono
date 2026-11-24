@@ -54,13 +54,13 @@ describe('SanitizeHtml', () => {
   test('[rule-t120] removes every tag by default, keeps the allowed ones with their attributes', async () => {
     const result = await plan('comment').invoke({
       plain: 'Hello <b>world</b><script>alert(1)</script>',
-      rich: '<b onclick="x()">bold</b> <a href="https://leyyo.net" target="_blank">link</a> <img src=x>',
+      rich: '<b onclick="x()">bold</b> <a href="https://leyyo.dev" target="_blank">link</a> <img src=x>',
     });
     testMatch.like(result, {
       ok: true,
       body: {
         plain: 'Hello world',
-        rich: '<b>bold</b> <a href="https://leyyo.net">link</a>',
+        rich: '<b>bold</b> <a href="https://leyyo.dev">link</a>',
       },
     });
   });

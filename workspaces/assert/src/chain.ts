@@ -70,15 +70,19 @@ function withUnits<R>(fn: () => R): R {
     return fn();
   } catch (e) {
     if (e instanceof DeveloperError && e.code === 'leyyo.core.type.unknown') {
-      const name = String(e.params['type']);
-      const unit = catalog.unitOf(name);
+      const type = String(e.params['type']);
+      const unit = catalog.unitOf(type)?.fqn;
       if (unit !== undefined) {
-        throw new DeveloperError('leyyo.rule.assert.unit-not-loaded', {
-          type: name,
-          unit: unit.fqn,
-          hint: 'A type of a unit exists once its module is loaded, and the unit is loaded on demand.',
-          fix: `Load the unit before the assert: await catalog.resolve('${unit.fqn}');`,
-        });
+        throw new DeveloperError(
+          'leyyo.rule.assert.unit-not-loaded',
+          `The type ${type} is in the unit ${unit}, which is not loaded yet`,
+          {
+            type,
+            unit,
+            hint: 'A type of a unit exists once its module is loaded, and the unit is loaded on demand.',
+            fix: `Load the unit before the assert: await catalog.resolve('${unit}');`,
+          },
+        );
       }
     }
     throw e;
@@ -119,11 +123,16 @@ export class AssertChain<T = unknown> extends AssertRules {
    */
   get value(): T {
     if (this._state.isFailed) {
-      throw new DeveloperError('leyyo.rule.assert.failed-value', {
-        path: this._path,
-        hint: 'After a failed step of assert.check the value is not of the checked type, so .value gives nothing.',
-        fix: "Read .value only when .ok is true: const limit = assert.check(input, 'limit').integer(); if (limit.ok) { use(limit.value); }",
-      });
+      const path = this._path;
+      throw new DeveloperError(
+        'leyyo.rule.assert.failed-value',
+        `.value of ${path} is read after a failed step of assert.check`,
+        {
+          path,
+          hint: 'After a failed step of assert.check the value is not of the checked type, so .value gives nothing.',
+          fix: "Read .value only when .ok is true: const limit = assert.check(input, 'limit').integer(); if (limit.ok) { use(limit.value); }",
+        },
+      );
     }
     return this._value as T;
   }
@@ -282,11 +291,19 @@ export class AssertChain<T = unknown> extends AssertRules {
       return this;
     }
     if (branches.length < 2) {
-      throw new DeveloperError('leyyo.rule.assert.one-of-branches', {
-        expected: 'two or more',
-        hint: 'oneOf passes when one of its branches passes, so it needs at least two; one branch is a plain step.',
-        fix: 'Give two or more branches, oneOf((i) => i.integer(), (i) => i.uuid()), or call the steps of a single branch directly.',
-      });
+      const path = this._path;
+      const count = branches.length;
+      throw new DeveloperError(
+        'leyyo.rule.assert.one-of-branches',
+        `oneOf of ${path} needs two or more branches, not ${String(count)}`,
+        {
+          path,
+          count,
+          expected: 'two or more',
+          hint: 'oneOf passes when one of its branches passes, so it needs at least two; one branch is a plain step.',
+          fix: 'Give two or more branches, oneOf((i) => i.integer(), (i) => i.uuid()), or call the steps of a single branch directly.',
+        },
+      );
     }
     const problems: AssertProblem[] = [];
     for (const branch of branches) {

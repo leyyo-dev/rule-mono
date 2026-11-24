@@ -48,6 +48,12 @@ export interface AssertFailures {
   /**
    * The developer error of a failed step of `assert.dev`; leyyo's error is its cause. It is made
    * with its constructor, not `from`, so it takes no `$status` of the cause.
+   *
+   * `key` is passed through as it is: it is the application's own key, written as a literal where
+   * the application calls `assert.dev('sales.order.invalid-limit', ...)`, so callers and log
+   * searches compare the key they chose. It is not a key of Leyyo and has no page in Leyyo's
+   * catalog of developer errors; the message, the hint and the fix below are the same for every
+   * key.
    */
   toDeveloperError(
     key: string,
@@ -61,17 +67,27 @@ class AssertFailuresImpl implements AssertFailures {
 
   set(handler: AssertErrorHandler): void {
     if (typeof handler !== 'function') {
-      throw new DeveloperError('leyyo.rule.assert.invalid-handler', {
-        expected: 'a function',
-        hint: 'assert.onError calls the handler with the ValidationError and what failed, so it takes a function.',
-        fix: 'assert.onError((error, failure) => { throw new OrderInputError({ field: failure.name }); });',
-      });
+      const got = typeof handler;
+      throw new DeveloperError(
+        'leyyo.rule.assert.invalid-handler',
+        `assert.onError takes a function, not ${got}`,
+        {
+          got,
+          expected: 'a function',
+          hint: 'assert.onError calls the handler with the ValidationError and what failed, so it takes a function.',
+          fix: 'assert.onError((error, failure) => { throw new OrderInputError({ field: failure.name }); });',
+        },
+      );
     }
     if (this._handler !== undefined) {
-      throw new DeveloperError('leyyo.rule.assert.handler-set', {
-        hint: 'One handler decides the error of every failed assert, so a second call would silently replace the first.',
-        fix: 'Call assert.onError(handler) once at startup and decide every case in that handler; tests remove it with assert.$testReset().',
-      });
+      throw new DeveloperError(
+        'leyyo.rule.assert.handler-set',
+        'assert.onError is called a second time',
+        {
+          hint: 'One handler decides the error of every failed assert, so a second call would silently replace the first.',
+          fix: 'Call assert.onError(handler) once at startup and decide every case in that handler; tests remove it with assert.$testReset().',
+        },
+      );
     }
     this._handler = handler;
   }
@@ -107,7 +123,8 @@ class AssertFailuresImpl implements AssertFailures {
     problems: readonly AssertProblem[],
     failure: AssertFailure,
   ): DeveloperError {
-    const error = new DeveloperError(key, {
+    // The application's key, passed through (see the interface); never a key of Leyyo.
+    const error = new DeveloperError(key, `${failure.path} failed a step of assert.dev`, {
       ...(failure.name === undefined ? {} : { name: failure.name }),
       path: failure.path,
       kind: failure.kind,

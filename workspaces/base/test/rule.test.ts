@@ -63,6 +63,13 @@ describe('option checks', () => {
       fix: 'Give MinLength an integer, 0 or more as its value where it is used.',
     });
     assert.equal(typeof params?.['hint'], 'string');
+    const error = testTool.errorOf(() =>
+      failOption('leyyo.rule.MinLength', 'value', 'an integer, 0 or more'),
+    );
+    assert.equal(
+      (error as DeveloperError).message,
+      'Wrong value of MinLength: it takes an integer, 0 or more',
+    );
   });
 
   test('[rule-t58] the checks pass good options and refuse wrong ones', () => {

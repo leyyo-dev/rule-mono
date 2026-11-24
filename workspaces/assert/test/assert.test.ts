@@ -238,6 +238,40 @@ describe('modes', () => {
   });
 });
 
+describe('developer errors', () => {
+  test('[rule-t209] the developer errors of a chain say what happened, with a hint and a fix', () => {
+    const errors = [
+      testTool.errorOf(() => assert.check('x', 'limit').integer().value),
+      testTool.errorOf(() => assert(1, 'id').oneOf((i) => i.text())),
+      testTool.errorOf(() => assert.dev('', 1)),
+      testTool.errorOf(() => {
+        assert.onError('x' as never);
+      }),
+      testTool.errorOf(() => assert.dev('sales.order.invalid-port', 'x', 'port').integer()),
+    ] as DeveloperError[];
+    testMatch.same(
+      errors.map((e) => [e.code, e.message]),
+      [
+        [
+          'leyyo.rule.assert.failed-value',
+          '.value of $.limit is read after a failed step of assert.check',
+        ],
+        ['leyyo.rule.assert.one-of-branches', 'oneOf of $.id needs two or more branches, not 1'],
+        [
+          'leyyo.rule.assert.invalid-key',
+          'assert.dev takes a developer error key first, not an empty text',
+        ],
+        ['leyyo.rule.assert.invalid-handler', 'assert.onError takes a function, not string'],
+        ['sales.order.invalid-port', '$.port failed a step of assert.dev'],
+      ],
+    );
+    for (const e of errors) {
+      strictAssert.equal(typeof e.params['hint'], 'string');
+      strictAssert.equal(typeof e.params['fix'], 'string');
+    }
+  });
+});
+
 describe('onError', () => {
   class LimitError extends BadRequestError {}
 

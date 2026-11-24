@@ -14,6 +14,7 @@ export interface Assert {
   /**
    * Starts a chain that throws a `DeveloperError` with `key` instead (`sales.order.invalid-port`),
    * for mistakes in the code or its setup; leyyo's error is its cause. `onError` is not called.
+   * Write `key` as a literal, as for any developer error; it is passed to the error as it is.
    */
   dev<T>(key: string, value: T, name?: string): AssertChain<T>;
   /** Starts a chain that never throws: `assert.check(value).uuid().ok`. `onError` is not called. */
@@ -32,11 +33,17 @@ export interface Assert {
 /** A key of `assert.dev`: a text with at least one character. */
 function checkKey(key: unknown): void {
   if (typeof key !== 'string' || key.length === 0) {
-    throw new DeveloperError('leyyo.rule.assert.invalid-key', {
-      expected: 'a developer error key',
-      hint: 'assert.dev throws a DeveloperError with this key, so the key is a non-empty text.',
-      fix: "Pass the key first: assert.dev('sales.order.invalid-limit', limit, 'limit').integer();",
-    });
+    const got = typeof key === 'string' ? 'an empty text' : typeof key;
+    throw new DeveloperError(
+      'leyyo.rule.assert.invalid-key',
+      `assert.dev takes a developer error key first, not ${got}`,
+      {
+        got,
+        expected: 'a developer error key',
+        hint: 'assert.dev throws a DeveloperError with this key, so the key is a non-empty text.',
+        fix: "Pass the key first: assert.dev('sales.order.invalid-limit', limit, 'limit').integer();",
+      },
+    );
   }
 }
 

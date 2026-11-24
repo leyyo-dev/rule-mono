@@ -7,15 +7,23 @@ import { DeveloperError } from '@leyyo/core';
  * instead of failing every value.
  */
 export function failOption(rule: string, option: string, expected: string): never {
-  throw new DeveloperError('leyyo.rule.invalid-option', {
-    rule,
-    option,
-    expected,
-    ...optionGuide(rule, option, expected),
-  });
+  const short = rule.slice(rule.lastIndexOf('.') + 1);
+  // The hint and the fix are written here as they are, so leyyo/site's catalog of the developer
+  // errors reads them; optionGuide gives the same texts to the errors wrapped with `from`.
+  throw new DeveloperError(
+    'leyyo.rule.invalid-option',
+    `Wrong ${option} of ${short}: it takes ${expected}`,
+    {
+      rule,
+      option,
+      expected,
+      hint: `${short} checks its options where it is used, so a wrong ${option} fails when the class is defined, not on every value.`,
+      fix: `Give ${short} ${expected} as its ${option} where it is used.`,
+    },
+  );
 }
 
-/** The hint and the fix of a wrong option of `rule`. */
+/** The hint and the fix of a wrong option of `rule`, as `failOption` writes them. */
 function optionGuide(
   rule: string,
   option: string,

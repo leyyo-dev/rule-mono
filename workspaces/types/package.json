@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/rule-types",
-  "version": "2.0.14",
+  "version": "2.0.15",
   "description": "The types of the Leyyo field rules, with no runtime code and no dependency: the format types, the rule tags and the options of the rules, for -types packages, front ends and Node.js alike",
   "keywords": [
     "leyyo",
@@ -36,7 +36,7 @@
     "dist"
   ],
   "engines": {
-    "node": ">=26"
+    "node": ">=24"
   },
   "scripts": {
     "build": "rimraf dist && tsc -p tsconfig.build.json && node -e \"const fs=require('node:fs');fs.existsSync('src/assets')&&fs.cpSync('src/assets','dist/assets',{recursive:true})\" && leyyo-build manifest",

@@ -128,3 +128,27 @@ version of a package that did not change.
   util-collection puts numbers before texts) and `@Unique` on `isEqual` (`collection.deepKey`
   makes two invalid dates one).
 - Amounts of the date rules are whole numbers (util-date refuses fractions).
+
+### Field rules are synchronous and pure (decided 2026-11-26, the user; was common-1391)
+
+A field rule (`ValidatorSpec.check`) never awaits, never reads a database or another service and
+never gets anything from DI. A check like "this e-mail is already taken" is not validation but a
+business error of the write:
+
+- The service writes; the unique constraint of the database is the real guard. On a clash the
+  driver's error (`SqlDuplicateError` of `@leyyo/sql`, `DocumentExistsError` of
+  `@leyyo/document`, 409) becomes the service's own error with the field in its params, one class
+  for the kind and the field as a param (`err.1.2`): `{ field: 'email' }`. A front end shows it
+  under that field.
+- The drivers name the field, so a service never parses constraint names: `error.fields` of
+  `SqlDuplicateError` (the columns the database tells, or `.uniques(...)` of the SQL setup for
+  MySQL and SQL Server) and of `DocumentExistsError` (the broken unique index), never the values;
+  an entity repository throws `UniqueConflictError` with `{ entity, field }` itself.
+- Why: a check before the write races (two requests both pass it, so the constraint is needed
+  anyway); pure rules can later run in the browser too (common-66); and an async check that
+  answers "this e-mail exists" tells strangers which accounts exist before sign-up.
+- NestJS has async class-validator constraints with awkward DI (nest#528); Leyyo has none on
+  purpose.
+- To be reconsidered only for a concrete case of a side-effect-free async check before the write
+  (a coupon code checked against an outside service): then an async check stage of the DTO whose
+  errors join the same 422 with their field paths, not async field rules.

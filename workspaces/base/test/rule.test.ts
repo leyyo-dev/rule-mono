@@ -51,13 +51,14 @@ describe('package', () => {
 });
 
 describe('option checks', () => {
-  test('[rule-t57] a wrong option is leyyo.rule.invalid-option with the rule, the option, a hint and a fix', () => {
+  test('[rule-t57] a wrong option is leyyo.rule.invalid-option with the rule, its decorator, the option, a hint and a fix', () => {
     const params = failed(() =>
       failOption('leyyo.rule.MinLength', 'value', 'an integer, 0 or more'),
     );
     testMatch.like(params, {
       code: 'leyyo.rule.invalid-option',
       rule: 'leyyo.rule.MinLength',
+      decorator: 'MinLength',
       option: 'value',
       expected: 'an integer, 0 or more',
       fix: 'Give MinLength an integer, 0 or more as its value where it is used.',

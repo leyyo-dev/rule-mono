@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, test } from 'vitest';
 import { strict as assert } from 'node:assert';
 import { testMatch } from '@leyyo/core/testing';
-import { Field, parseInput, registry, resolveType, ValidationError } from '@leyyo/core';
+import { Field, formatOf, parseInput, registry, resolveType, ValidationError } from '@leyyo/core';
 import {
   Escape,
   IsAlpha,
@@ -491,5 +491,25 @@ describe('format types', () => {
     const point = parseInput<Point>({ lat: '41.0082', long: 28.9784 }, Point);
     testMatch.same([point.lat, point.long], [41.0082, 28.9784]);
     assert.throws(() => parseInput<Point>({ lat: 91, long: 0 }, Point), ValidationError);
+  });
+
+  test('[rule-t211] Base32, Base58 and Base64 are texts, so they work as format types', () => {
+    testMatch.same(
+      ['leyyo.rule.IsBase32', 'leyyo.rule.IsBase58', 'leyyo.rule.IsBase64'].map(
+        (name) => formatOf(name)?.primitive,
+      ),
+      ['string', 'string', 'string'],
+    );
+    class Blob {
+      @Field('leyyo.rule.IsBase32') b32!: string;
+      @Field('leyyo.rule.IsBase58') b58!: string;
+      @Field('leyyo.rule.IsBase64') b64!: string;
+    }
+    const blob = parseInput<Blob>({ b32: 'MZXW6YTBOI======', b58: '5Hueck2zt', b64: 'aGk=' }, Blob);
+    testMatch.same([blob.b32, blob.b58, blob.b64], ['MZXW6YTBOI======', '5Hueck2zt', 'aGk=']);
+    assert.throws(
+      () => parseInput<Blob>({ b32: 'MZXW6YTBOI======', b58: '5Hueck2zt', b64: 'a!' }, Blob),
+      ValidationError,
+    );
   });
 });

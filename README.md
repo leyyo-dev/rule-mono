@@ -33,6 +33,7 @@ registry). Each workspace versions on its own.
 
 | Workspace | Folder                 | Package                 | What it is                                                                                                |
 | --------- | ---------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------- |
+| types     | `workspaces/types`     | `@leyyo/rule-types`     | the types of the rules, no runtime code: format types, rule tags, options (`x-js-component`)              |
 | base      | `workspaces/base`      | `@leyyo/rule`           | what the rule packages share: option checks, comparison, JSON Schema parts, `TrimSide` (`x-be-component`) |
 | zod       | `workspaces/zod`       | `@leyyo/rule-zod`       | zod, the only copy; its issues as validation errors (`x-be-component`)                                    |
 | validator | `workspaces/validator` | `@leyyo/rule-validator` | validators of numbers, texts, lists, objects and dates (`x-be-component`)                                 |

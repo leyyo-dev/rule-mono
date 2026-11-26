@@ -78,6 +78,41 @@ interface CreateUserDto {
 The tags are generated from the definitions of the rules by `commands/rule-types.cjs`
 (`npm run x:tags`); `npm run check` fails when they are out of date. Never edit `src/tags.ts`.
 
+## Own tags
+
+A project writes its own tags with `RuleTag<F, O>`, in its own namespace, next to the
+`defineValidator` (or `definePipe`) of the same FQN; the options type is shared, so the IDE
+completes and checks a tag's options and `leyyo gen` reads them from the literal:
+
+```ts
+// src/rules/tax-rule.ts
+export interface TaxRuleOpt {
+  readonly max: number;
+}
+export const TaxRule = defineValidator<TaxRuleOpt>({ fqn: 'foobar.TaxRule', ... });
+export const SameCurrency = defineValidator({ fqn: 'foobar.SameCurrency', targets: ['class'], ... });
+
+// src/rules/tags.ts, exported as `export type * as foobar from './tags.ts'`
+import type { RuleTag } from '@leyyo/rule-types';
+import type { TaxRuleOpt } from './tax-rule.ts';
+
+export type TaxRule<O extends TaxRuleOpt> = RuleTag<'foobar.TaxRule', O>;
+export type SameCurrency = RuleTag<'foobar.SameCurrency'>;
+
+// a DTO
+export interface InvoiceDto extends foobar.SameCurrency {
+  rate: number & foobar.TaxRule<{ max: 20 }>;
+}
+```
+
+- An empty interface that extends `RuleTag` is the same tag, but typescript-eslint's
+  `no-empty-object-type` refuses it; the type alias passes.
+- A tag an interface extends is a rule of the whole DTO: its validator has `targets: ['class']`.
+- A tag whose FQN no loaded module defines is the developer error
+  `leyyo.core.types.unknown-rule`, naming the field and the FQN: at the start for the records
+  read by then, else at the first use of the type.
+- `ruleTag` is the key of the tag's member, exported for a tag written by hand.
+
 ## Marks
 
 - `ServerSet<T>`: a field the server sets (`id`, `createdAt`); its input value is ignored and it

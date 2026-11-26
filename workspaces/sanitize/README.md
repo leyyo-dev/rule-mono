@@ -42,9 +42,9 @@ import { pipeline, registry } from '@leyyo/core';
 import { NoOperators, SanitizeHtml } from '@leyyo/rule-sanitize';
 
 class CommentDto {
-  @SanitizeHtml() @Field('text') title!: string; // no tag at all
+  @SanitizeHtml() @Field('leyyo.core.PlainText') title!: string; // no tag at all
   @SanitizeHtml({ allowedTags: ['b', 'i', 'a'], allowedAttributes: { a: ['href'] } })
-  @Field('text')
+  @Field('leyyo.core.PlainText')
   body!: string; // rich text
 }
 

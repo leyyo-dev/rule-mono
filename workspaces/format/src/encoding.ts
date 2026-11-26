@@ -20,6 +20,7 @@ const dataUri = onText((t) => validator.isDataURI(t));
  */
 export const IsBase32 = defineValidator<Base32Options | undefined>({
   fqn: 'leyyo.rule.IsBase32',
+  primitive: 'string',
   validate: (options) => {
     checkFlag('leyyo.rule.IsBase32', options?.crockford, 'crockford');
   },
@@ -39,6 +40,7 @@ export const IsBase32 = defineValidator<Base32Options | undefined>({
 /** Base58 text, the alphabet of Bitcoin addresses: no `0`, `O`, `I` and `l`. */
 export const IsBase58 = defineValidator({
   fqn: 'leyyo.rule.IsBase58',
+  primitive: 'string',
   message: 'Must be Base58',
   properties: samples({ string: () => ['3mJr7AoUXx2Wqd', '5Hueck2zt'] }),
   check: (value) => (base58(value) ? undefined : {}),
@@ -51,6 +53,7 @@ export const IsBase58 = defineValidator({
  */
 export const IsBase64 = defineValidator<Base64Options | undefined>({
   fqn: 'leyyo.rule.IsBase64',
+  primitive: 'string',
   validate: (options) => {
     checkFlag('leyyo.rule.IsBase64', options?.urlSafe, 'urlSafe');
   },

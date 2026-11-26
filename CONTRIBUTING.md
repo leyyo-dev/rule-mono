@@ -1,7 +1,9 @@
 # Contributing
 
 Leyyo monorepo of the field rules: the validators and the pipes of DTO fields (the leyyo `mon`
-rule). `workspaces/base` is the base package `@leyyo/rule` (`mon.3.11`): what the packages share,
+rule). `workspaces/types` is `@leyyo/rule-types` (the types of the rules with no runtime code and
+no dependency: the format types, the rule tags, the options and the literals, for `-types`
+packages and front ends). `workspaces/base` is the base package `@leyyo/rule` (`mon.3.11`): what the packages share,
 the option checks (`options.ts`), the comparison (`isEqual`, `firstOfEqual`, `isPlainObject`), the
 JSON Schema and sample properties (`byKind`, `samples`, `always`, `isJsonValue`) and the
 `TrimSide` literal; it depends on no other workspace. `workspaces/zod` is `@leyyo/rule-zod` (the only package that installs `zod`),

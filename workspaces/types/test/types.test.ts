@@ -8,6 +8,7 @@ import type {
   Iban,
   Integer,
   PlainText,
+  RuleTag,
   Secret,
   ServerSet,
   leyyo,
@@ -117,5 +118,27 @@ describe('unions', () => {
 
   test('[rule-t141] DiscriminatedKeys is the union of its members', () => {
     expectTypeOf<DiscriminatedKeys<{ model: Car; load: Truck }>>().toEqualTypeOf<Car | Truck>();
+  });
+});
+
+describe('own tags', () => {
+  test('[rule-t212] a project writes its own tags with RuleTag, sharing the options type', () => {
+    interface TaxRuleOpt {
+      readonly rate: number;
+    }
+    // A type alias is the same tag as an empty interface that extends RuleTag, and passes the
+    // `no-empty-object-type` rule of typescript-eslint.
+    type TaxRule<O extends TaxRuleOpt> = RuleTag<'foobar.TaxRule', O>;
+    type SameCurrency = RuleTag<'foobar.SameCurrency'>;
+    interface InvoiceDto extends SameCurrency {
+      vat: number & TaxRule<{ rate: 20 }>;
+    }
+    const invoice: InvoiceDto = { vat: 12 };
+    expectTypeOf(invoice.vat).toExtend<number>();
+    expectTypeOf<number>().toExtend<InvoiceDto['vat']>();
+    expectTypeOf<TaxRule<{ rate: 20 }>>().toExtend<RuleTag<'foobar.TaxRule', TaxRuleOpt>>();
+    expectTypeOf<SameCurrency>().not.toExtend<RuleTag<'foobar.TaxRule', TaxRuleOpt>>();
+    // @ts-expect-error -- the options of the tag are checked against the options type
+    expectTypeOf<TaxRule<{ ratio: 20 }>>().toBeObject();
   });
 });

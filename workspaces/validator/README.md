@@ -47,9 +47,9 @@ import { Field } from '@leyyo/core';
 import { Between, IsIn, MinLength, NotEmpty } from '@leyyo/rule-validator';
 
 class BikeDto {
-  @Field('text') @NotEmpty() @MinLength(2) name!: string;
-  @Field('integer') @Between({ min: 1, max: 99 }) quantity!: number;
-  @Field('text') @IsIn(['tr', 'en']) language!: string;
+  @Field('leyyo.core.PlainText') @NotEmpty() @MinLength(2) name!: string;
+  @Field('leyyo.core.Integer') @Between({ min: 1, max: 99 }) quantity!: number;
+  @Field('leyyo.core.PlainText') @IsIn(['tr', 'en']) language!: string;
 }
 ```
 

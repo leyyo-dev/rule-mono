@@ -11,5 +11,7 @@ export { HashEncodingItems, type HashEncoding } from './hash-encoding.ts';
 export type * from './options.ts';
 /** The rule tags, one per validator and pipe: `string & leyyo.Trim & leyyo.MaxLength<200>`. */
 export type * as leyyo from './tags.ts';
+export type { RuleTag } from './rule-tag.ts';
+export type { ruleTag } from './symbols.ts';
 export { TrimSideItems, type TrimSide } from './trim-side.ts';
 export type { Discriminated, DiscriminatedKeys } from './unions.ts';

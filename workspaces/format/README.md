@@ -49,10 +49,10 @@ import { Field } from '@leyyo/core';
 import { IsCountry, IsHexColor, IsSemVer, StripLow } from '@leyyo/rule-format';
 
 class ReleaseDto {
-  @Field('text') @IsSemVer() version!: string;
-  @Field('text') @IsCountry() country!: string;
-  @Field('text') @IsHexColor() color!: string;
-  @Field('text') @StripLow({ keepNewLines: true }) notes!: string;
+  @Field('leyyo.core.PlainText') @IsSemVer() version!: string;
+  @Field('leyyo.core.PlainText') @IsCountry() country!: string;
+  @Field('leyyo.core.PlainText') @IsHexColor() color!: string;
+  @Field('leyyo.core.PlainText') @StripLow({ keepNewLines: true }) notes!: string;
 }
 ```
 
@@ -92,7 +92,7 @@ class ReleaseDto {
 
 ## Coming from `@leyyo/type-format`
 
-- The formats are validators now, used next to the field's type (`@Field('text') @IsSemVer()`);
+- The formats are validators now, used next to the field's type (`@Field('leyyo.core.PlainText') @IsSemVer()`);
   the casts are gone.
 - Left out: `Email`, `Url`, `Port`, `Host` (in `@leyyo/core`); `Ip`, `Iban`, `CreditCard` (in
   `@leyyo/rule-validator`); `Md5` (`IsHash({ algorithm: 'md5' })`); `Lower` and `Upper` as casts

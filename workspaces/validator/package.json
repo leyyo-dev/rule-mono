@@ -1,12 +1,13 @@
 {
   "name": "@leyyo/rule-validator",
-  "version": "2.0.15",
+  "version": "2.0.16",
   "description": "Validators of DTO fields for the Leyyo platform: numbers, strings, lists, objects and dates",
   "keywords": [
     "leyyo",
     "rule",
     "validator",
     "validation",
+    "stable",
     "typescript",
     "x-be-component",
     "x-mr-child"

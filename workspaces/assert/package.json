@@ -1,12 +1,13 @@
 {
   "name": "@leyyo/rule-assert",
-  "version": "2.0.8",
+  "version": "2.0.9",
   "description": "Chained asserts for the Leyyo platform on the types of @leyyo/core and the validators of leyyo/rule-mono: the same errors as DTO validation",
   "keywords": [
     "leyyo",
     "rule",
     "assert",
     "validation",
+    "stable",
     "typescript",
     "x-be-component",
     "x-mr-child"

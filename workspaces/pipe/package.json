@@ -1,12 +1,13 @@
 {
   "name": "@leyyo/rule-pipe",
-  "version": "2.0.10",
+  "version": "2.0.11",
   "description": "Pipes of DTO fields for the Leyyo platform: values changed on the way in and out",
   "keywords": [
     "leyyo",
     "rule",
     "pipe",
     "transform",
+    "stable",
     "typescript",
     "x-be-component",
     "x-mr-child"

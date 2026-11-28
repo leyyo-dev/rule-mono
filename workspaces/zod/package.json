@@ -1,12 +1,13 @@
 {
   "name": "@leyyo/rule-zod",
-  "version": "2.0.5",
+  "version": "2.0.6",
   "description": "zod for the Leyyo platform: one copy of zod, with its issues as validation errors of @leyyo/core",
   "keywords": [
     "leyyo",
     "rule",
     "zod",
     "validation",
+    "experimental",
     "typescript",
     "x-be-component",
     "x-mr-child"

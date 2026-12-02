@@ -846,6 +846,22 @@ describe('canonical forms', () => {
     testMatch.same(isoDate.parse(' 2026-11-17 '), '2026-11-17');
   });
 
+  test('[rule-t219] isoDate.parse reads a date-time without an offset as UTC, whatever the server zone', () => {
+    const zone = process.env['TZ'];
+    process.env['TZ'] = 'America/Sao_Paulo';
+    try {
+      testMatch.same(isoDate.parse('2026-11-17T23:30'), '2026-11-17');
+      testMatch.same(isoDate.parse('2026-11-17T23:30:00.000'), '2026-11-17');
+      testMatch.same(isoDate.parse('2026-11-17T23:30:00+0300'), '2026-11-17');
+    } finally {
+      if (zone === undefined) {
+        delete process.env['TZ'];
+      } else {
+        process.env['TZ'] = zone;
+      }
+    }
+  });
+
   test('[rule-t195] uuid.parse lower-cases; is answers only for the canonical form', () => {
     const value = '0190A3E2-7B6C-7C3D-9E4F-1A2B3C4D5E6F';
     testMatch.same(uuid.parse(value), value.toLowerCase());

@@ -104,7 +104,9 @@ The format validators with a canonical form name the pipe that turns a value int
 (`canonical` of their definition): `IsIban` → `ToIban` (no spaces, upper case), `IsUuid` →
 `ToUuid` (lower case), `IsPhoneNumber` → `ToPhoneNumber` (the separators taken out; a national
 form without `+` still fails), `IsIsoDate` → `ToIsoDate` (a `Date` or a date-time as its date in
-UTC), and the core's `Email` → `ToEmail` (trimmed, the domain in lower case).
+UTC; a date-time without an offset, `2026-11-17T23:30`, is read as UTC, never in the time zone of
+the server, since the backend speaks UTC), and the core's `Email` → `ToEmail` (trimmed, the domain
+in lower case).
 
 Values of the branded format types of `@leyyo/rule-types` are made in code the same way, with an
 object per format: `email`, `iban`, `phoneNumber`, `isoDate`, `uuid`.

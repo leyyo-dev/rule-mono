@@ -6,6 +6,7 @@ import type {
   CaseOf,
   Email,
   Iban,
+  IdempotencyKey,
   Integer,
   PlainText,
   RuleTag,
@@ -75,6 +76,11 @@ describe('cases', () => {
   test('[rule-t137] Cased takes a name or an alias, and a plain text fits it', () => {
     expectTypeOf<string>().toExtend<Cased<'kebab'>>();
     expectTypeOf<string>().toExtend<Cased<'dash'>>();
+  });
+
+  test('[rule-t220] IdempotencyKey only constrains a text: a plain string fits it and it is a string', () => {
+    expectTypeOf<string>().toExtend<IdempotencyKey>();
+    expectTypeOf<IdempotencyKey>().toExtend<string>();
   });
 });
 

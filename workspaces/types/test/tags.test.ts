@@ -50,7 +50,11 @@ describe('tags and formats against the registry', () => {
     const known = new Set(registered());
     const formats = written('formats.ts', /(?:Format|Constrained)<\s*'([^']+)'/g);
     testMatch.same(
-      formats.filter((f) => !known.has(f) && !f.startsWith('leyyo.text.')),
+      // leyyo/text-mono and leyyo/caller-mono define theirs (`leyyo.text.IsCase`,
+      // `leyyo.caller.IdempotencyKey`) and check them there.
+      formats.filter(
+        (f) => !known.has(f) && !f.startsWith('leyyo.text.') && !f.startsWith('leyyo.caller.'),
+      ),
       [],
     );
   });

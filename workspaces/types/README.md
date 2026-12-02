@@ -60,6 +60,10 @@ export interface CreateOrderDto {
   `IsoDate`, `Uuid`. A plain `string` does not fit; the value comes from the pipeline.
 - A format that only constrains (`Constrained<F, O>`) takes a plain value: `PlainText`, `Integer`,
   `WebUrl`, `CountryCode`, `IpAddress`, ...
+- Formats of validators defined outside the core and leyyo/rule-mono live here too, so an
+  interface reaches them without their package: `Cased` (`leyyo.text.IsCase`) and
+  `IdempotencyKey` (`leyyo.caller.IdempotencyKey`, the key field of a queue job or a broker
+  message for `@Idempotent` of `@leyyo/caller-idempotency`).
 - Names never equal a global of JavaScript, TypeScript or the DOM (`WebUrl`, not `Url`;
   `MediaType`, not `MimeType`; `LocaleTag`, not `Locale`); a test checks it.
 - An own format: `type TaxNumber = Format<'velo.IsTaxNumber'>`.

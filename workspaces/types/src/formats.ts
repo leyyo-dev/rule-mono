@@ -181,3 +181,9 @@ export type Digits = Constrained<'leyyo.rule.IsDigits'>;
  * writes `Cased<'camel'> & leyyo.ToCase<'camel'>`.
  */
 export type Cased<T extends CaseName> = Constrained<'leyyo.text.IsCase', T>;
+/**
+ * The idempotency key of a queue job or a broker message, written into its data by the producer:
+ * printable ASCII. The validator `leyyo.caller.IdempotencyKey` of `@leyyo/caller-idempotency`,
+ * whose `@Idempotent` reads the field as the key when no `Idempotency-Key` header came.
+ */
+export type IdempotencyKey = Constrained<'leyyo.caller.IdempotencyKey'>;

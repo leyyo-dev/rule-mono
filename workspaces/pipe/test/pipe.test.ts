@@ -1,7 +1,7 @@
 import { describe, test, vi } from 'vitest';
 import { strict as assert } from 'node:assert';
 import { testMatch, testTool } from '@leyyo/core/testing';
-import { Field, fieldsOf, parseInput, transform } from '@leyyo/core';
+import { Field, fieldsOf, parseInput, PartialType, transform } from '@leyyo/core';
 import {
   AddItems,
   AddKeys,
@@ -333,6 +333,19 @@ describe('hardening', () => {
       ),
       bad('Default'),
     );
+  });
+
+  test('[rule-t217] PartialType drops Default, so a partial update leaves a missing field out', () => {
+    class Settings {
+      @Field('leyyo.core.Integer') @Default(10) limit!: number;
+      @Field('string') @Default('x') @Trim() name!: string;
+    }
+    const Patch = PartialType(Settings);
+    testMatch.same(parseInput({}, Settings), { limit: 10, name: 'x' });
+    const patch = parseInput<Partial<Settings>>({ name: ' y ' }, Patch);
+    assert.equal('limit' in patch, false);
+    assert.equal(patch.name, 'y');
+    assert.equal(parseInput<Partial<Settings>>({ limit: 3 }, Patch).limit, 3);
   });
 
   test('[rule-t116] Unique compares in one pass, also for objects', () => {

@@ -65,7 +65,9 @@ class SearchQuery {
   `string` fields.
 - Every pipe also changes the parts of a collection: `@Trim.items()`, `@Lowercase.keys()`.
 - `Default` copies an object default for every use (`structuredClone`); it takes a primitive or a
-  plain object, array, date, map or set. The locale of `Lowercase` and `Uppercase` is a BCP 47
+  plain object, array, date, map or set. `PartialType` of `@leyyo/core` drops `Default`, as it
+  drops field initializers: a partial update (a PATCH) leaves a field it was not sent out and
+  never writes the default over the stored value. The locale of `Lowercase` and `Uppercase` is a BCP 47
   tag; a wrong one fails where the pipe is used.
 - In API documents (`@leyyo/doc`) `Default` gives the `default` of the input and `ToJsonString`
   makes the answer a JSON text; the other pipes correct values and give nothing.

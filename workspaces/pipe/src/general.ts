@@ -31,9 +31,12 @@ function isCloneable(value: unknown): boolean {
  * is the default of a whole DTO; this one also covers an explicit `null`. An object default is
  * copied for every use (`structuredClone`), so a change to one value never reaches the next; it
  * is a primitive or a value `structuredClone` copies (plain objects, arrays, dates, maps, sets).
+ * `PartialType` drops it (`isDefault`), as it drops field initializers: a partial update (a PATCH)
+ * leaves a field it was not sent out, never writes the default over the stored value.
  */
 export const Default = definePipe<unknown>({
   fqn: 'leyyo.rule.Default',
+  isDefault: true,
   validate: (fallback) => {
     if (!isCloneable(fallback)) {
       failOption(

@@ -1,9 +1,10 @@
 import { describe, test } from 'vitest';
 import { strict as assert } from 'node:assert';
-import { testMatch } from '@leyyo/core/testing';
+import { testMatch, testTool } from '@leyyo/core/testing';
 import {
   compileHandler,
   Container,
+  DeveloperError,
   defineEndpoint,
   defineHost,
   Field,
@@ -63,6 +64,33 @@ describe('SanitizeHtml', () => {
         rich: '<b>bold</b> <a href="https://leyyo.dev">link</a>',
       },
     });
+  });
+
+  test('[rule-t224] options that would let code through are refused when the decorator is made', () => {
+    const refused: [string, Parameters<typeof SanitizeHtml>[0]][] = [
+      ['allowedTags', { allowedTags: ['b', 'script'] }],
+      ['allowedTags', { allowedTags: ['IFRAME'] }],
+      ['allowedAttributes', { allowedTags: ['b'], allowedAttributes: { b: ['onclick'] } }],
+      ['allowedAttributes', { allowedAttributes: { a: ['srcdoc'] } }],
+      ['allowedSchemes', { allowedSchemes: ['https', 'javascript'] }],
+    ];
+    for (const [option, options] of refused) {
+      const error = testTool.errorOf(() => {
+        class Dto {
+          @SanitizeHtml(options) @Field('leyyo.core.PlainText') text!: string;
+        }
+        return Dto;
+      });
+      assert.ok(error instanceof DeveloperError, option);
+      assert.equal(error.code, 'leyyo.rule.invalid-option', option);
+      testMatch.like(error.params, { rule: 'leyyo.rule.SanitizeHtml', option });
+    }
+    class Safe {
+      @SanitizeHtml({ allowedTags: ['a'], allowedAttributes: { a: ['href', 'style'] } })
+      @Field('leyyo.core.PlainText')
+      text!: string;
+    }
+    assert.equal(typeof Safe, 'function');
   });
 });
 

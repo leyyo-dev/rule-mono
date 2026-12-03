@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/rule-sanitize",
-  "version": "2.0.15",
+  "version": "2.0.16",
   "description": "Input sanitizing rules of Leyyo: HTML cleaned by an allow list (sanitize-html), and inputs with MongoDB operators or dotted keys refused",
   "keywords": [
     "leyyo",
@@ -59,10 +59,12 @@
   },
   "peerDependencies": {
     "@leyyo/core": "^2.0.140",
+    "@leyyo/rule": "^2.0.0",
     "@leyyo/rule-types": "^2.0.0"
   },
   "devDependencies": {
     "@leyyo/core": "^2.0.140",
+    "@leyyo/rule": "*",
     "@leyyo/rule-types": "*",
     "@types/sanitize-html": "^2.16.2"
   },

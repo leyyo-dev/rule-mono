@@ -955,7 +955,8 @@ export interface Round {
 
 /**
  * Cleans HTML of a text field before it is validated, by an allow list (`sanitize-html`): every tag
- * and attribute not allowed is removed, scripts and event handlers always. The pipe
+ * and attribute not allowed is removed, scripts and event handlers too unless the options list them
+ * (`sanitize-html` keeps an allowed `script` tag or `onclick` attribute). The pipe
  * `leyyo.rule.SanitizeHtml`.
  */
 export interface SanitizeHtml<O extends SanitizeHtmlOptions | undefined = undefined> {

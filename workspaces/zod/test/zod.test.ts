@@ -1,5 +1,6 @@
 import { afterEach, describe, test } from 'vitest';
 import { strict as assert } from 'node:assert';
+import { readdirSync, readFileSync } from 'node:fs';
 import { testMatch, testTool } from '@leyyo/core/testing';
 import {
   DeveloperError,
@@ -140,5 +141,37 @@ describe('texts', () => {
       assert.equal(rule.startsWith('leyyo.rule.zod.'), true);
       assert.equal(typeof texts[rule.slice('leyyo.rule.zod.'.length)], 'string');
     }
+  });
+});
+
+describe('package', () => {
+  test('[rule-t222] is the only workspace that installs or imports zod', () => {
+    const root = new URL('../../../', import.meta.url);
+    const workspaces = (
+      JSON.parse(readFileSync(new URL('package.json', root), 'utf8')) as { workspaces: string[] }
+    ).workspaces;
+    const others = workspaces.filter((w) => w !== 'workspaces/zod');
+    assert.ok(others.length > 0);
+    const fromZod = /from\s+'zod(?:\/[^']*)?'|import\(\s*'zod(?:\/[^']*)?'\s*\)/;
+    for (const workspace of others) {
+      const dir = new URL(`${workspace}/`, root);
+      const manifest = JSON.parse(readFileSync(new URL('package.json', dir), 'utf8')) as Record<
+        string,
+        Record<string, string> | undefined
+      >;
+      for (const section of ['dependencies', 'peerDependencies', 'devDependencies']) {
+        assert.equal(manifest[section]?.['zod'], undefined, `${workspace} ${section}`);
+      }
+      const files = readdirSync(new URL('src/', dir), { recursive: true, encoding: 'utf8' });
+      for (const file of files.filter((f) => f.endsWith('.ts'))) {
+        const text = readFileSync(new URL(`src/${file}`, dir), 'utf8');
+        assert.equal(fromZod.test(text), false, `${workspace}/src/${file} imports zod`);
+      }
+    }
+    const rootManifest = JSON.parse(readFileSync(new URL('package.json', root), 'utf8')) as Record<
+      string,
+      Record<string, string> | undefined
+    >;
+    assert.equal(rootManifest['devDependencies']?.['zod'], undefined);
   });
 });

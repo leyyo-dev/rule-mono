@@ -59,7 +59,7 @@ class SearchQuery {
 | text    | `Trim`, `Lowercase`, `Uppercase`, `Replace`, `Extract`, `Substring`, `CropLength`, `PadStart`, `PadEnd`, `AppendStart`, `AppendEnd`, `RemoveTabs`, `StripEmptyLines` |
 | list    | `Split`, `Unique`, `Sort`, `CropSize`, `RemoveItems`, `AddItems`, `RemoveKeys`, `AddKeys`, `SortedKeys`                                                              |
 
-- A pipe never changes its input: lists, sets, maps and objects come back as new ones.
+- A pipe never changes its input: lists, sets, maps and objects come back as new ones (rule-t221).
 - A value of a kind a pipe does not change stays as it is; the cast or a validator reports it.
 - The `text` type of `@leyyo/core` trims already; `Trim('start')` and `Trim('end')` matter on
   `string` fields.
@@ -67,7 +67,7 @@ class SearchQuery {
 - `Default` copies an object default for every use (`structuredClone`); it takes a primitive or a
   plain object, array, date, map or set. `PartialType` of `@leyyo/core` drops `Default`, as it
   drops field initializers: a partial update (a PATCH) leaves a field it was not sent out and
-  never writes the default over the stored value. The locale of `Lowercase` and `Uppercase` is a BCP 47
+  never writes the default over the stored value (rule-t217). The locale of `Lowercase` and `Uppercase` is a BCP 47
   tag; a wrong one fails where the pipe is used.
 - In API documents (`@leyyo/doc`) `Default` gives the `default` of the input and `ToJsonString`
   makes the answer a JSON text; the other pipes correct values and give nothing.

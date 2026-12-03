@@ -4,7 +4,8 @@ import type { SanitizeHtmlOptions } from '@leyyo/rule-types';
 
 /**
  * Cleans HTML of a text field before it is validated, by an allow list (`sanitize-html`): every
- * tag and attribute not allowed is removed, scripts and event handlers always. Without options the
+ * tag and attribute not allowed is removed, scripts and event handlers too unless the options list
+ * them (`sanitize-html` keeps an allowed `script` tag or `onclick` attribute). Without options the
  * text keeps no tag at all: `@SanitizeHtml() @Field('leyyo.core.PlainText') comment!: string`; with them, a
  * rich text: `@SanitizeHtml({ allowedTags: ['b', 'i', 'a'], allowedAttributes: { a: ['href'] } })`.
  */

@@ -65,7 +65,7 @@ export interface CreateOrderDto {
   `IdempotencyKey` (`leyyo.caller.IdempotencyKey`, the key field of a queue job or a broker
   message for `@Idempotent` of `@leyyo/caller-idempotency`).
 - Names never equal a global of JavaScript, TypeScript or the DOM (`WebUrl`, not `Url`;
-  `MediaType`, not `MimeType`; `LocaleTag`, not `Locale`); a test checks it.
+  `MediaType`, not `MimeType`; `LocaleTag`, not `Locale`); a test checks it (rule-t125).
 - An own format: `type TaxNumber = Format<'velo.IsTaxNumber'>`.
 
 ## Rule tags

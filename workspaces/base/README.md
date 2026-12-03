@@ -42,7 +42,7 @@ npm install @leyyo/rule @leyyo/util-collection @leyyo/core
 | The ends of a text `@IsTrimmed` checks and `@Trim` trims | `TrimSide`, `TrimSideItems` (the literal `leyyo.rule.TrimSide`, texts in `src/assets/i18n/en.json`)                                                                                           |
 
 - A wrong option is the developer error `leyyo.rule.invalid-option` with `rule`, `option`,
-  `expected`, a `hint` and a `fix`, thrown when the decorator is made, never on every value.
+  `expected`, a `hint` and a `fix`, thrown when the decorator is made, never on every value (rule-t57, rule-t173).
 - The base depends on no other package of leyyo/rule-mono; what needs zod is in
   `@leyyo/rule-zod` (`zodTest`, `zodPasses`, `zodSchemaPart`).
 

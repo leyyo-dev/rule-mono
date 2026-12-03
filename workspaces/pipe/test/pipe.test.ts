@@ -161,6 +161,44 @@ describe('list', () => {
     ]);
   });
 
+  test('[rule-t221] never changes its input: lists, sets, maps and objects come back as new ones', () => {
+    const cases: [FieldDecorator, () => unknown, string?][] = [
+      [Sort(), () => [3, 1, 2]],
+      [Sort(), () => new Set([2, 1])],
+      [Unique(), () => [1, 2, 1]],
+      [CropSize(1), () => ({ a: 1, b: 2 })],
+      [
+        CropSize(1),
+        () =>
+          new Map([
+            ['a', 1],
+            ['b', 2],
+          ]),
+      ],
+      [RemoveItems([1]), () => new Set([1, 2])],
+      [AddItems([3]), () => [1, 2]],
+      [RemoveKeys(['a']), () => ({ a: 1, b: 2 })],
+      [
+        RemoveKeys(['a']),
+        () =>
+          new Map([
+            ['a', 1],
+            ['b', 2],
+          ]),
+      ],
+      [AddKeys({ c: 3 }), () => ({ a: 1 })],
+      [SortedKeys(), () => ({ b: 1, a: 2 })],
+      [Trim.items(), () => [' a ', 'b '], 'string[]'],
+      [Lowercase.keys(), () => ({ A: 1 }), 'Record<string, unknown>'],
+    ];
+    for (const [pipe, make, type] of cases) {
+      const input = make();
+      const result = run(pipe, input, type);
+      testMatch.same(input, make(), 'the input is unchanged');
+      assert.notEqual(result, input, 'the result is a new value');
+    }
+  });
+
   test('[rule-t109] adds and removes items without changing the input', () => {
     const input = [1, 2];
     testMatch.same(each(AddItems([2, 3]), [input, undefined]), [

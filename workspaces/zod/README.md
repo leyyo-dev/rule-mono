@@ -28,7 +28,7 @@ Stability: experimental, no stability promise yet.
 # @leyyo/rule-zod
 
 zod for the Leyyo platform, for Node.js. It is the only package that installs `zod`: projects
-import `z` from here, never from `zod` or one of its subpaths, so the process holds one copy. Its
+import `z` from here, never from `zod` or one of its subpaths, so the process holds one copy (rule-t222). Its
 issues become the validation errors of `@leyyo/core`.
 
 ```bash
@@ -51,7 +51,7 @@ const order = validator.parse(Order, input); // z.output<typeof Order>
 | Own error for a custom rule (`refine`, `superRefine`) | `validator.onCustomError(callback)`, once at startup |
 
 - For the rule packages: `zodTest(build)` is a pass-or-fail test on a schema built once per
-  options value (at most 256 kept), `zodPasses(schema, value)` the same on a fixed schema, and
+  options value (at most 256 kept; rule-t186), `zodPasses(schema, value)` the same on a fixed schema, and
   `zodSchemaPart(schema)` the JSON Schema zod writes for it without `$schema`, `type` and zod's own
   formats; a rule keeps its own message and asks zod only to decide.
 - Texts: `src/assets/i18n/en.json` holds a text per zod issue code under `leyyo.rule.zod.error`
@@ -61,11 +61,11 @@ const order = validator.parse(Order, input); // z.output<typeof Order>
 ## Errors
 
 - A value that does not fit throws `ValidationError` of `@leyyo/core` (422) with one
-  `RuleViolationError` per issue; never a `ZodError`. Catch `ValidationError`.
+  `RuleViolationError` per issue; never a `ZodError` (rule-t201). Catch `ValidationError`.
 - Each violation has `path` (`$.user.tags[2]`, as `@leyyo/core` writes paths), `rule`
   (`leyyo.rule.zod.<issue code>`, e.g. `leyyo.rule.zod.too_small`, also the i18n key) and what the
   rule wanted: `minimum`, `maximum`, `inclusive`, `origin`, `expected`, `format`, `pattern`,
-  `divisor`, `keys`, `values`, `discriminator`, `options`. The rejected value never goes in.
+  `divisor`, `keys`, `values`, `discriminator`, `options`. The rejected value never goes in (rule-t201).
 - Unions, maps and sets give one violation at their own path; their nested issues stay out,
   since they carry the rejected values.
 - A custom rule keeps its `params` (`refine(fn, { params: { prefix: 'X' } })`). With

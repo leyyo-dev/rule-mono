@@ -485,8 +485,10 @@ describe('samples', () => {
 describe('format types', () => {
   test('[rule-t96] Latitude and Longitude are numbers; a numeric text is read as one', () => {
     class Point {
-      @Field('leyyo.rule.IsLatitude') lat!: number;
-      @Field('leyyo.rule.IsLongitude') long!: number;
+      @Field('leyyo.rule.IsLatitude')
+      lat!: number;
+      @Field('leyyo.rule.IsLongitude')
+      long!: number;
     }
     const point = parseInput<Point>({ lat: '41.0082', long: 28.9784 }, Point);
     testMatch.same([point.lat, point.long], [41.0082, 28.9784]);
@@ -501,9 +503,12 @@ describe('format types', () => {
       ['string', 'string', 'string'],
     );
     class Blob {
-      @Field('leyyo.rule.IsBase32') b32!: string;
-      @Field('leyyo.rule.IsBase58') b58!: string;
-      @Field('leyyo.rule.IsBase64') b64!: string;
+      @Field('leyyo.rule.IsBase32')
+      b32!: string;
+      @Field('leyyo.rule.IsBase58')
+      b58!: string;
+      @Field('leyyo.rule.IsBase64')
+      b64!: string;
     }
     const blob = parseInput<Blob>({ b32: 'MZXW6YTBOI======', b58: '5Hueck2zt', b64: 'aGk=' }, Blob);
     testMatch.same([blob.b32, blob.b58, blob.b64], ['MZXW6YTBOI======', '5Hueck2zt', 'aGk=']);

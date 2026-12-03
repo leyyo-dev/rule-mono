@@ -20,14 +20,17 @@ const callDef = defineEndpoint<string>({ fqn: 'sanitize-test.Call', context: 'ht
 const Call = callDef.factory((path: string) => callDef.decorate(path));
 
 class CommentDto {
-  @SanitizeHtml() @Field('leyyo.core.PlainText') plain!: string;
+  @SanitizeHtml()
+  @Field('leyyo.core.PlainText')
+  plain!: string;
   @SanitizeHtml({ allowedTags: ['b', 'a'], allowedAttributes: { a: ['href'] } })
   @Field('leyyo.core.PlainText')
   rich!: string;
 }
 
 class FilterDto {
-  @Field('Record<leyyo.core.PlainText, unknown>') filter!: Record<string, unknown>;
+  @Field('Record<leyyo.core.PlainText, unknown>')
+  filter!: Record<string, unknown>;
 }
 
 @Host()
@@ -77,7 +80,9 @@ describe('SanitizeHtml', () => {
     for (const [option, options] of refused) {
       const error = testTool.errorOf(() => {
         class Dto {
-          @SanitizeHtml(options) @Field('leyyo.core.PlainText') text!: string;
+          @SanitizeHtml(options)
+          @Field('leyyo.core.PlainText')
+          text!: string;
         }
         return Dto;
       });

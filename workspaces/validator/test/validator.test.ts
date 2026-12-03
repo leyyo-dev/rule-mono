@@ -674,7 +674,9 @@ describe('json schema', () => {
     testMatch.same(part(Min.values(1), 'Record<string, leyyo.core.Integer>'), { minimum: 1 });
     testMatch.same(part(StartsWith.keys('x-'), 'Map<string, number>'), { pattern: '^x-' });
     class Tags {
-      @Field('string[]') @MinLength.items(3) tags!: string[];
+      @Field('string[]')
+      @MinLength.items(3)
+      tags!: string[];
     }
     testMatch.same(parseInput<Tags>({ tags: ['abc', 'abcd'] }, Tags).tags, ['abc', 'abcd']);
     assert.throws(() => parseInput({ tags: ['abc', 'ab'] }, Tags), ValidationError);
@@ -683,7 +685,9 @@ describe('json schema', () => {
   test('[rule-t182] a decorator on a field checks the input and gives its keyword (site validators)', () => {
     // leyyo-sample-start: rule#3
     class BikeModelDto {
-      @Field('string') @MaxLength(200) name!: string;
+      @Field('string')
+      @MaxLength(200)
+      name!: string;
     }
     // leyyo-sample-end
     assert.equal(
@@ -879,8 +883,10 @@ describe('object validators on a class', () => {
   test('[rule-t197] RequiresAny on a class checks the DTO after its fields', () => {
     @RequiresAny(['email', 'phone'])
     class Contact {
-      @Field('string | undefined') email?: string;
-      @Field('string | undefined') phone?: string;
+      @Field('string | undefined')
+      email?: string;
+      @Field('string | undefined')
+      phone?: string;
     }
     testMatch.same(parseInput<Contact>({ email: 'a@b.co' }, Contact).email, 'a@b.co');
     assert.throws(() => parseInput({}, Contact), ValidationError);
@@ -889,8 +895,10 @@ describe('object validators on a class', () => {
   test('[rule-t198] BanKeysEvery on a class refuses a DTO with all of the keys', () => {
     @BanKeysEvery(['card', 'iban'])
     class Payment {
-      @Field('string | undefined') card?: string;
-      @Field('string | undefined') iban?: string;
+      @Field('string | undefined')
+      card?: string;
+      @Field('string | undefined')
+      iban?: string;
     }
     testMatch.same(parseInput<Payment>({ card: '4' }, Payment).card, '4');
     assert.throws(() => parseInput({ card: '4', iban: 'TR' }, Payment), ValidationError);
@@ -900,11 +908,22 @@ describe('object validators on a class', () => {
 describe('masks of personal data', () => {
   test('[rule-t199] a phone, an IBAN and a card number keep only what a reader needs in the log', () => {
     class SupplierDto {
-      @Field('leyyo.rule.IsPhoneNumber') @Pii() phone!: string;
-      @Field('leyyo.rule.IsIban') @Pii() iban!: string;
-      @Field('leyyo.core.PlainText') @IsCardNumber() @Pii() card!: string;
-      @Field('leyyo.rule.IsIban') @Pii({ mask: 'none' }) shownIban!: string;
-      @Field('leyyo.core.PlainText') @IsCardNumber() backupCard!: string;
+      @Field('leyyo.rule.IsPhoneNumber')
+      @Pii()
+      phone!: string;
+      @Field('leyyo.rule.IsIban')
+      @Pii()
+      iban!: string;
+      @Field('leyyo.core.PlainText')
+      @IsCardNumber()
+      @Pii()
+      card!: string;
+      @Field('leyyo.rule.IsIban')
+      @Pii({ mask: 'none' })
+      shownIban!: string;
+      @Field('leyyo.core.PlainText')
+      @IsCardNumber()
+      backupCard!: string;
     }
     const supplier = parseInput<SupplierDto>(
       {

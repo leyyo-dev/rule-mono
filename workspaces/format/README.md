@@ -52,10 +52,18 @@ import { Field } from '@leyyo/core';
 import { IsCountry, IsHexColor, IsSemVer, StripLow } from '@leyyo/rule-format';
 
 class ReleaseDto {
-  @Field('leyyo.core.PlainText') @IsSemVer() version!: string;
-  @Field('leyyo.core.PlainText') @IsCountry() country!: string;
-  @Field('leyyo.core.PlainText') @IsHexColor() color!: string;
-  @Field('leyyo.core.PlainText') @StripLow({ keepNewLines: true }) notes!: string;
+  @Field('leyyo.core.PlainText')
+  @IsSemVer()
+  version!: string;
+  @Field('leyyo.core.PlainText')
+  @IsCountry()
+  country!: string;
+  @Field('leyyo.core.PlainText')
+  @IsHexColor()
+  color!: string;
+  @Field('leyyo.core.PlainText')
+  @StripLow({ keepNewLines: true })
+  notes!: string;
 }
 ```
 

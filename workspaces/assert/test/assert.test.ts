@@ -23,16 +23,22 @@ defineLiteral(['open', 'closed'], 'com.test.assert.OrderStatus');
 @Dto()
 @Fqn('com.test.assert.LineDto')
 class LineDto {
-  @Field('leyyo.core.PlainText') @MinLength(2) sku!: string;
-  @Field('leyyo.core.Integer') qty!: number;
+  @Field('leyyo.core.PlainText')
+  @MinLength(2)
+  sku!: string;
+  @Field('leyyo.core.Integer')
+  qty!: number;
 }
 
 @Dto()
 @Fqn('com.test.assert.OrderDto')
 class OrderDto {
-  @Field('com.test.assert.OrderStatus') status!: string;
-  @Field('List<com.test.assert.LineDto>') lines!: LineDto[];
-  @Field('date') createdAt!: Date;
+  @Field('com.test.assert.OrderStatus')
+  status!: string;
+  @Field('List<com.test.assert.LineDto>')
+  lines!: LineDto[];
+  @Field('date')
+  createdAt!: Date;
 }
 
 /** The problems of a `ValidationError`: class, path and rule. */

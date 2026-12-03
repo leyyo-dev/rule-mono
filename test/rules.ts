@@ -19,7 +19,9 @@ export type FieldDecorator = (value: undefined, context: ClassFieldDecoratorCont
 /** Runs one rule on one value of a field of `type` through the input pipeline; gives the value. */
 export function parse(rule: FieldDecorator, value: unknown, type = 'unknown'): unknown {
   class Probe {
-    @Field(type) @rule value: unknown;
+    @Field(type)
+    @rule
+    value: unknown;
   }
   return parseInput<Probe>({ value }, Probe).value;
 }
@@ -45,7 +47,9 @@ export function passing(rule: FieldDecorator, values: readonly unknown[]): unkno
 /** The only validator of a field of `type` with `rule`, its field and its node. */
 function onlyValidator(rule: FieldDecorator, type: string) {
   class Probe {
-    @Field(type) @rule value: unknown;
+    @Field(type)
+    @rule
+    value: unknown;
   }
   const [field] = fieldsOf(Probe);
   const validator = field?.validators[0];

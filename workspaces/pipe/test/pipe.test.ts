@@ -68,7 +68,9 @@ describe('general', () => {
 
   test('[rule-t99] ToJsonString writes the value as JSON in the answer only', () => {
     class Answer {
-      @Field('unknown') @ToJsonString() filter: unknown;
+      @Field('unknown')
+      @ToJsonString()
+      filter: unknown;
     }
     const answer = Object.assign(new Answer(), { filter: { a: 1 } });
     testMatch.same(transform(answer, 'response'), { filter: '{"a":1}' });
@@ -317,7 +319,9 @@ describe('json schema', () => {
   /** The `json-schema` part the only pipe of a field gives in `direction`. */
   function part(pipe: FieldDecorator, direction: 'input' | 'output'): unknown {
     class Probe {
-      @Field('string[]') @pipe value: unknown;
+      @Field('string[]')
+      @pipe
+      value: unknown;
     }
     const [field] = fieldsOf(Probe);
     const [only] = [...(field?.pipes.values() ?? [])].flat();
@@ -375,8 +379,13 @@ describe('hardening', () => {
 
   test('[rule-t217] PartialType drops Default, so a partial update leaves a missing field out', () => {
     class Settings {
-      @Field('leyyo.core.Integer') @Default(10) limit!: number;
-      @Field('string') @Default('x') @Trim() name!: string;
+      @Field('leyyo.core.Integer')
+      @Default(10)
+      limit!: number;
+      @Field('string')
+      @Default('x')
+      @Trim()
+      name!: string;
     }
     const Patch = PartialType(Settings);
     testMatch.same(parseInput({}, Settings), { limit: 10, name: 'x' });
@@ -431,7 +440,9 @@ describe('hardening', () => {
   });
   test('[rule-t119] ToJsonString writes a bigint as a text; a cycle is a developer error, never a native one', () => {
     class Answer {
-      @Field('unknown') @ToJsonString() filter: unknown;
+      @Field('unknown')
+      @ToJsonString()
+      filter: unknown;
     }
     const counted = Object.assign(new Answer(), { filter: { total: 12345678901234567890n } });
     testMatch.same(transform(counted, 'response'), { filter: '{"total":"12345678901234567890"}' });

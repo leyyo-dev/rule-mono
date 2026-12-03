@@ -47,8 +47,13 @@ import { Field } from '@leyyo/core';
 import { Lowercase, Split, Unique } from '@leyyo/rule-pipe';
 
 class SearchQuery {
-  @Field('leyyo.core.PlainText') @Lowercase('tr') term!: string;
-  @Field('leyyo.core.PlainText[]') @Split(',') @Unique() tags!: string[];
+  @Field('leyyo.core.PlainText')
+  @Lowercase('tr')
+  term!: string;
+  @Field('leyyo.core.PlainText[]')
+  @Split(',')
+  @Unique()
+  tags!: string[];
 }
 ```
 

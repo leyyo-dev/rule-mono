@@ -45,7 +45,7 @@ export const IsIban = defineValidator<IbanOptions | undefined>({
 
 **Why it is shaped this way.** A rule JSON Schema cannot express (words, lines, dates relative to
 now) gives no keyword rather than a wrong one; the document lists it by name instead
-(`x-leyyo-rules`).
+(`x-leyyo.rules`).
 
 **rule-u20**
 
@@ -84,7 +84,7 @@ class SearchQuery {
 - The order is not a matter of decorator order: `Split` always runs before the cast, `Unique`
   after it, before the validators.
 - A pipe never surprises a caller that keeps the original input; the tests check idempotence.
-- The document shows what the server does to a value (`x-leyyo-pipes`), on the side it does it.
+- The document shows what the server does to a value (`x-leyyo.pipes`), on the side it does it.
 
 **Why it is shaped this way.** The mode is the pipe's own, not an option of each use (the old
 `dir`), since a pipe that works on the raw text makes no sense after the cast. `Multiply` and

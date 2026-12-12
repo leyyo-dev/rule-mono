@@ -206,6 +206,8 @@ function render() {
     '',
     blocks.join('\n\n'),
     '',
+    "export type { Namespace } from './namespace.ts';",
+    '',
   ].join('\n');
 }
 

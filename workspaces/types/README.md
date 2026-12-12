@@ -128,6 +128,9 @@ export interface InvoiceDto extends foobar.SameCurrency {
 - `interface X extends leyyo.Strict` refuses the input fields it does not declare,
   `leyyo.AllowExtraProperties` keeps them; without either the application's `INPUT_EXTRA` decides
   (dropped with a log by default).
+- `interface Abc extends leyyo.Namespace<'velo.Sales'>` puts the interface into a namespace: its
+  FQN is `velo.Sales.Abc`, not the package's prefix and its name (`leyyo gen`). Its key is its
+  own, so it stands next to `leyyo.Strict` and the rule tags.
 
 ## Options
 

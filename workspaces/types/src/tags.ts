@@ -1121,3 +1121,5 @@ export interface Uppercase<O extends string | undefined = undefined> {
 export interface Url<O extends UrlOptions | undefined = undefined> {
   readonly [ruleTag]?: { readonly fqn: 'leyyo.core.Url'; readonly options: O };
 }
+
+export type { Namespace } from './namespace.ts';

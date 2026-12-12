@@ -11,3 +11,5 @@ export declare const ruleTag: unique symbol;
 export declare const serverSet: unique symbol;
 /** The key of the mark of a secret field (`Secret<T>`). */
 export declare const secret: unique symbol;
+/** The key of the namespace marker of an interface (`leyyo.Namespace`). */
+export declare const namespaceTag: unique symbol;

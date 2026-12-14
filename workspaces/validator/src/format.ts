@@ -276,7 +276,7 @@ export const IsIban = defineValidator<IbanOptions | undefined>({
  * A payment card number: 12 to 19 digits without spaces, with a right last digit (Luhn). It says
  * nothing about whether the card exists. Never log the value: mark the field `@Pii()`, which masks
  * it to its last four digits (`************1111`, as PCI DSS allows), or `@Secret()`.
- * @see PCI DSS 3.4
+ * @see PCI DSS 4.0.1 3.4.1
  */
 export const IsCardNumber = defineValidator({
   fqn: 'leyyo.rule.IsCardNumber',

@@ -115,7 +115,10 @@ export const IsMongoId = defineValidator({
   check: (value) => (mongoId(value) ? undefined : {}),
 });
 
-/** A version of Semantic Versioning 2.0: `1.2.3`, `1.0.0-beta.1+build.5`; no `v` in front. */
+/**
+ * A version of Semantic Versioning 2.0: `1.2.3`, `1.0.0-beta.1+build.5`; no `v` in front.
+ * @see Semantic Versioning 2.0
+ */
 export const IsSemVer = defineValidator({
   fqn: 'leyyo.rule.IsSemVer',
   primitive: 'string',

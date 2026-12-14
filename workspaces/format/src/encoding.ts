@@ -17,6 +17,7 @@ const dataUri = onText((t) => validator.isDataURI(t));
 /**
  * Base32 text of RFC 4648 (`MZXW6===`), padded to a multiple of 8; or of Crockford's alphabet.
  * @see RFC 4648
+ * @see Crockford's Base32
  */
 export const IsBase32 = defineValidator<Base32Options | undefined>({
   fqn: 'leyyo.rule.IsBase32',

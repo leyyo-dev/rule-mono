@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.25 (2026-12-16)
+
+IsTckn: Turkish citizen numbers (rule-4)
+
 ## 2.0.24 (2026-12-16)
 
 IsUuid accepts the reserved UUIDs of @leyyo/util-uuid (util-195)

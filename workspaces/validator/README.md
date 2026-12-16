@@ -71,7 +71,7 @@ class BikeDto {
 | text    | `MinLength`, `MaxLength`, `BetweenLength`, `Matches`, `NotMatch`, `StartsWith`, `NotStartWith`, `EndsWith`, `NotEndWith`, `Contains`, `NotContain`, `CharAt`, `NotCharAt`, `IsTrimmed`, `SingleLine`, `Multiline`, `NoTabs`, `NoWhitespace`, `NoEmptyLines`, `MinLines`, `MaxLines`, `MinWords`, `MaxWords` |
 | list    | `MinItems`, `MaxItems`, `NotDuplicated`, `ContainsAny`, `ContainsEvery`, `NotContainAny`, `NotContainEvery`, `RequiresAny`, `RequiresEvery`, `BanKeysAny`, `BanKeysEvery`, `IsInstanceOf`, `NotInstanceOf`                                                                                                  |
 | date    | `MinDate`, `MaxDate`, `After`, `Before`, `InRange`, `NotInRange`                                                                                                                                                                                                                                            |
-| format  | `IsIban`, `IsCardNumber`, `IsUuid`, `IsIp`, `IsPhoneNumber`, `IsIsoDate`, `IsIsoTime`, `IsIsoDateTime`                                                                                                                                                                                                      |
+| format  | `IsIban`, `IsTckn`, `IsCardNumber`, `IsUuid`, `IsIp`, `IsPhoneNumber`, `IsIsoDate`, `IsIsoTime`, `IsIsoDateTime`                                                                                                                                                                                            |
 
 - `undefined` and `null` are left to the field's type (`'text | undefined'`); only `NotEmpty`
   checks them.

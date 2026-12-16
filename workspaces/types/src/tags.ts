@@ -616,6 +616,11 @@ export interface IsSlug {
   readonly [ruleTag]?: { readonly fqn: 'leyyo.text.IsSlug' };
 }
 
+/** A Turkish citizen number (T.C. The validator `leyyo.rule.IsTckn`. */
+export interface IsTckn {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsTckn' };
+}
+
 /**
  * A text without white space at its start, its end or both (the default). The validator
  * `leyyo.rule.IsTrimmed`.

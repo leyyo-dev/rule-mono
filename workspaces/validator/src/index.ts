@@ -31,6 +31,7 @@ export {
 export {
   IsCardNumber,
   IsIban,
+  IsTckn,
   IsIp,
   IsIsoDate,
   IsIsoDateTime,

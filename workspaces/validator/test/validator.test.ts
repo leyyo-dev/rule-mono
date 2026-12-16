@@ -40,6 +40,7 @@ import {
   IsIsoTime,
   IsPhoneNumber,
   IsUuid,
+  IsTckn,
   IsInstanceOf,
   IsNegative,
   IsOdd,
@@ -435,6 +436,17 @@ describe('format', () => {
     const reserved = '00000000-0000-0000-0000-000000000001';
     testMatch.same(passing(IsUuid({ version: 7 }), [reserved]), [reserved]);
     testMatch.same(passing(IsUuid(), [reserved]), [reserved]);
+  });
+
+  test('[rule-t229] Turkish citizen numbers: eleven digits, the first not 0, right check digits (rule-4)', () => {
+    testMatch.same(passing(IsTckn(), ['10000000146', '11111111110']), [
+      '10000000146',
+      '11111111110',
+    ]);
+    testMatch.same(
+      passing(IsTckn(), ['10000000147', '10000000156', '01234567890', '1000000014', 10000000146]),
+      [],
+    );
   });
 
   test('[rule-t170] IP addresses, optionally of one version', () => {

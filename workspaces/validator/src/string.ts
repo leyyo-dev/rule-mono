@@ -223,7 +223,12 @@ export const IsTrimmed = defineValidator<TrimSide | undefined>({
       failOption('leyyo.rule.IsTrimmed', 'value', `one of ${TrimSideItems.join(', ')}`);
     }
   },
-  message: 'Must have no white space at the {{side}}',
+  message: 'Must have no white space at the start or the end',
+  // A text per side, so the default `both` never reads "at the both" (rule-16).
+  variants: {
+    start: 'Must have no white space at the start',
+    end: 'Must have no white space at the end',
+  },
   properties: byKind({
     string: (side: TrimSide | undefined) => ({ pattern: TRIMMED[side ?? 'both'] }),
   }),
@@ -235,7 +240,7 @@ export const IsTrimmed = defineValidator<TrimSide | undefined>({
           : side === 'end'
             ? v.trimEnd() === v
             : v.trim() === v,
-      { side },
+      side === 'both' ? { side } : { side, $variant: side },
     )(value),
 });
 

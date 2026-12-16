@@ -713,10 +713,13 @@ describe('texts', () => {
 
   test('[rule-t183] every validator has an en text under its name, and no text is left over', () => {
     assert.ok(fqns.length > 0);
-    testMatch.same(
-      Object.keys(texts).sort(),
-      fqns.map((f) => f.slice(f.lastIndexOf('.') + 1)).sort(),
-    );
+    const names = fqns.map((f) => f.slice(f.lastIndexOf('.') + 1)).sort();
+    const keys = Object.keys(texts);
+    testMatch.same(keys.filter((k) => !k.includes('#')).sort(), names);
+    // A text of a variant (`IsTrimmed#start`) belongs to a validator of the package.
+    for (const key of keys.filter((k) => k.includes('#'))) {
+      assert.ok(names.includes(key.slice(0, key.indexOf('#'))), key);
+    }
   });
 });
 
@@ -804,6 +807,12 @@ describe('hardening', () => {
       bad('NotInRange', 'notBetween'),
     );
     assert.equal(wrongOption(range({ notIn: [1, 2] })), undefined);
+  });
+
+  test('[rule-t228] IsTrimmed says which side its text names (rule-16)', () => {
+    assert.equal(run(IsTrimmed(), ' a'), 'Must have no white space at the start or the end');
+    assert.equal(run(IsTrimmed('start'), ' a'), 'Must have no white space at the start');
+    assert.equal(run(IsTrimmed('end'), 'a '), 'Must have no white space at the end');
   });
 
   test('[rule-t190] IsTrimmed takes only start, end or both', () => {

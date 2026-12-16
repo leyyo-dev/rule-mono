@@ -1,5 +1,6 @@
 // The options of the rules of leyyo/rule-mono, moved here so -types packages and front ends can
 // write them as type arguments (`Iban<{ countries: ['TR'] }>`); the rule packages import them.
+import type { FieldCompareOp } from './field-compare-op.ts';
 import type { HashAlgorithm } from './hash-algorithm.ts';
 import type { HashEncoding } from './hash-encoding.ts';
 
@@ -185,6 +186,16 @@ export type Comparable = number | bigint | string | Date;
 export interface RangeOptions<T extends Comparable = Comparable> {
   readonly min: T;
   readonly max: T;
+}
+
+/**
+ * Options of `@CompareFields`: `field` compared with `other` of the same object by `op`
+ * (`{ field: 'endedAt', op: 'gt', other: 'startedAt' }`).
+ */
+export interface FieldComparison {
+  readonly field: string;
+  readonly op: FieldCompareOp;
+  readonly other: string;
 }
 
 /** Options of `@IsIban`. */

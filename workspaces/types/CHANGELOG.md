@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.26 (2026-12-16)
+
+CompareFields: two fields of one object compared (rule-18)
+
 ## 2.0.25 (2026-12-16)
 
 IsTckn: Turkish citizen numbers (rule-4)

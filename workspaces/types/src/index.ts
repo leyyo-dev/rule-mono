@@ -13,5 +13,6 @@ export type * from './options.ts';
 export type * as leyyo from './tags.ts';
 export type { RuleTag } from './rule-tag.ts';
 export type { ruleTag } from './symbols.ts';
+export { FieldCompareOpItems, type FieldCompareOp } from './field-compare-op.ts';
 export { TrimSideItems, type TrimSide } from './trim-side.ts';
 export type { Discriminated, DiscriminatedKeys } from './unions.ts';

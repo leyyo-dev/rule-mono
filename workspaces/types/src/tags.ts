@@ -13,6 +13,7 @@ import type {
   CountryOptions,
   DecimalOptions,
   ExtractOptions,
+  FieldComparison,
   FqdnOptions,
   HashOptions,
   IbanOptions,
@@ -126,6 +127,17 @@ export interface BetweenLength<O extends LengthRange> {
 /** A text with `char` at `index`. The validator `leyyo.rule.CharAt`. */
 export interface CharAt<O extends CharAtOptions> {
   readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.CharAt'; readonly options: O };
+}
+
+/**
+ * Two fields of one object compared, on the DTO's class or on an object field:
+ * `@CompareFields({ field: 'confirm', op: 'eq', other: 'password' })`; several comparisons in a
+ * list, as the rule is given once per target:
+ * `@CompareFields([{ field: 'confirm', op: 'eq', other: 'password' }, { field: 'endedAt', op: 'gt', other: 'startedAt' }])`.
+ * The validator `leyyo.rule.CompareFields`.
+ */
+export interface CompareFields<O extends FieldComparison | readonly FieldComparison[]> {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.CompareFields'; readonly options: O };
 }
 
 /** A text that contains `part`. The validator `leyyo.rule.Contains`. */

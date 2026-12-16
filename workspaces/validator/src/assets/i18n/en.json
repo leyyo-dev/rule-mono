@@ -12,6 +12,7 @@
     "ContainsEvery": "Must contain all of {{values}}",
     "EndsWith": "Must end with {{suffix}}",
     "Equals": "Must be {{expected}}",
+    "CompareFields": "Field {{field}} must be {{relation}} field {{other}}",
     "GreaterThan": "Must be greater than {{limit}}",
     "GreaterThanOrEqualTo": "Must be {{limit}} or greater",
     "InRange": "Its {{part}} must meet the condition",

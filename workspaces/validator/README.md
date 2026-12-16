@@ -67,7 +67,7 @@ class BikeDto {
 | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | general | `NotEmpty`, `IsEmpty`                                                                                                                                                                                                                                                                                       |
 | number  | `Min`, `Max`, `IsPositive`, `IsNegative`, `NotPositive`, `NotNegative`, `IsDivisibleBy`, `NotDivisibleBy`, `IsEven`, `IsOdd`                                                                                                                                                                                |
-| compare | `GreaterThan`, `GreaterThanOrEqualTo`, `LessThan`, `LessThanOrEqualTo`, `Between`, `NotBetween`, `Equals`, `NotEqual`, `IsIn`, `NotIn`                                                                                                                                                                      |
+| compare | `GreaterThan`, `GreaterThanOrEqualTo`, `LessThan`, `LessThanOrEqualTo`, `Between`, `NotBetween`, `Equals`, `NotEqual`, `IsIn`, `NotIn`, `CompareFields`                                                                                                                                                     |
 | text    | `MinLength`, `MaxLength`, `BetweenLength`, `Matches`, `NotMatch`, `StartsWith`, `NotStartWith`, `EndsWith`, `NotEndWith`, `Contains`, `NotContain`, `CharAt`, `NotCharAt`, `IsTrimmed`, `SingleLine`, `Multiline`, `NoTabs`, `NoWhitespace`, `NoEmptyLines`, `MinLines`, `MaxLines`, `MinWords`, `MaxWords` |
 | list    | `MinItems`, `MaxItems`, `NotDuplicated`, `ContainsAny`, `ContainsEvery`, `NotContainAny`, `NotContainEvery`, `RequiresAny`, `RequiresEvery`, `BanKeysAny`, `BanKeysEvery`, `IsInstanceOf`, `NotInstanceOf`                                                                                                  |
 | date    | `MinDate`, `MaxDate`, `After`, `Before`, `InRange`, `NotInRange`                                                                                                                                                                                                                                            |
@@ -79,6 +79,13 @@ class BikeDto {
   on a text.
 - `Equals`, `IsIn`, `ContainsAny`, `NotDuplicated`, ... compare deeply: dates by time, arrays,
   sets, maps and plain objects item by item; `5` equals `5n`.
+- `CompareFields` compares two fields of one object, on the DTO's class (checked after its fields)
+  or on an object field: `@CompareFields({ field: 'confirm', op: 'eq', other: 'password' })`, or
+  a list of comparisons, as the rule is given once per target: `@CompareFields([{ field: 'max',
+op: 'gte', other: 'min' }, { field: 'endedAt', op: 'gt', other: 'startedAt' }])`. `op` is `eq`,
+  `not-eq`, `gt`, `gte`, `lt` or `lte` (`FieldCompareOp` of `@leyyo/rule-types`); a field left out
+  passes, values of two kinds fail, and the first comparison that fails names its fields. JSON
+  Schema has no keyword for it.
 - The date math (units, edges, parts) is `dateTool` of `@leyyo/util-date`; amounts are whole
   numbers, and a wrong amount, unit, edge or part fails where the rule is used.
 - Dates are UTC: `After({ amount: 1, unit: 'day', edge: ['start', 'day'] })` is tomorrow at

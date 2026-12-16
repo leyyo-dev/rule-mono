@@ -10,7 +10,13 @@ import {
   type SchemaPart,
 } from '@leyyo/rule';
 import { includesEqual, show } from './values.ts';
-import type { Comparable, RangeOptions } from '@leyyo/rule-types';
+import {
+  FieldCompareOpItems,
+  type Comparable,
+  type FieldCompareOp,
+  type FieldComparison,
+  type RangeOptions,
+} from '@leyyo/rule-types';
 
 type Kind = 'number' | 'string' | 'date';
 
@@ -233,3 +239,103 @@ export const NotIn = defineValidator<readonly unknown[]>({
 });
 
 export type { Comparable, RangeOptions } from '@leyyo/rule-types';
+
+/** The words of each comparison in the message of `@CompareFields`. */
+const RELATIONS: Readonly<Record<FieldCompareOp, string>> = {
+  eq: 'equal to',
+  'not-eq': 'different from',
+  gt: 'greater than',
+  gte: 'at least',
+  lt: 'less than',
+  lte: 'at most',
+};
+
+/** Whether the order of two fields passes `op`. */
+const ORDERS: Readonly<Record<'gt' | 'gte' | 'lt' | 'lte', (order: number) => boolean>> = {
+  gt: (o) => o > 0,
+  gte: (o) => o >= 0,
+  lt: (o) => o < 0,
+  lte: (o) => o <= 0,
+};
+
+/** The value of `key` in a plain object, a DTO or a map; `undefined` for anything else. */
+function fieldOf(value: unknown, key: string): unknown {
+  if (value instanceof Map) {
+    return (value as Map<unknown, unknown>).get(key);
+  }
+  return typeof value === 'object' && value !== null
+    ? (value as Readonly<Record<string, unknown>>)[key]
+    : undefined;
+}
+
+/** Why `comparison` fails on `value`; `undefined` when it holds. */
+function comparedFields(value: unknown, comparison: FieldComparison): ErrorParams | undefined {
+  const { field, op, other } = comparison;
+  const params = { field, relation: RELATIONS[op], other };
+  const left = fieldOf(value, field);
+  const right = fieldOf(value, other);
+  if (left === undefined || right === undefined) {
+    return typeof value === 'object' && value !== null ? undefined : params;
+  }
+  if (op === 'eq' || op === 'not-eq') {
+    return isEqual(left, right) === (op === 'eq') ? undefined : params;
+  }
+  const order = kindOf(right) === undefined ? undefined : compare(left, right as Comparable);
+  return order !== undefined && ORDERS[op](order) ? undefined : params;
+}
+
+/** The comparisons of `@CompareFields`: one, or a list. */
+function comparisonsOf(
+  options: FieldComparison | readonly FieldComparison[],
+): readonly FieldComparison[] {
+  return Array.isArray(options)
+    ? (options as readonly FieldComparison[])
+    : [options as FieldComparison];
+}
+
+/** Checks one comparison of `@CompareFields`. */
+function checkComparison(comparison: FieldComparison): void {
+  const rule = 'leyyo.rule.CompareFields';
+  const { field, op, other } = comparison;
+  if (typeof field !== 'string' || field === '') {
+    failOption(rule, 'field', 'the name of a field');
+  }
+  if (typeof other !== 'string' || other === '' || other === field) {
+    failOption(rule, 'other', 'the name of another field');
+  }
+  if (!(FieldCompareOpItems as readonly string[]).includes(op)) {
+    failOption(rule, 'op', FieldCompareOpItems.join(', '));
+  }
+}
+
+/**
+ * Two fields of one object compared, on the DTO's class or on an object field:
+ * `@CompareFields({ field: 'confirm', op: 'eq', other: 'password' })`; several comparisons in a
+ * list, as the rule is given once per target:
+ * `@CompareFields([{ field: 'confirm', op: 'eq', other: 'password' }, { field: 'endedAt', op: 'gt', other: 'startedAt' }])`.
+ * A field left out passes (`@IsDefined` asks for it); an order of values of two kinds (a text and
+ * a number) fails, and the first comparison that fails names its fields. It has no JSON Schema
+ * part: the standard cannot compare two fields.
+ */
+export const CompareFields = defineValidator<FieldComparison | readonly FieldComparison[]>({
+  fqn: 'leyyo.rule.CompareFields',
+  targets: ['field', 'class'],
+  validate: (options) => {
+    const list = comparisonsOf(options);
+    if (list.length === 0) {
+      failOption('leyyo.rule.CompareFields', 'options', 'a comparison or a list of them');
+    }
+    list.forEach(checkComparison);
+  },
+  message: 'Field {{field}} must be {{relation}} field {{other}}',
+  check: (value, options) => {
+    const list = comparisonsOf(options);
+    for (const comparison of list) {
+      const failed = comparedFields(value, comparison);
+      if (failed !== undefined) {
+        return failed;
+      }
+    }
+    return undefined;
+  },
+});

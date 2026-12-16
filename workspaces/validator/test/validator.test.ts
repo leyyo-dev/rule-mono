@@ -1,6 +1,6 @@
 import { afterEach, describe, test, vi } from 'vitest';
 import { strict as assert } from 'node:assert';
-import { testMatch } from '@leyyo/core/testing';
+import { testMatch, testTool } from '@leyyo/core/testing';
 import {
   DeveloperError,
   Field,
@@ -83,6 +83,7 @@ import {
   NoTabs,
   NoWhitespace,
   RequiresAny,
+  CompareFields,
   RequiresEvery,
   SingleLine,
   StartsWith,
@@ -927,6 +928,76 @@ describe('object validators on a class', () => {
     }
     testMatch.same(parseInput<Payment>({ card: '4' }, Payment).card, '4');
     assert.throws(() => parseInput({ card: '4', iban: 'TR' }, Payment), ValidationError);
+  });
+});
+
+describe('two fields compared', () => {
+  test('[rule-t230] CompareFields on a class compares two fields of the DTO; a field left out passes', () => {
+    @CompareFields([
+      { field: 'confirm', op: 'eq', other: 'password' },
+      { field: 'endedAt', op: 'gt', other: 'startedAt' },
+    ])
+    class SignUp {
+      @Field('string | undefined')
+      password?: string;
+      @Field('string | undefined')
+      confirm?: string;
+      @Field('date | undefined')
+      startedAt?: Date;
+      @Field('date | undefined')
+      endedAt?: Date;
+    }
+    const fits = parseInput<SignUp>(
+      {
+        password: 'p',
+        confirm: 'p',
+        startedAt: '2026-01-01T00:00:00Z',
+        endedAt: '2026-01-02T00:00:00Z',
+      },
+      SignUp,
+    );
+    testMatch.same(fits.confirm, 'p');
+    testMatch.same(parseInput<SignUp>({ password: 'p' }, SignUp).password, 'p');
+    const error = testTool.errorOf(() => parseInput({ password: 'p', confirm: 'q' }, SignUp));
+    assert.ok(error instanceof ValidationError);
+    assert.match(
+      JSON.stringify(error.toJSON().items),
+      /Field confirm must be equal to field password/,
+    );
+    assert.throws(
+      () =>
+        parseInput({ startedAt: '2026-01-02T00:00:00Z', endedAt: '2026-01-02T00:00:00Z' }, SignUp),
+      ValidationError,
+    );
+  });
+
+  test('[rule-t231] CompareFields orders numbers and texts, refuses two kinds and wrong options', () => {
+    const atLeast = CompareFields({ field: 'max', op: 'gte', other: 'min' });
+    testMatch.same(
+      passing(atLeast, [
+        { min: 1, max: 1 },
+        { min: 2, max: 1 },
+        { min: '1', max: 2 },
+        new Map([
+          ['min', 0],
+          ['max', 3],
+        ]),
+      ]).length,
+      2,
+    );
+    const different = CompareFields({ field: 'to', op: 'not-eq', other: 'from' });
+    testMatch.same(
+      passing(different, [{ from: 'a', to: 'b' }, { from: 'a', to: 'a' }, 'text']).length,
+      1,
+    );
+    for (const options of [
+      { field: '', op: 'eq', other: 'b' },
+      { field: 'a', op: 'eq', other: 'a' },
+      { field: 'a', op: 'same', other: 'b' },
+      [],
+    ]) {
+      assert.throws(() => CompareFields(options as never), DeveloperError);
+    }
   });
 });
 

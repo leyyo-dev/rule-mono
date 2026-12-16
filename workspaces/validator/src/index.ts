@@ -4,6 +4,7 @@ import './guard.ts';
 export {
   Between,
   Equals,
+  CompareFields,
   GreaterThan,
   GreaterThanOrEqualTo,
   IsIn,

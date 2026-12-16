@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.27 (2026-12-16)
+
+rule-validator takes @leyyo/rule-types ^2.0.26 (CompareFields)
+
 ## 2.0.26 (2026-12-16)
 
 CompareFields: two fields of one object compared (rule-18)

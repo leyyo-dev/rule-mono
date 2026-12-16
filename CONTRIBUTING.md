@@ -6,7 +6,7 @@ no dependency: the format types, the rule tags, the options and the literals, fo
 packages and front ends). `workspaces/base` is the base package `@leyyo/rule` (`mon.3.11`): what the packages share,
 the option checks (`options.ts`), the comparison (`isEqual`, `firstOfEqual`, `isPlainObject`), the
 JSON Schema and sample properties (`byKind`, `samples`, `always`, `isJsonValue`) and the
-`TrimSide` literal; it depends on no other workspace. `workspaces/zod` is `@leyyo/rule-zod` (the only package that installs `zod`),
+`TrimSide` literal; it depends on no other workspace. `workspaces/zod` is `@leyyo/rule-zod` (the only package that installs `zod`), `workspaces/standard` is `@leyyo/rule-standard` (any Standard Schema; it installs no schema library),
 `workspaces/validator` is `@leyyo/rule-validator`, `workspaces/pipe` is `@leyyo/rule-pipe`,
 `workspaces/format` is `@leyyo/rule-format` (the only package that installs `validator`),
 `workspaces/assert` is `@leyyo/rule-assert` (chained asserts on the types and the validators),

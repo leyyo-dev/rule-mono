@@ -25,6 +25,7 @@
     "workspaces/types",
     "workspaces/base",
     "workspaces/zod",
+    "workspaces/standard",
     "workspaces/validator",
     "workspaces/pipe",
     "workspaces/format",

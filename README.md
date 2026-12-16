@@ -36,6 +36,7 @@ registry). Each workspace versions on its own.
 | types     | `workspaces/types`     | `@leyyo/rule-types`     | the types of the rules, no runtime code: format types, rule tags, options (`x-js-component`)              |
 | base      | `workspaces/base`      | `@leyyo/rule`           | what the rule packages share: option checks, comparison, JSON Schema parts, `TrimSide` (`x-be-component`) |
 | zod       | `workspaces/zod`       | `@leyyo/rule-zod`       | zod, the only copy; its issues as validation errors (`x-be-component`)                                    |
+| standard  | `workspaces/standard`  | `@leyyo/rule-standard`  | any Standard Schema (Valibot, ArkType, zod, ...); its issues as validation errors (`x-be-component`)      |
 | validator | `workspaces/validator` | `@leyyo/rule-validator` | validators of numbers, texts, lists, objects and dates (`x-be-component`)                                 |
 | pipe      | `workspaces/pipe`      | `@leyyo/rule-pipe`      | pipes of numbers, texts, lists and objects (`x-be-component`)                                             |
 | sanitize  | `workspaces/sanitize`  | `@leyyo/rule-sanitize`  | `@SanitizeHtml` (sanitize-html) and `@NoOperators` (`$` and dotted keys) (`x-be-component`)               |

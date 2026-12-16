@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/rule",
-  "version": "2.0.14",
+  "version": "2.0.15",
   "description": "The base of the Leyyo field rules: the option checks, the comparison, the JSON Schema parts and the TrimSide literal that the rule packages share",
   "keywords": [
     "leyyo",
@@ -33,7 +33,8 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md"
   ],
   "engines": {
     "node": ">=24"

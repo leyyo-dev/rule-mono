@@ -76,6 +76,27 @@ describe('general', () => {
     testMatch.same(transform(answer, 'response'), { filter: '{"a":1}' });
     testMatch.same(parseInput<Answer>({ filter: { a: 1 } }, Answer).filter, { a: 1 });
   });
+
+  test('[rule-t233] a text pipe changes the input unless its use picks the answer; both may stand on one field', () => {
+    class ProductView {
+      @Field('leyyo.core.PlainText')
+      @Lowercase()
+      name!: string;
+      @Field('leyyo.core.PlainText')
+      @Trim()
+      @Uppercase(undefined, { mode: 'response' })
+      code!: string;
+    }
+    const given = parseInput<ProductView>({ name: 'Pen', code: ' ab ' }, ProductView);
+    testMatch.same([given.name, given.code], ['pen', 'ab']);
+    const view = Object.assign(new ProductView(), { name: 'Pen', code: 'ab' });
+    // Lowercase without a mode never touches an answer.
+    testMatch.same(transform(view, 'response'), { name: 'Pen', code: 'AB' });
+    assert.equal(
+      testTool.codeOf(() => Default('x', { mode: 'response' })),
+      'leyyo.core.pipe.mode-not-allowed',
+    );
+  });
 });
 
 describe('number', () => {

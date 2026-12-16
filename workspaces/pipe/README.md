@@ -30,13 +30,29 @@ Stability: stable — follows semantic versioning from 1.0.
 # @leyyo/rule-pipe
 
 Pipes of DTO fields for the Leyyo platform: they change a value instead of refusing it, in the
-pipeline of `@leyyo/core`. Each pipe runs in one mode:
+pipeline of `@leyyo/core`. Each pipe has its mode:
 
 | Mode             | When                                  | Pipes                                |
 | ---------------- | ------------------------------------- | ------------------------------------ |
 | `beforeCast`     | on the raw input                      | `Default`, `FromJsonString`, `Split` |
 | `beforeValidate` | after the cast, before the validators | the rest                             |
 | `response`       | on the copy that is sent              | `ToJsonString`                       |
+
+The text pipes (`Trim`, `Lowercase`, `Uppercase`, ..., the "text" group below) change the input
+unless a use says otherwise: written as `@Lowercase('tr')` they never touch an answer. A second
+argument picks the answer instead, and both may stand on one field (rule-t233):
+
+```ts
+class ProductView {
+  @Field('leyyo.core.PlainText')
+  @Trim() // the input, before the validators
+  @Uppercase(undefined, { mode: 'response' }) // the copy that is sent
+  code!: string;
+}
+```
+
+The other pipes keep their one mode; a mode a pipe does not allow is a developer error where the
+decorator is written (`leyyo.core.pipe.mode-not-allowed`): a `Default` has no meaning in an answer.
 
 ```bash
 npm install @leyyo/rule-pipe @leyyo/rule @leyyo/util-collection @leyyo/core

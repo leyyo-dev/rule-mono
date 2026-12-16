@@ -31,6 +31,12 @@ function checkPad(rule: string, options: PadOptions): void {
   }
 }
 
+/**
+ * The modes of the text pipes: on input after the cast (the default), or, where a use says so,
+ * on the copy that is sent: `@Lowercase(undefined, { mode: 'response' })`.
+ */
+const TEXT_MODES = ['beforeValidate', 'response'] as const;
+
 /** Removes white space from the start, the end or both (the default) of a text. */
 export const Trim = definePipe<TrimSide | undefined>({
   fqn: 'leyyo.rule.Trim',
@@ -39,7 +45,7 @@ export const Trim = definePipe<TrimSide | undefined>({
       failOption('leyyo.rule.Trim', 'value', `one of ${TrimSideItems.join(', ')}`);
     }
   },
-  mode: 'beforeValidate',
+  modes: TEXT_MODES,
   transform: (value, side = 'both') =>
     text((v) => (side === 'start' ? v.trimStart() : side === 'end' ? v.trimEnd() : v.trim()))(
       value,
@@ -67,7 +73,7 @@ export const Lowercase = definePipe<string | undefined>({
   validate: (locale) => {
     checkLocale('leyyo.rule.Lowercase', locale);
   },
-  mode: 'beforeValidate',
+  modes: TEXT_MODES,
   transform: (value, locale) =>
     text((v) => (locale === undefined ? v.toLowerCase() : v.toLocaleLowerCase(locale)))(value),
 });
@@ -78,7 +84,7 @@ export const Uppercase = definePipe<string | undefined>({
   validate: (locale) => {
     checkLocale('leyyo.rule.Uppercase', locale);
   },
-  mode: 'beforeValidate',
+  modes: TEXT_MODES,
   transform: (value, locale) =>
     text((v) => (locale === undefined ? v.toUpperCase() : v.toLocaleUpperCase(locale)))(value),
 });
@@ -89,7 +95,7 @@ export const Replace = definePipe<ReplaceOptions>({
   validate: (options) => {
     checkText('leyyo.rule.Replace', options.search, 'search');
   },
-  mode: 'beforeValidate',
+  modes: TEXT_MODES,
   transform: (value, o) => text((v) => v.replaceAll(o.search, o.replacement ?? ''))(value),
 });
 
@@ -100,7 +106,7 @@ export const Extract = definePipe<ExtractOptions>({
     checkText('leyyo.rule.Extract', options.start, 'start');
     checkText('leyyo.rule.Extract', options.end, 'end');
   },
-  mode: 'beforeValidate',
+  modes: TEXT_MODES,
   transform: (value, o) =>
     text((v) => {
       const from = v.indexOf(o.start);
@@ -115,7 +121,7 @@ export const Substring = definePipe<SubstringOptions>({
   validate: (options) => {
     checkSubstring('leyyo.rule.Substring', options);
   },
-  mode: 'beforeValidate',
+  modes: TEXT_MODES,
   transform: (value, o) => text((v) => v.substring(o.start, o.end))(value),
 });
 
@@ -125,7 +131,7 @@ export const CropLength = definePipe<number>({
   validate: (length) => {
     checkCount('leyyo.rule.CropLength', length);
   },
-  mode: 'beforeValidate',
+  modes: TEXT_MODES,
   transform: (value, max) => text((v) => v.slice(0, max))(value),
 });
 
@@ -135,7 +141,7 @@ export const PadStart = definePipe<PadOptions>({
   validate: (options) => {
     checkPad('leyyo.rule.PadStart', options);
   },
-  mode: 'beforeValidate',
+  modes: TEXT_MODES,
   transform: (value, o) => text((v) => v.padStart(o.length, o.fill ?? ' '))(value),
 });
 
@@ -145,7 +151,7 @@ export const PadEnd = definePipe<PadOptions>({
   validate: (options) => {
     checkPad('leyyo.rule.PadEnd', options);
   },
-  mode: 'beforeValidate',
+  modes: TEXT_MODES,
   transform: (value, o) => text((v) => v.padEnd(o.length, o.fill ?? ' '))(value),
 });
 
@@ -155,7 +161,7 @@ export const AppendStart = definePipe<string>({
   validate: (text) => {
     checkText('leyyo.rule.AppendStart', text);
   },
-  mode: 'beforeValidate',
+  modes: TEXT_MODES,
   transform: (value, prefix) => text((v) => (v.startsWith(prefix) ? v : prefix + v))(value),
 });
 
@@ -165,14 +171,14 @@ export const AppendEnd = definePipe<string>({
   validate: (text) => {
     checkText('leyyo.rule.AppendEnd', text);
   },
-  mode: 'beforeValidate',
+  modes: TEXT_MODES,
   transform: (value, suffix) => text((v) => (v.endsWith(suffix) ? v : v + suffix))(value),
 });
 
 /** Replaces every tab with `replacement`, a space by default. */
 export const RemoveTabs = definePipe<string | undefined>({
   fqn: 'leyyo.rule.RemoveTabs',
-  mode: 'beforeValidate',
+  modes: TEXT_MODES,
   transform: (value, replacement = ' ') => text((v) => v.replaceAll('\t', replacement))(value),
 });
 
@@ -182,7 +188,7 @@ export const RemoveTabs = definePipe<string | undefined>({
  */
 export const StripEmptyLines = definePipe<string | undefined>({
   fqn: 'leyyo.rule.StripEmptyLines',
-  mode: 'beforeValidate',
+  modes: TEXT_MODES,
   transform: (value, separator = '\n') =>
     text((v) =>
       v

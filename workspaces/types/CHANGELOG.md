@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.28 (2026-12-16)
+
+Text pipes run on input or, where a use says so, in the answer; a tag for Transitions (rule-227)
+
 ## 2.0.27 (2026-12-16)
 
 rule-types: the Tckn format type (rule-4)

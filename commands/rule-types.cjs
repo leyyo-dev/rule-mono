@@ -19,6 +19,13 @@ const EXTERNAL = [
   ['Port', 'validator', 'leyyo.core.Port', undefined, 'A port number, 1 to 65535 (`@leyyo/core`).'],
   ['Url', 'validator', 'leyyo.core.Url', 'UrlOptions | undefined', 'A URL (`@leyyo/core`).'],
   [
+    'Transitions',
+    'validator',
+    'leyyo.core.Transitions',
+    'Readonly<Record<string, readonly string[]>>',
+    'A state that moves only along the given transitions, each state with the states it may move to (`@leyyo/core`): `Transitions<{ draft: [\'sent\']; sent: [] }>`.',
+  ],
+  [
     'ToEmail',
     'pipe',
     'leyyo.core.ToEmail',

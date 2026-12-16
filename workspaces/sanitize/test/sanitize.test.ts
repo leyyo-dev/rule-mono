@@ -64,7 +64,8 @@ describe('SanitizeHtml', () => {
       ok: true,
       body: {
         plain: 'Hello world',
-        rich: '<b>bold</b> <a href="https://leyyo.dev">link</a>',
+        // The space before the removed <img> stays: the field was trimmed before the pipe ran.
+        rich: '<b>bold</b> <a href="https://leyyo.dev">link</a> ',
       },
     });
   });

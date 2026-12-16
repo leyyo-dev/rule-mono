@@ -1099,6 +1099,15 @@ export interface ToUuid {
 }
 
 /**
+ * A state that moves only along the given transitions, each state with the states it may move to
+ * (`@leyyo/core`): `Transitions<{ draft: ['sent']; sent: [] }>`. The validator
+ * `leyyo.core.Transitions`.
+ */
+export interface Transitions<O extends Readonly<Record<string, readonly string[]>>> {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.core.Transitions'; readonly options: O };
+}
+
+/**
  * Removes white space from the start, the end or both (the default) of a text. The pipe
  * `leyyo.rule.Trim`.
  */

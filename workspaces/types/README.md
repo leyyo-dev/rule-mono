@@ -59,7 +59,8 @@ export interface CreateOrderDto {
 - A format with a canonical form is branded (`Format<F, O>`): `Iban`, `PhoneNumber`, `Email`,
   `IsoDate`, `Uuid`. A plain `string` does not fit; the value comes from the pipeline.
 - A format that only constrains (`Constrained<F, O>`) takes a plain value: `PlainText`, `Integer`,
-  `WebUrl`, `CountryCode`, `IpAddress`, ...
+  `WebUrl`, `CountryCode`, `IpAddress`, `CardNumber`, `Tckn` (`IsTckn`; personal data, like
+  `Iban`, `PhoneNumber` and `Email`), ...
 - Formats of validators defined outside the core and leyyo/rule-mono live here too, so an
   interface reaches them without their package: `Cased` (`leyyo.text.IsCase`) and
   `IdempotencyKey` (`leyyo.caller.IdempotencyKey`, the key field of a queue job or a broker

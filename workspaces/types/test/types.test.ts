@@ -12,6 +12,7 @@ import type {
   RuleTag,
   Secret,
   ServerSet,
+  Tckn,
   leyyo,
 } from '@leyyo/rule-types';
 
@@ -24,6 +25,12 @@ describe('branded formats', () => {
   test('[rule-t130] an Iban of some countries is an Iban, not the other way', () => {
     expectTypeOf<Iban<{ countries: ['TR'] }>>().toExtend<Iban>();
     expectTypeOf<Iban>().not.toExtend<Iban<{ countries: ['TR'] }>>();
+  });
+
+  test('[rule-t232] a Tckn only constrains: a plain text fits it, an Iban does not', () => {
+    expectTypeOf<string>().toExtend<Tckn>();
+    expectTypeOf<Tckn>().toExtend<string>();
+    expectTypeOf<Iban>().not.toExtend<Tckn>();
   });
 
   test('[rule-t131] two formats never fit each other', () => {

@@ -90,6 +90,11 @@ export type Port = Constrained<'leyyo.core.Port', undefined, number>;
 export type Bic = Constrained<'leyyo.rule.IsBic'>;
 /** A payment card number that passes the Luhn check; `pii`. */
 export type CardNumber = Constrained<'leyyo.rule.IsCardNumber'>;
+/**
+ * A Turkish citizen number (T.C. kimlik numarası) with right check digits (`10000000146`); `pii`.
+ * Constrained, not branded: `IsTckn` has no canonical pipe, the eleven digits are the value.
+ */
+export type Tckn = Constrained<'leyyo.rule.IsTckn'>;
 /** A country code of ISO 3166-1, alpha-2 by default. */
 export type CountryCode<O extends CountryOptions | undefined = CountryOptions | undefined> =
   Constrained<'leyyo.rule.IsCountry', O>;

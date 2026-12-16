@@ -2,6 +2,7 @@ import { defineValidator, piiMasker } from '@leyyo/core';
 import { z, zodPasses as passes, zodSchemaPart as partOf, zodTest } from '@leyyo/rule-zod';
 import { byKind, failOption, samples } from '@leyyo/rule';
 import type { IbanOptions, IpOptions, IsoDateTimeOptions, UuidOptions } from '@leyyo/rule-types';
+import { uuidTool } from '@leyyo/util-uuid';
 
 const IBAN = /^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/;
 
@@ -125,7 +126,8 @@ const ISO_TIME = z.iso.time();
 
 /**
  * A UUID in its text form (`550e8400-e29b-41d4-a716-446655440000`, either case) with the variant
- * of RFC 9562; optionally of one `version`. The nil and max UUIDs pass when no version is given.
+ * of RFC 9562; optionally of one `version`. The nil and max UUIDs pass when no version is given,
+ * the reserved UUIDs of `@leyyo/util-uuid` always.
  * @see RFC 9562
  */
 export const IsUuid = defineValidator<UuidOptions | undefined>({
@@ -142,8 +144,14 @@ export const IsUuid = defineValidator<UuidOptions | undefined>({
     }),
     ...samples({ string: sampleUuidsOf }),
   },
+  // A reserved id (`uuidTool.reserved(n)` of `@leyyo/util-uuid`) passes any version: a project
+  // seeds its fixed records with them, and their own checks must take them (util-195).
   check: (value, options) =>
-    uuidOf(value, options) ? undefined : options?.version === undefined ? {} : { ...options },
+    uuidOf(value, options) || uuidTool.isReserved(value)
+      ? undefined
+      : options?.version === undefined
+        ? {}
+        : { ...options },
 });
 
 /**

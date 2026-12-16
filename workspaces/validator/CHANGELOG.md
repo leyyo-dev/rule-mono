@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.24 (2026-12-16)
+
+IsUuid accepts the reserved UUIDs of @leyyo/util-uuid (util-195)
+
 ## 2.0.23 (2026-12-16)
 
 IsTrimmed has a text per side (rule-16)

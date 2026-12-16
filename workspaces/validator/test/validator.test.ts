@@ -431,6 +431,10 @@ describe('format', () => {
       [],
     );
     testMatch.same(passing(IsUuid({ version: 7 }), [v4, v7]), [v7]);
+    // A reserved id passes any version (util-195).
+    const reserved = '00000000-0000-0000-0000-000000000001';
+    testMatch.same(passing(IsUuid({ version: 7 }), [reserved]), [reserved]);
+    testMatch.same(passing(IsUuid(), [reserved]), [reserved]);
   });
 
   test('[rule-t170] IP addresses, optionally of one version', () => {

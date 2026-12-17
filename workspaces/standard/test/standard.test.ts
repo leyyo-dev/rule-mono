@@ -1,7 +1,7 @@
 import { describe, test } from 'vitest';
 import { strict as assert } from 'node:assert';
 import { testMatch, testTool } from '@leyyo/core/testing';
-import { DeveloperError, RuleViolationError, ValidationError } from '@leyyo/core';
+import { DeveloperError, Field, Fqn, RuleViolationError, ValidationError } from '@leyyo/core';
 import { guardSuite } from '@leyyo/test/vitest';
 import { z } from '@leyyo/rule-zod';
 import { standardValidator, type StandardSchema } from '@leyyo/rule-standard';
@@ -121,5 +121,51 @@ describe('standardValidator', () => {
       ['$', 'leyyo.rule.standard.valibot', 'bad'],
       ['$["Symbol(tag)"].x', 'leyyo.rule.standard.valibot', 'worse'],
     ]);
+  });
+});
+
+@Fqn('com.test.standard.LineDto')
+class LineDto {
+  @Field('leyyo.core.PlainText')
+  sku!: string;
+  @Field('leyyo.core.Integer')
+  quantity!: number;
+}
+
+@Fqn('com.test.standard.OrderDto')
+class OrderDto {
+  @Field('leyyo.core.PlainText')
+  id!: string;
+  @Field('List<com.test.standard.LineDto>')
+  lines!: LineDto[];
+}
+
+describe('standardValidator.schemaOf', () => {
+  test('[rule-t241] a DTO as a Standard Schema gives the value of the input pipeline back', async () => {
+    const schema = standardValidator.schemaOf<OrderDto>(OrderDto);
+    assert.equal(schema['~standard'].vendor, 'leyyo');
+    assert.equal(schema['~standard'].version, 1);
+    const result = await schema['~standard'].validate({
+      id: 'o-1',
+      lines: [{ sku: 'a', quantity: '2' }],
+    });
+    assert.ok(result.issues === undefined);
+    assert.ok(result.value instanceof OrderDto);
+    assert.equal(result.value.lines[0]?.quantity, 2);
+    // Another library's parse takes it like any other schema.
+    assert.ok(standardValidator.parse(schema, { id: 'o-2', lines: [] }) instanceof OrderDto);
+  });
+
+  test('[rule-t242] a value that does not fit answers an issue per violation, with its path as segments', async () => {
+    const schema = standardValidator.schemaOf(OrderDto);
+    const result = await schema['~standard'].validate({
+      lines: [{ sku: 'a', quantity: 'many' }],
+    });
+    assert.ok(result.issues !== undefined);
+    const paths = result.issues.map((i) => JSON.stringify(i.path)).sort();
+    testMatch.same(paths, ['["id"]', '["lines",0,"quantity"]']);
+    assert.ok(result.issues.every((i) => i.message !== ''));
+    // Through parse, the same issues come back as one ValidationError.
+    assert.throws(() => standardValidator.parse(schema, {}), ValidationError);
   });
 });

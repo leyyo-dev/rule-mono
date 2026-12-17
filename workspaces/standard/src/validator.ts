@@ -1,9 +1,12 @@
 import {
   DeveloperError,
   formatPath,
+  parseInput,
   RuleViolationError,
   ValidationError,
   type BaseError,
+  type ParseOptions,
+  type TypeInput,
 } from '@leyyo/core';
 import type {
   StandardSchema,
@@ -85,6 +88,44 @@ export class StandardValidator {
     }
   }
 
+  /**
+   * A DTO class or a type expression as a Standard Schema (vendor `leyyo`): a form library or a
+   * typed client that takes one runs the same rules as the server's input pipeline
+   * (`parseInput`), and a value that does not fit answers one issue per item of the
+   * `ValidationError`, with its message and its path as segments (`$.lines[0].sku` ->
+   * `['lines', 0, 'sku']`). Errors that are no validation error (a developer error) are thrown.
+   * @see https://standardschema.dev
+   */
+
+  /**
+   *
+   */
+  schemaOf<T = unknown>(type: TypeInput, options: ParseOptions = {}): StandardSchema<unknown, T> {
+    return {
+      '~standard': {
+        version: 1,
+        vendor: 'leyyo',
+        validate: (value: unknown): StandardSchemaResult<T> => {
+          try {
+            return { value: parseInput<T>(value, type, options) };
+          } catch (e) {
+            if (!(e instanceof ValidationError)) {
+              throw e;
+            }
+            return {
+              issues: e.items.map((i) => {
+                const path = i.params['path'];
+                return typeof path === 'string'
+                  ? { message: i.message, path: this._segmentsOf(path) }
+                  : { message: i.message };
+              }),
+            };
+          }
+        },
+      },
+    };
+  }
+
   private _propsOf(schema: StandardSchema): StandardSchemaProps {
     const props = (schema as Partial<StandardSchema> | null | undefined)?.['~standard'];
     if (props === undefined || typeof props.validate !== 'function') {
@@ -106,6 +147,29 @@ export class StandardValidator {
       throw this.convert(result.issues, props.vendor);
     }
     return result.value;
+  }
+
+  /**
+   * The segments of a path of leyyo/core (`formatPath`): `$.a[0]["b c"](k:x)` ->
+   * `['a', 0, 'b c', 'x']`; a map key (`(k:x)`) is its key.
+   */
+  private _segmentsOf(path: string): PropertyKey[] {
+    const segments: PropertyKey[] = [];
+    const pattern = /\.([A-Za-z_$][\w$]*)|\[(\d+)\]|\[("(?:[^"\\]|\\.)*")\]|\(k:([^)]*)\)/gy;
+    pattern.lastIndex = path.startsWith('$') ? 1 : 0;
+    for (let match = pattern.exec(path); match !== null; match = pattern.exec(path)) {
+      const [, name, index, quoted, key] = match;
+      if (name !== undefined) {
+        segments.push(name);
+      } else if (index !== undefined) {
+        segments.push(Number(index));
+      } else if (quoted !== undefined) {
+        segments.push(JSON.parse(quoted) as string);
+      } else {
+        segments.push(key ?? '');
+      }
+    }
+    return segments;
   }
 
   private _violationOf(issue: StandardSchemaIssue, vendor: string): BaseError {

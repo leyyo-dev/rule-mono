@@ -1,4 +1,4 @@
-import { DeveloperError } from '@leyyo/core';
+import { DeveloperError, patternSafety } from '@leyyo/core';
 
 // The option checks of every rule package of leyyo/rule-mono: a wrong option fails where the rule
 // is used, as the developer error `leyyo.rule.invalid-option`.
@@ -97,15 +97,21 @@ export function checkText(rule: string, value: unknown, option = 'value'): void 
   }
 }
 
-/** A regular expression, or a text that is one. */
+/**
+ * A regular expression, or a text that is one, that the backtracking engine runs in a time
+ * linear or polynomial in the text: a pattern that can take an exponential time (nested repeats,
+ * as in `(a+)+`) runs on the callers' text and lets a short input block the event loop, so it is
+ * refused when the rule is made (`patternSafety` of `@leyyo/core`, rule-226).
+ * @throws {DeveloperError} `leyyo.rule.invalid-option`, `leyyo.rule.unsafe-pattern`.
+ */
 export function checkPattern(rule: string, value: unknown): void {
   if (value instanceof RegExp) {
+    checkSafety(rule, value);
     return;
   }
   if (typeof value === 'string') {
     try {
       new RegExp(value);
-      return;
     } catch (e) {
       throw DeveloperError.from(e, `${rule} got a pattern that is not a regular expression`, {
         $code: 'leyyo.rule.invalid-option',
@@ -115,8 +121,29 @@ export function checkPattern(rule: string, value: unknown): void {
         ...optionGuide(rule, 'value', 'a regular expression'),
       });
     }
+    checkSafety(rule, value);
+    return;
   }
   failOption(rule, 'value', 'a regular expression');
+}
+
+/** Refuses a pattern that can take a time exponential in the text (rule-226). */
+function checkSafety(rule: string, pattern: string | RegExp): void {
+  const problem = patternSafety.problemOf(pattern);
+  if (problem === undefined) {
+    return;
+  }
+  throw new DeveloperError(
+    'leyyo.rule.unsafe-pattern',
+    `${rule} got a pattern that can block the event loop: ${problem}`,
+    {
+      rule,
+      option: 'value',
+      pattern: String(pattern),
+      hint: "The pattern runs on the callers' text in the backtracking engine of JavaScript; with nested repeats or overlapping alternatives a short input can take minutes, a length limit before it does not help.",
+      fix: 'Write each part of a repeat so the next iteration cannot start with what its last repeat takes: ^[a-z]+(-[a-z]+)*$ instead of ^([a-z]+-?)*$, (a|b)* instead of (a|ab)*, and no backreferences.',
+    },
+  );
 }
 
 /** A boolean, when given. */

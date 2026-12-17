@@ -109,6 +109,30 @@ import {
   type FieldDecorator,
 } from '../../../test/rules.ts';
 
+describe('patterns of the code', () => {
+  test('[rule-t240] Matches and NotMatch refuse a pattern that can backtrack exponentially when the rule is made', () => {
+    for (const make of [
+      () => Matches('^(a+)+$'),
+      () => NotMatch(/^(\w+\s?)*$/),
+      () => Matches('^(a|ab)*c$'),
+    ]) {
+      testMatch.same(wrongOption(make), {
+        code: 'leyyo.rule.unsafe-pattern',
+        rule: wrongOption(make)?.rule,
+        option: 'value',
+      });
+    }
+    assert.equal(
+      wrongOption(() => Matches('^[a-z]+(-[a-z]+)*$')),
+      undefined,
+    );
+    assert.equal(
+      wrongOption(() => NotMatch(/^\d{1,3}(\.\d{1,3}){3}$/)),
+      undefined,
+    );
+  });
+});
+
 describe('general', () => {
   test('[rule-t142] NotEmpty refuses missing values, blank texts and empty collections', () => {
     assert.equal(run(NotEmpty(), undefined), 'Must not be empty');

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.28 (2026-12-17)
+
+Refuse exponential patterns with patternSafety of the core
+
 ## 2.0.27 (2026-12-16)
 
 rule-validator takes @leyyo/rule-types ^2.0.26 (CompareFields)

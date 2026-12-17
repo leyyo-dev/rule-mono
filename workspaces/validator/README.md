@@ -73,6 +73,17 @@ class BikeDto {
 | date    | `MinDate`, `MaxDate`, `After`, `Before`, `InRange`, `NotInRange`                                                                                                                                                                                                                                            |
 | format  | `IsIban`, `IsTckn`, `IsCardNumber`, `IsUuid`, `IsIp`, `IsPhoneNumber`, `IsIsoDate`, `IsIsoTime`, `IsIsoDateTime`                                                                                                                                                                                            |
 
+The patterns of `Matches` and `NotMatch` run on the callers' text in the backtracking engine of
+JavaScript, so one that can take a time exponential in the text lets a short input block the event
+loop (ReDoS). Such a pattern is refused when the rule is made, with the developer error
+`leyyo.rule.unsafe-pattern` (rule-226, `patternSafety` of `@leyyo/core`): nested repeats of the
+same characters (`(a+)+`, `^([a-z]+-?)*$`), a repeat of something that matches nothing (`(a*)*`),
+repeated alternatives that start alike (`(a|ab)*`) and backreferences. Everyday patterns pass:
+`^[a-z]+(-[a-z]+)*$`, `^\d{1,3}(\.\d{1,3}){3}$`. Repeats side by side that take the same
+characters (`^\d+\.?\d*$`) are polynomial and pass; put a `MaxLength` before such a pattern to
+bound them. A length limit alone is not enough for an exponential pattern: 30 characters can
+already take minutes.
+
 - `undefined` and `null` are left to the field's type (`'text | undefined'`); only `NotEmpty`
   checks them.
 - A value of a kind a validator does not check fails: `@MinLength(2)` on a number, `@GreaterThan(5)`

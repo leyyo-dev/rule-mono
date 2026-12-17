@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.19 (2026-12-18)
+
+Raise the floors of the new exports
+
 ## 2.0.18 (2026-12-18)
 
 Add the basic, safety, time and identifier formats (rule-10)

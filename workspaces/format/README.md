@@ -74,6 +74,10 @@ class ReleaseDto {
 | encodings   | `IsBase32`, `IsBase58`, `IsBase64`, `IsHexadecimal`, `IsDataUri`                                                                     |
 | identifiers | `IsHash`, `IsMongoId`, `IsSemVer`, `IsMimeType`, `IsIsrc`, `IsIssn`, `IsImei`, `IsBic`, `IsPassportNumber`, `IsFqdn`, `IsMacAddress` |
 | names       | `IsDotParts`, `IsKafkaTopic`, `IsConsumerGroup`, `IsI18nKey`, `IsRedisKey`, `IsMetricName`, `IsFqn`                                  |
+| numbers     | `IsNatural`, `IsDecimalNumber`, `IsPercent`, `IsMoney`                                                                               |
+| safety      | `IsSafePath`, `IsFileName`, `IsPassword`, `IsOtp`                                                                                    |
+| time        | `IsIsoDuration`, `IsYearMonth`, `IsUnixTimestamp`, `IsCronExpression`                                                                |
+| generated   | `IsUlid`, `IsCuid2`, `IsNanoId`, `IsUrn`                                                                                             |
 | colors      | `IsHexColor`, `IsRgbColor`                                                                                                           |
 | coordinates | `IsLatLong`, `IsLatitude`, `IsLongitude`                                                                                             |
 | pipes       | `Escape`, `Unescape`, `StripLow`                                                                                                     |
@@ -102,6 +106,39 @@ class ReleaseDto {
     `_sum`. Base units are not checked.
   - `IsFqn`: an FQN as `isValidFqn` of `@leyyo/core` takes it; the type is `QualifiedName`, since
     `Fqn` is the core's decorator.
+- The numbers (`Natural`, `Decimal`, `Percent`, `Money`, `UnixTimestamp` of `@leyyo/rule-types`)
+  check numbers; as format types or on a `number` field a numeric text is read as one:
+  - `IsNatural`: a safe integer, 0 or more.
+  - `IsDecimalNumber({ scale })`: at most `scale` digits after the point (0 to 20); `0.1 + 0.2`
+    fails `{ scale: 2 }`. Not `IsDecimal`, which checks a decimal number written as a text.
+  - `IsPercent`: from 0 to 100, both included.
+  - `IsMoney`: an amount in the minor unit of its currency, a safe integer (`1999` for 19.99);
+    the currency is another field.
+- Safety (`SafePath`, `FileName`, `Password`, `Otp`):
+  - `IsSafePath`: a relative path of `/`-separated names that cannot leave the folder it is joined
+    to: no leading `/`, no drive letter, no `\`, no empty, `.` or `..` part, no control characters.
+  - `IsFileName`: one name portable to Linux, macOS and Windows: at most 255 bytes, none of
+    `/ \ < > : " | ? *`, not `.` or `..`, not ending with a space or a dot, not a device name of
+    Windows (`CON`, `nul.txt`, `COM1`).
+  - `IsPassword({ minLength, classes })`: at least `minLength` characters (8 by default, as NIST SP
+    800-63B asks) with each of `classes` (`lower`, `upper`, `digit`, `symbol`; none by default, as
+    NIST advises); the violation's `missing` param names the classes it lacks. Mark the field
+    `@Secret()` too.
+  - `IsOtp({ length })`: a code of `length` digits, 6 by default (4 to 10), as a text.
+- Time (`IsoDuration`, `YearMonth`, `UnixTimestamp`, `CronExpression`; `TimeZone` is the
+  validator `leyyo.core.TimeZone` of `@leyyo/core`):
+  - `IsIsoDuration`: an ISO 8601 duration (`P1DT2H`, `PT30M`, `P2W`), on zod.
+  - `IsYearMonth`: `YYYY-MM`.
+  - `IsUnixTimestamp`: whole seconds, negative before 1970, as far as a `Date` reaches; a time in
+    milliseconds passes as one far in the future.
+  - `IsCronExpression`: the five fields of Kubernetes CronJobs and the cron daemons, with names
+    (`jan`, `mon`), ranges, steps and lists, or a macro (`@daily`); no seconds field, none of
+    Quartz's `?`, `L`, `W`, `#`.
+- Generated identifiers (`Ulid`, `Cuid2`, `NanoId`, `Urn`; `Slug` is `IsSlug` of
+  `@leyyo/text-slug`): `IsUlid` (Crockford's Base32, the first character 0 to 7, either case),
+  `IsCuid2` (as `isCuid` of `@paralleldrive/cuid2` takes it), `IsNanoId({ length })` (21
+  characters of the default alphabet by default), `IsUrn` (RFC 8141, with its r-, q- and
+  f-components; the namespace is not looked up).
 - `IsImei` and `IsPassportNumber` check personal data: mark such fields `@Pii`.
 - `Escape` and `Unescape` are not idempotent (`&amp;` becomes `&amp;amp;`); a field is escaped
   once. They run before the validators.

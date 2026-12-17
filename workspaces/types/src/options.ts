@@ -4,6 +4,7 @@ import type { FieldCompareOp } from './field-compare-op.ts';
 import type { HashAlgorithm } from './hash-algorithm.ts';
 import type { HashEncoding } from './hash-encoding.ts';
 import type { MetricKind } from './metric-kind.ts';
+import type { PasswordClass } from './password-class.ts';
 
 // @leyyo/rule-format
 
@@ -139,6 +140,32 @@ export interface MetricNameOptions {
    * by default.
    */
   readonly kind?: MetricKind;
+}
+
+/** Options of `@IsDecimalNumber`. */
+export interface DecimalNumberOptions {
+  /** At most this many digits after the decimal point, an integer from 0 to 20; any by default. */
+  readonly scale?: number;
+}
+
+/** Options of `@IsPassword`. */
+export interface PasswordOptions {
+  /** At least this many characters, an integer from 1; `8` by default (NIST SP 800-63B). */
+  readonly minLength?: number;
+  /** The character classes that must each appear at least once; none by default. */
+  readonly classes?: readonly PasswordClass[];
+}
+
+/** Options of `@IsOtp`. */
+export interface OtpOptions {
+  /** The number of digits, an integer from 4 to 10; `6` by default (RFC 4226). */
+  readonly length?: number;
+}
+
+/** Options of `@IsNanoId`. */
+export interface NanoIdOptions {
+  /** The number of characters, an integer from 2 to 255; `21` by default, the library's own. */
+  readonly length?: number;
 }
 
 // @leyyo/rule-pipe

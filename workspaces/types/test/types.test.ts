@@ -5,6 +5,10 @@ import type {
   DiscriminatedKeys,
   CaseOf,
   ConsumerGroup,
+  CronExpression,
+  Cuid2,
+  Decimal,
+  FileName,
   DotParts,
   Email,
   I18nKey,
@@ -13,14 +17,28 @@ import type {
   InHeader,
   IdempotencyKey,
   Integer,
+  IsoDuration,
   KafkaTopic,
   MetricName,
+  Money,
+  NanoId,
+  Natural,
+  Otp,
+  Password,
+  Percent,
   PlainText,
   QualifiedName,
   RedisKey,
   RuleTag,
+  SafePath,
   Secret,
   ServerSet,
+  Slug,
+  TimeZone,
+  Ulid,
+  UnixTimestamp,
+  Urn,
+  YearMonth,
   Tckn,
   leyyo,
 } from '@leyyo/rule-types';
@@ -109,6 +127,31 @@ describe('cases', () => {
     expectTypeOf<QualifiedName>().toExtend<string>();
     // @ts-expect-error -- a kind outside MetricKind
     expectTypeOf<MetricName<{ kind: 'meter' }>>().toExtend<string>();
+  });
+  test('[rule-t263] the formats of rule-10 only constrain and carry their options', () => {
+    expectTypeOf<number>().toExtend<Natural>();
+    expectTypeOf<number>().toExtend<Decimal<{ scale: 2 }>>();
+    expectTypeOf<number>().toExtend<Percent>();
+    expectTypeOf<number>().toExtend<Money>();
+    expectTypeOf<number>().toExtend<UnixTimestamp>();
+    expectTypeOf<Money>().toExtend<number>();
+    expectTypeOf<string>().toExtend<SafePath>();
+    expectTypeOf<string>().toExtend<FileName>();
+    expectTypeOf<string>().toExtend<Password<{ minLength: 12; classes: ['upper', 'digit'] }>>();
+    expectTypeOf<string>().toExtend<Otp<{ length: 8 }>>();
+    expectTypeOf<string>().toExtend<TimeZone>();
+    expectTypeOf<string>().toExtend<IsoDuration>();
+    expectTypeOf<string>().toExtend<YearMonth>();
+    expectTypeOf<string>().toExtend<CronExpression>();
+    expectTypeOf<string>().toExtend<Ulid>();
+    expectTypeOf<string>().toExtend<Cuid2>();
+    expectTypeOf<string>().toExtend<NanoId<{ length: 10 }>>();
+    expectTypeOf<string>().toExtend<Slug>();
+    expectTypeOf<string>().toExtend<Urn>();
+    // @ts-expect-error -- a class outside PasswordClass
+    expectTypeOf<Password<{ classes: ['emoji'] }>>().toExtend<string>();
+    // @ts-expect-error -- a number is not a text format
+    expectTypeOf<number>().toExtend<SafePath>();
   });
 });
 

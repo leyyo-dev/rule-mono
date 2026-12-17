@@ -7,6 +7,7 @@ export type { Constrained, Format } from './format.ts';
 export type * from './formats.ts';
 export { HashAlgorithmItems, type HashAlgorithm } from './hash-algorithm.ts';
 export { MetricKindItems, type MetricKind } from './metric-kind.ts';
+export { PasswordClassItems, type PasswordClass } from './password-class.ts';
 export type { InCookie, InHeader, Secret, ServerSet } from './markers.ts';
 export { HashEncodingItems, type HashEncoding } from './hash-encoding.ts';
 export type * from './options.ts';

@@ -65,6 +65,12 @@ export interface CreateOrderDto {
   `KafkaTopic`, `ConsumerGroup`, `I18nKey`, `RedisKey`, `MetricName<{ kind: 'counter' }>` and
   `QualifiedName` (an FQN; not `Fqn`, the decorator of `@leyyo/core`), with their validators in
   `@leyyo/rule-format`.
+- The basics, safety, time and identifiers only constrain, with their validators in
+  `@leyyo/rule-format`: the numbers `Natural`, `Decimal<{ scale }>`, `Percent`, `Money` (minor
+  units) and `UnixTimestamp`; `SafePath`, `FileName`, `Password<{ minLength, classes }>` (with
+  `PasswordClass`), `Otp<{ length }>`; `IsoDuration`, `YearMonth`, `CronExpression`; `Ulid`,
+  `Cuid2`, `NanoId<{ length }>`, `Urn`. `TimeZone` names `leyyo.core.TimeZone` of `@leyyo/core`,
+  `Slug` names `leyyo.text.IsSlug` of `@leyyo/text-slug`.
 - Formats of validators defined outside the core and leyyo/rule-mono live here too, so an
   interface reaches them without their package: `Cased` (`leyyo.text.IsCase`) and
   `IdempotencyKey` (`leyyo.caller.IdempotencyKey`, the key field of a queue job or a broker

@@ -85,11 +85,15 @@ import {
   IsByteLength,
   IsConsumerGroup,
   IsCountry,
+  IsCronExpression,
+  IsCuid2,
   IsCurrency,
   IsDataUri,
   IsDecimal,
+  IsDecimalNumber,
   IsDigits,
   IsDotParts,
+  IsFileName,
   IsFqdn,
   IsFqn,
   IsHash,
@@ -97,6 +101,7 @@ import {
   IsHexadecimal,
   IsI18nKey,
   IsImei,
+  IsIsoDuration,
   IsIsrc,
   IsIssn,
   IsKafkaTopic,
@@ -108,13 +113,24 @@ import {
   IsMacAddress,
   IsMetricName,
   IsMimeType,
+  IsMoney,
   IsMongoId,
   IsMultibyte,
+  IsNanoId,
+  IsNatural,
+  IsOtp,
   IsPassportNumber,
+  IsPassword,
+  IsPercent,
   IsRedisKey,
   IsRgbColor,
+  IsSafePath,
   IsSemVer,
+  IsUlid,
+  IsUnixTimestamp,
   IsUppercase,
+  IsUrn,
+  IsYearMonth,
 } from '@leyyo/rule-format';
 
 /**
@@ -668,6 +684,86 @@ export abstract class AssertRules {
   /** `IsFqn` of `@leyyo/rule-format`. */
   fqn(...args: Parameters<typeof IsFqn>): this {
     return this.rule(IsFqn(...args));
+  }
+
+  /** `IsNatural` of `@leyyo/rule-format`. */
+  natural(...args: Parameters<typeof IsNatural>): this {
+    return this.rule(IsNatural(...args));
+  }
+
+  /** `IsDecimalNumber` of `@leyyo/rule-format`. */
+  decimalNumber(...args: Parameters<typeof IsDecimalNumber>): this {
+    return this.rule(IsDecimalNumber(...args));
+  }
+
+  /** `IsPercent` of `@leyyo/rule-format`. */
+  percent(...args: Parameters<typeof IsPercent>): this {
+    return this.rule(IsPercent(...args));
+  }
+
+  /** `IsMoney` of `@leyyo/rule-format`. */
+  money(...args: Parameters<typeof IsMoney>): this {
+    return this.rule(IsMoney(...args));
+  }
+
+  /** `IsSafePath` of `@leyyo/rule-format`. */
+  safePath(...args: Parameters<typeof IsSafePath>): this {
+    return this.rule(IsSafePath(...args));
+  }
+
+  /** `IsFileName` of `@leyyo/rule-format`. */
+  fileName(...args: Parameters<typeof IsFileName>): this {
+    return this.rule(IsFileName(...args));
+  }
+
+  /** `IsPassword` of `@leyyo/rule-format`. */
+  password(...args: Parameters<typeof IsPassword>): this {
+    return this.rule(IsPassword(...args));
+  }
+
+  /** `IsOtp` of `@leyyo/rule-format`. */
+  otp(...args: Parameters<typeof IsOtp>): this {
+    return this.rule(IsOtp(...args));
+  }
+
+  /** `IsIsoDuration` of `@leyyo/rule-format`. */
+  isoDuration(...args: Parameters<typeof IsIsoDuration>): this {
+    return this.rule(IsIsoDuration(...args));
+  }
+
+  /** `IsYearMonth` of `@leyyo/rule-format`. */
+  yearMonth(...args: Parameters<typeof IsYearMonth>): this {
+    return this.rule(IsYearMonth(...args));
+  }
+
+  /** `IsUnixTimestamp` of `@leyyo/rule-format`. */
+  unixTimestamp(...args: Parameters<typeof IsUnixTimestamp>): this {
+    return this.rule(IsUnixTimestamp(...args));
+  }
+
+  /** `IsCronExpression` of `@leyyo/rule-format`. */
+  cronExpression(...args: Parameters<typeof IsCronExpression>): this {
+    return this.rule(IsCronExpression(...args));
+  }
+
+  /** `IsUlid` of `@leyyo/rule-format`. */
+  ulid(...args: Parameters<typeof IsUlid>): this {
+    return this.rule(IsUlid(...args));
+  }
+
+  /** `IsCuid2` of `@leyyo/rule-format`. */
+  cuid2(...args: Parameters<typeof IsCuid2>): this {
+    return this.rule(IsCuid2(...args));
+  }
+
+  /** `IsNanoId` of `@leyyo/rule-format`. */
+  nanoId(...args: Parameters<typeof IsNanoId>): this {
+    return this.rule(IsNanoId(...args));
+  }
+
+  /** `IsUrn` of `@leyyo/rule-format`. */
+  urn(...args: Parameters<typeof IsUrn>): this {
+    return this.rule(IsUrn(...args));
   }
 
   /** `IsAlpha` of `@leyyo/rule-format`. */

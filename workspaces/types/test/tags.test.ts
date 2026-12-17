@@ -51,9 +51,14 @@ describe('tags and formats against the registry', () => {
     const formats = written('formats.ts', /(?:Format|Constrained)<\s*'([^']+)'/g);
     testMatch.same(
       // leyyo/text-mono and leyyo/caller-mono define theirs (`leyyo.text.IsCase`,
-      // `leyyo.caller.IdempotencyKey`) and check them there.
+      // `leyyo.caller.IdempotencyKey`) and check them there; the core registers some it does not
+      // export (`leyyo.core.TimeZone`), which `formatOf` finds.
       formats.filter(
-        (f) => !known.has(f) && !f.startsWith('leyyo.text.') && !f.startsWith('leyyo.caller.'),
+        (f) =>
+          !known.has(f) &&
+          core.formatOf(f) === undefined &&
+          !f.startsWith('leyyo.text.') &&
+          !f.startsWith('leyyo.caller.'),
       ),
       [],
     );

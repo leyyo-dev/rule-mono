@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.18 (2026-12-18)
+
+Add the basic, safety, time and identifier formats (rule-10)
+
 ## 2.0.17 (2026-12-17)
 
 Raise the floors of rule-types and rule-format

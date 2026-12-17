@@ -17,6 +17,12 @@
     "histogram": "Histogram",
     "summary": "Summary"
   },
+  "leyyo.rule.PasswordClass": {
+    "lower": "Lower-case letter",
+    "upper": "Upper-case letter",
+    "digit": "Digit",
+    "symbol": "Symbol"
+  },
   "leyyo.rule.error": {
     "IsAlpha": "Must contain only letters",
     "IsAlphanumeric": "Must contain only letters and digits",
@@ -28,11 +34,15 @@
     "IsByteLength": "Must be {{min}} to {{max}} bytes long",
     "IsConsumerGroup": "Must be a consumer group",
     "IsCountry": "Must be a country code",
+    "IsCronExpression": "Must be a cron schedule",
+    "IsCuid2": "Must be a CUID2",
     "IsCurrency": "Must be a currency code",
     "IsDataUri": "Must be a data URI",
     "IsDecimal": "Must be a decimal number",
+    "IsDecimalNumber": "Must be a number with at most {{scale}} decimal places",
     "IsDigits": "Must contain only digits",
     "IsDotParts": "Must be {{min}} to {{max}} kebab-case parts joined by dots",
+    "IsFileName": "Must be a file name",
     "IsFqdn": "Must be a domain name",
     "IsFqn": "Must be a fully qualified name",
     "IsHash": "Must be a {{algorithm}} hash",
@@ -40,6 +50,7 @@
     "IsHexColor": "Must be a hexadecimal color",
     "IsI18nKey": "Must be a translation key",
     "IsImei": "Must be an IMEI",
+    "IsIsoDuration": "Must be an ISO 8601 duration",
     "IsIsrc": "Must be an ISRC",
     "IsIssn": "Must be an ISSN",
     "IsKafkaTopic": "Must be a Kafka topic",
@@ -51,12 +62,23 @@
     "IsMacAddress": "Must be a MAC address",
     "IsMetricName": "Must be a metric name",
     "IsMimeType": "Must be a MIME type",
+    "IsMoney": "Must be an amount in minor units, a whole number",
     "IsMongoId": "Must be a MongoDB ObjectId",
     "IsMultibyte": "Must contain a character outside ASCII",
+    "IsNanoId": "Must be a Nano ID of {{length}} characters",
+    "IsNatural": "Must be a whole number, 0 or more",
+    "IsOtp": "Must be a code of {{length}} digits",
     "IsPassportNumber": "Must be a passport number of {{country}}",
+    "IsPassword": "Must be a password of at least {{minLength}} characters, with each of its character classes",
+    "IsPercent": "Must be a percentage from 0 to 100",
     "IsRedisKey": "Must be a Redis key",
     "IsRgbColor": "Must be an RGB color",
+    "IsSafePath": "Must be a relative path inside its folder",
     "IsSemVer": "Must be a semantic version",
-    "IsUppercase": "Must be in upper case"
+    "IsUlid": "Must be a ULID",
+    "IsUnixTimestamp": "Must be a Unix time in seconds",
+    "IsUppercase": "Must be in upper case",
+    "IsUrn": "Must be a URN",
+    "IsYearMonth": "Must be a month as YYYY-MM"
   }
 }

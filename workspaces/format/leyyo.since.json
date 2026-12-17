@@ -1,5 +1,6 @@
 {
   "leyyo.rule.HashAlgorithm": "2.0.0",
   "leyyo.rule.HashEncoding": "2.0.0",
-  "leyyo.rule.MetricKind": "2.0.0"
+  "leyyo.rule.MetricKind": "2.0.0",
+  "leyyo.rule.PasswordClass": "2.0.0"
 }

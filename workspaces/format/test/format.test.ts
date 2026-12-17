@@ -53,6 +53,22 @@ import {
   IsRgbColor,
   IsSemVer,
   IsUppercase,
+  IsCronExpression,
+  IsCuid2,
+  IsDecimalNumber,
+  IsFileName,
+  IsIsoDuration,
+  IsMoney,
+  IsNanoId,
+  IsNatural,
+  IsOtp,
+  IsPassword,
+  IsPercent,
+  IsSafePath,
+  IsUlid,
+  IsUnixTimestamp,
+  IsUrn,
+  IsYearMonth,
   StripLow,
   Unescape,
   validator,
@@ -432,6 +448,313 @@ describe('names', () => {
   });
 });
 
+describe('basics, safety, time and identifiers', () => {
+  test('[rule-t252] IsNatural, IsPercent and IsMoney take numbers of their ranges (rule-10)', () => {
+    const values = [0, 42, -1, 1.5, 100, 100.5, 12.5, 2 ** 53, '7', Number.NaN, Infinity];
+    testMatch.same(passing(IsNatural(), values), [0, 42, 100]);
+    testMatch.same(passing(IsPercent(), values), [0, 42, 1.5, 100, 12.5]);
+    testMatch.same(passing(IsMoney(), [...values, -500]), [0, 42, -1, 100, -500]);
+    assert.equal(run(IsNatural(), -1), 'Must be a whole number, 0 or more');
+    assert.equal(run(IsMoney(), 19.99), 'Must be an amount in minor units, a whole number');
+  });
+
+  test('[rule-t253] IsDecimalNumber takes at most scale digits after the point (rule-10)', () => {
+    const values = [19.99, 20, 19.999, 0.1 + 0.2, 0.3, -1.25, 1e-7, Infinity, '1.5'];
+    testMatch.same(passing(IsDecimalNumber({ scale: 2 }), values), [19.99, 20, 0.3, -1.25]);
+    testMatch.same(passing(IsDecimalNumber({ scale: 0 }), values), [20]);
+    testMatch.same(passing(IsDecimalNumber(), values), [
+      19.99,
+      20,
+      19.999,
+      0.1 + 0.2,
+      0.3,
+      -1.25,
+      1e-7,
+    ]);
+    assert.equal(
+      run(IsDecimalNumber({ scale: 1 }), 1.25),
+      'Must be a number with at most 1 decimal places',
+    );
+    testMatch.same(part(IsDecimalNumber({ scale: 2 }), 'number'), { multipleOf: 0.01 });
+    assert.equal(part(IsDecimalNumber(), 'number'), undefined);
+    for (const scale of [-1, 21, 1.5]) {
+      testMatch.same(
+        wrongOption(() => IsDecimalNumber({ scale })),
+        bad('IsDecimalNumber', 'scale'),
+      );
+    }
+  });
+
+  test('[rule-t254] IsSafePath takes relative paths that stay in their folder (rule-10)', () => {
+    testMatch.same(
+      passing(IsSafePath(), [
+        'reports/2026/summary.pdf',
+        'a',
+        '.env',
+        'a/..b/c',
+        '../etc/passwd',
+        'a/../../b',
+        './a',
+        '/etc/passwd',
+        'C:/Windows',
+        'a\\b',
+        'a//b',
+        'a/',
+        '',
+        'a\u0000b',
+        1,
+      ]),
+      ['reports/2026/summary.pdf', 'a', '.env', 'a/..b/c'],
+    );
+    assert.equal(run(IsSafePath(), '../x'), 'Must be a relative path inside its folder');
+  });
+
+  test('[rule-t255] IsFileName takes one portable file name (rule-10)', () => {
+    testMatch.same(
+      passing(IsFileName(), [
+        'summary.pdf',
+        'Rapor 2026 (son).xlsx',
+        '.gitignore',
+        'ğüşıöç.txt',
+        'a/b',
+        'a\\b',
+        'a:b',
+        'a?',
+        '.',
+        '..',
+        'name.',
+        'name ',
+        'CON',
+        'nul.txt',
+        'com1',
+        'console.log',
+        'x'.repeat(255),
+        'x'.repeat(256),
+        'ı'.repeat(128),
+        '',
+        'a\tb',
+      ]),
+      [
+        'summary.pdf',
+        'Rapor 2026 (son).xlsx',
+        '.gitignore',
+        'ğüşıöç.txt',
+        'console.log',
+        'x'.repeat(255),
+      ],
+    );
+    assert.equal(run(IsFileName(), 'a/b'), 'Must be a file name');
+  });
+
+  test('[rule-t256] IsPassword checks the length and the classes, and names the missing ones (rule-10)', () => {
+    const values = ['short', 'longenough', 'Longenough1', 'Long-enough1', 'Şifre-2026!', 1];
+    testMatch.same(passing(IsPassword(), values), [
+      'longenough',
+      'Longenough1',
+      'Long-enough1',
+      'Şifre-2026!',
+    ]);
+    testMatch.same(passing(IsPassword({ minLength: 11, classes: ['upper', 'digit'] }), values), [
+      'Longenough1',
+      'Long-enough1',
+      'Şifre-2026!',
+    ]);
+    testMatch.same(
+      passing(IsPassword({ classes: ['lower', 'upper', 'digit', 'symbol'] }), values),
+      ['Long-enough1', 'Şifre-2026!'],
+    );
+    let params: unknown;
+    try {
+      parse(IsPassword({ classes: ['upper', 'digit', 'symbol'] }), 'longenough');
+    } catch (e) {
+      params = e instanceof ValidationError ? e.items[0]?.params : undefined;
+    }
+    testMatch.like(params, { minLength: 8, missing: 'upper, digit, symbol' });
+    testMatch.same(
+      wrongOption(() => IsPassword({ minLength: 0 })),
+      bad('IsPassword', 'minLength'),
+    );
+    testMatch.same(
+      wrongOption(() => IsPassword({ classes: ['emoji' as 'lower'] })),
+      bad('IsPassword', 'classes'),
+    );
+  });
+
+  test('[rule-t257] IsOtp takes a code of its length in digits (rule-10)', () => {
+    const values = ['042917', '42917', '0429178', '04291a', 42917, '12345678'];
+    testMatch.same(passing(IsOtp(), values), ['042917']);
+    testMatch.same(passing(IsOtp({ length: 8 }), values), ['12345678']);
+    assert.equal(run(IsOtp(), '1'), 'Must be a code of 6 digits');
+    for (const length of [3, 11, 6.5]) {
+      testMatch.same(
+        wrongOption(() => IsOtp({ length })),
+        bad('IsOtp', 'length'),
+      );
+    }
+  });
+
+  test('[rule-t258] IsIsoDuration, IsYearMonth and IsUnixTimestamp (rule-10)', () => {
+    testMatch.same(
+      passing(IsIsoDuration(), [
+        'P1DT2H',
+        'PT30M',
+        'PT1.5S',
+        'P2W',
+        'P',
+        'PT',
+        'P1W2D',
+        '-P1D',
+        '1D',
+      ]),
+      ['P1DT2H', 'PT30M', 'PT1.5S', 'P2W'],
+    );
+    testMatch.same(
+      passing(IsYearMonth(), [
+        '2026-12',
+        '2027-01',
+        '2026-13',
+        '2026-00',
+        '26-12',
+        '2026-1',
+        202612,
+      ]),
+      ['2026-12', '2027-01'],
+    );
+    testMatch.same(
+      passing(IsUnixTimestamp(), [1767225600, 0, -86400, 1.5, 8_640_000_000_001, '1767225600']),
+      [1767225600, 0, -86400],
+    );
+  });
+
+  test('[rule-t259] IsCronExpression takes five fields of their ranges, or a macro (rule-10)', () => {
+    testMatch.same(
+      passing(IsCronExpression(), [
+        '0 3 * * 1-5',
+        '*/15 * * * *',
+        '0-30/5 0,12 1 jan-jun MON-FRI',
+        '59 23 31 12 7',
+        '@daily',
+        '@hourly',
+        '60 * * * *',
+        '* 24 * * *',
+        '* * 0 * *',
+        '* * * 13 *',
+        '* * * * 8',
+        '5-1 * * * *',
+        '*/0 * * * *',
+        '* * * *',
+        '0 * * * * *',
+        ' 0 3 * * *',
+        '@every',
+        'a b c d e',
+      ]),
+      [
+        '0 3 * * 1-5',
+        '*/15 * * * *',
+        '0-30/5 0,12 1 jan-jun MON-FRI',
+        '59 23 31 12 7',
+        '@daily',
+        '@hourly',
+      ],
+    );
+    assert.equal(run(IsCronExpression(), '* *'), 'Must be a cron schedule');
+  });
+
+  test('[rule-t260] IsUlid, IsCuid2, IsNanoId and IsUrn (rule-10)', () => {
+    testMatch.same(
+      passing(IsUlid(), [
+        '01ARZ3NDEKTSV4RRFFQ69G5FAV',
+        '01arz3ndektsv4rrffq69g5fav',
+        '81ARZ3NDEKTSV4RRFFQ69G5FAV',
+        '01ARZ3NDEKTSV4RRFFQ69G5FAI',
+        '01ARZ3NDEKTSV4RRFFQ69G5FA',
+      ]),
+      ['01ARZ3NDEKTSV4RRFFQ69G5FAV', '01arz3ndektsv4rrffq69g5fav'],
+    );
+    testMatch.same(
+      passing(IsCuid2(), ['tz4a98xxat96iws9zmbrgj3a', 'a1', '1abc', 'Abc', 'a', 'a'.repeat(33)]),
+      ['tz4a98xxat96iws9zmbrgj3a', 'a1'],
+    );
+    testMatch.same(
+      passing(IsNanoId(), [
+        'V1StGXR8_Z5jdHi6B-myT',
+        'V1StGXR8_Z5jdHi6B-my',
+        'V1StGXR8+Z5jdHi6B-myT',
+      ]),
+      ['V1StGXR8_Z5jdHi6B-myT'],
+    );
+    testMatch.same(passing(IsNanoId({ length: 10 }), ['abcdefghij', 'V1StGXR8_Z5jdHi6B-myT']), [
+      'abcdefghij',
+    ]);
+    testMatch.same(
+      wrongOption(() => IsNanoId({ length: 1 })),
+      bad('IsNanoId', 'length'),
+    );
+    testMatch.same(
+      passing(IsUrn(), [
+        'urn:isbn:9780141036144',
+        'urn:ietf:rfc:8141',
+        'URN:Example:a%2Fb/c?+r?=q#f',
+        'urn:a:b',
+        'urn:-ab:x',
+        'urn:ab-:x',
+        'urn:ab:',
+        'urn:ab:/x',
+        'urn:ab:a%zz',
+        'isbn:9780141036144',
+        'urn:ab:a b',
+      ]),
+      ['urn:isbn:9780141036144', 'urn:ietf:rfc:8141', 'URN:Example:a%2Fb/c?+r?=q#f'],
+    );
+  });
+
+  test('[rule-t261] the patterns of the new formats agree with their validators (rule-10)', () => {
+    const texts = [
+      'P1DT2H',
+      'P1W2D',
+      'PT',
+      '2026-12',
+      '2026-13',
+      '042917',
+      '0429178',
+      '01ARZ3NDEKTSV4RRFFQ69G5FAV',
+      '81ARZ3NDEKTSV4RRFFQ69G5FAV',
+      'tz4a98xxat96iws9zmbrgj3a',
+      '1abc',
+      'V1StGXR8_Z5jdHi6B-myT',
+      'abcdefghij',
+      'urn:isbn:9780141036144',
+      'URN:Example:a%2Fb/c?+r?=q#f',
+      'urn:ab:/x',
+      'urn:a:b',
+    ];
+    const rules: FieldDecorator[] = [
+      IsIsoDuration(),
+      IsYearMonth(),
+      IsOtp(),
+      IsOtp({ length: 7 }),
+      IsUlid(),
+      IsCuid2(),
+      IsNanoId(),
+      IsNanoId({ length: 10 }),
+      IsUrn(),
+    ];
+    const disagree = rules.flatMap((rule, index) => {
+      const schema = part(rule, 'leyyo.core.PlainText');
+      return texts
+        .filter((t) => patternMatches(schema, t) !== (run(rule, t) === undefined))
+        .map((t) => `${String(index)}: ${t}`);
+    });
+    testMatch.same(disagree, []);
+    testMatch.same(part(IsPassword({ minLength: 12 }), 'leyyo.core.PlainText'), { minLength: 12 });
+    testMatch.same(part(IsUnixTimestamp(), 'number'), {
+      minimum: -8_640_000_000_000,
+      maximum: 8_640_000_000_000,
+      multipleOf: 1,
+    });
+  });
+});
+
 describe('colors and coordinates', () => {
   test('[rule-t81] IsHexColor and IsRgbColor', () => {
     testMatch.same(passing(IsHexColor(), ['#fff', 'a1b2c3', '#a1b2c3d4', '#ff', 'red']), [
@@ -619,6 +942,7 @@ describe('texts', () => {
       ['leyyo.rule.HashAlgorithm', rules.HashAlgorithmItems],
       ['leyyo.rule.HashEncoding', rules.HashEncodingItems],
       ['leyyo.rule.MetricKind', rules.MetricKindItems],
+      ['leyyo.rule.PasswordClass', rules.PasswordClassItems],
     ];
     for (const [fqn, items] of literals) {
       assert.equal(resolveType(fqn).name, fqn, fqn);
@@ -695,6 +1019,30 @@ describe('samples', () => {
       [IsMetricName({ kind: 'gauge' }), 'leyyo.core.PlainText'],
       [IsMetricName({ kind: 'histogram' }), 'leyyo.core.PlainText'],
       [IsFqn(), 'leyyo.core.PlainText'],
+      [IsNatural(), 'number'],
+      [IsDecimalNumber(), 'number'],
+      [IsDecimalNumber({ scale: 0 }), 'number'],
+      [IsDecimalNumber({ scale: 2 }), 'number'],
+      [IsPercent(), 'number'],
+      [IsMoney(), 'number'],
+      [IsSafePath(), 'leyyo.core.PlainText'],
+      [IsFileName(), 'leyyo.core.PlainText'],
+      [IsPassword(), 'leyyo.core.PlainText'],
+      [
+        IsPassword({ minLength: 12, classes: ['upper', 'digit', 'symbol'] }),
+        'leyyo.core.PlainText',
+      ],
+      [IsOtp(), 'leyyo.core.PlainText'],
+      [IsOtp({ length: 8 }), 'leyyo.core.PlainText'],
+      [IsIsoDuration(), 'leyyo.core.PlainText'],
+      [IsYearMonth(), 'leyyo.core.PlainText'],
+      [IsUnixTimestamp(), 'number'],
+      [IsCronExpression(), 'leyyo.core.PlainText'],
+      [IsUlid(), 'leyyo.core.PlainText'],
+      [IsCuid2(), 'leyyo.core.PlainText'],
+      [IsNanoId(), 'leyyo.core.PlainText'],
+      [IsNanoId({ length: 30 }), 'leyyo.core.PlainText'],
+      [IsUrn(), 'leyyo.core.PlainText'],
     ];
     // Each case by its index: one without samples, or with samples that fail.
     const wrong = cases.flatMap(([rule, type], index) => {
@@ -751,6 +1099,36 @@ describe('format types', () => {
     testMatch.same([blob.b32, blob.b58, blob.b64], ['MZXW6YTBOI======', '5Hueck2zt', 'aGk=']);
     assert.throws(
       () => parseInput<Blob>({ b32: 'MZXW6YTBOI======', b58: '5Hueck2zt', b64: 'a!' }, Blob),
+      ValidationError,
+    );
+  });
+
+  test('[rule-t262] the numbers of rule-10 are numbers as format types; TimeZone is the one of the core', () => {
+    testMatch.same(
+      [
+        'leyyo.rule.IsNatural',
+        'leyyo.rule.IsDecimalNumber',
+        'leyyo.rule.IsPercent',
+        'leyyo.rule.IsMoney',
+        'leyyo.rule.IsUnixTimestamp',
+        'leyyo.rule.IsYearMonth',
+      ].map((name) => formatOf(name)?.primitive),
+      ['number', 'number', 'number', 'number', 'number', 'string'],
+    );
+    class Plan {
+      @Field('leyyo.rule.IsPercent')
+      discount!: number;
+      @Field('leyyo.core.TimeZone')
+      zone!: string;
+    }
+    const plan = parseInput<Plan>({ discount: '12.5', zone: 'Europe/Istanbul' }, Plan);
+    testMatch.same([plan.discount, plan.zone], [12.5, 'Europe/Istanbul']);
+    assert.throws(
+      () => parseInput<Plan>({ discount: 101, zone: 'Europe/Istanbul' }, Plan),
+      ValidationError,
+    );
+    assert.throws(
+      () => parseInput<Plan>({ discount: 1, zone: 'Mars/Base' }, Plan),
       ValidationError,
     );
   });

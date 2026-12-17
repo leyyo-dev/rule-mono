@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.30 (2026-12-18)
+
+Add the basic, safety, time and identifier formats (rule-10)
+
 ## 2.0.29 (2026-12-17)
 
 Header and cookie marks, dot-part name formats (server-330, rule-10)

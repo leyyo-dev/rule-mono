@@ -11,6 +11,7 @@ import type {
   CharAtOptions,
   Comparable,
   CountryOptions,
+  DecimalNumberOptions,
   DecimalOptions,
   DotPartsOptions,
   ExtractOptions,
@@ -27,9 +28,12 @@ import type {
   LetterOptions,
   MacOptions,
   MetricNameOptions,
+  NanoIdOptions,
   NotDuplicatedOptions,
+  OtpOptions,
   PadOptions,
   PassportOptions,
+  PasswordOptions,
   RangeOptions,
   ReplaceOptions,
   RgbColorOptions,
@@ -359,6 +363,24 @@ export interface IsCountry<O extends CountryOptions | undefined = undefined> {
 }
 
 /**
+ * A cron schedule of five fields, as Kubernetes CronJobs and the cron daemons take it: minute
+ * (0-59), hour (0-23), day of the month (1-31), month (1-12 or `jan`-`dec`) and day of the week
+ * (0-7, 0 and 7 are Sunday, or `sun`-`sat`). The validator `leyyo.rule.IsCronExpression`.
+ */
+export interface IsCronExpression {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsCronExpression' };
+}
+
+/**
+ * A CUID2 (`tz4a98xxat96iws9zmbrgj3a`): a lowercase letter, then lowercase letters and digits, 2 to
+ * 32 characters in all, as `isCuid` of `@paralleldrive/cuid2` takes it. The validator
+ * `leyyo.rule.IsCuid2`.
+ */
+export interface IsCuid2 {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsCuid2' };
+}
+
+/**
  * A currency code of ISO 4217 that is in use: `TRY`, `EUR`; lower case passes too, as for
  * `@IsCountry`. The validator `leyyo.rule.IsCurrency`.
  */
@@ -380,6 +402,15 @@ export interface IsDataUri {
  */
 export interface IsDecimal<O extends DecimalOptions | undefined = undefined> {
   readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsDecimal'; readonly options: O };
+}
+
+/**
+ * A finite number with at most `scale` digits after the decimal point:
+ * `@IsDecimalNumber({ scale: 2 })` takes `19.99` and `20`, not `19.999` or `0.1 + 0.2`. The
+ * validator `leyyo.rule.IsDecimalNumber`.
+ */
+export interface IsDecimalNumber<O extends DecimalNumberOptions | undefined = undefined> {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsDecimalNumber'; readonly options: O };
 }
 
 /**
@@ -417,6 +448,16 @@ export interface IsEmpty {
 /** An even integer (negative ones too). The validator `leyyo.rule.IsEven`. */
 export interface IsEven {
   readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsEven' };
+}
+
+/**
+ * The name of one file, portable to Linux, macOS and Windows (`summary.pdf`): at most 255 bytes in
+ * UTF-8, none of `/ \ < > : " | ? *` and no control characters, not `.` or `..`, not ending with a
+ * space or a dot, not a device name of Windows (`CON`, `nul.txt`, `COM1`). The validator
+ * `leyyo.rule.IsFileName`.
+ */
+export interface IsFileName {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsFileName' };
 }
 
 /**
@@ -522,6 +563,14 @@ export interface IsIsoDateTime<O extends IsoDateTimeOptions | undefined = undefi
 }
 
 /**
+ * A duration of ISO 8601: `P1DT2H`, `PT30M`, `PT1.5S`, or weeks alone (`P2W`); no sign, and only
+ * the seconds take a fraction. The validator `leyyo.rule.IsIsoDuration`.
+ */
+export interface IsIsoDuration {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsIsoDuration' };
+}
+
+/**
  * A time of day as ISO 8601 text, `HH:MM`, `HH:MM:SS` or with fractions of a second
  * (`13:45:10.123`), without an offset. The validator `leyyo.rule.IsIsoTime`.
  */
@@ -620,6 +669,14 @@ export interface IsMimeType {
   readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsMimeType' };
 }
 
+/**
+ * An amount of money in the minor unit of its currency, as a safe integer: `1999` for 19.99 TRY,
+ * `500` for 500 JPY (no minor unit). The validator `leyyo.rule.IsMoney`.
+ */
+export interface IsMoney {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsMoney' };
+}
+
 /** A MongoDB ObjectId: 24 hexadecimal digits, either case. The validator `leyyo.rule.IsMongoId`. */
 export interface IsMongoId {
   readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsMongoId' };
@@ -628,6 +685,22 @@ export interface IsMongoId {
 /** At least one character outside ASCII (`ç`, `€`, `日`). The validator `leyyo.rule.IsMultibyte`. */
 export interface IsMultibyte {
   readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsMultibyte' };
+}
+
+/**
+ * A Nano ID of `length` characters (21 by default) of the default alphabet: `A-Z`, `a-z`, `0-9`,
+ * `_` and `-` (`V1StGXR8_Z5jdHi6B-myT`). The validator `leyyo.rule.IsNanoId`.
+ */
+export interface IsNanoId<O extends NanoIdOptions | undefined = undefined> {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsNanoId'; readonly options: O };
+}
+
+/**
+ * A natural number: a safe integer, 0 or more (ISO 80000-2 counts 0 in). The validator
+ * `leyyo.rule.IsNatural`.
+ */
+export interface IsNatural {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsNatural' };
 }
 
 /** A number below 0. The validator `leyyo.rule.IsNegative`. */
@@ -641,11 +714,36 @@ export interface IsOdd {
 }
 
 /**
+ * A one-time code of `length` digits, 6 by default (`042917`), as TOTP and HOTP give them (RFC
+ * 4226, RFC 6238). The validator `leyyo.rule.IsOtp`.
+ */
+export interface IsOtp<O extends OtpOptions | undefined = undefined> {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsOtp'; readonly options: O };
+}
+
+/**
  * A passport number in the form `country` issues (`TR`: `U12345678`): the form only, not whether it
  * exists. The validator `leyyo.rule.IsPassportNumber`.
  */
 export interface IsPassportNumber<O extends PassportOptions> {
   readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsPassportNumber'; readonly options: O };
+}
+
+/**
+ * A password of at least `minLength` characters (8 by default, as NIST SP 800-63B asks) with each
+ * of `classes` (`lower`, `upper`, `digit`, `symbol`; none by default, as NIST advises). The
+ * validator `leyyo.rule.IsPassword`.
+ */
+export interface IsPassword<O extends PasswordOptions | undefined = undefined> {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsPassword'; readonly options: O };
+}
+
+/**
+ * A percentage from 0 to 100, both included: `12.5` is 12.5 %. The validator
+ * `leyyo.rule.IsPercent`.
+ */
+export interface IsPercent {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsPercent' };
 }
 
 /**
@@ -678,6 +776,15 @@ export interface IsRgbColor<O extends RgbColorOptions | undefined = undefined> {
 }
 
 /**
+ * A relative path of `/`-separated names (`reports/2026/summary.pdf`) that cannot leave the folder
+ * it is joined to: no leading `/`, no drive letter (`C:`), no `\`, no empty, `.` or `..` part (path
+ * traversal), no control characters. The validator `leyyo.rule.IsSafePath`.
+ */
+export interface IsSafePath {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsSafePath' };
+}
+
+/**
  * A version of Semantic Versioning 2.0: `1.2.3`, `1.0.0-beta.1+build.5`; no `v` in front. The
  * validator `leyyo.rule.IsSemVer`.
  */
@@ -704,6 +811,22 @@ export interface IsTrimmed<O extends TrimSide | undefined = undefined> {
 }
 
 /**
+ * A ULID: 26 characters of Crockford's Base32 (`01ARZ3NDEKTSV4RRFFQ69G5FAV`), either case. The
+ * validator `leyyo.rule.IsUlid`.
+ */
+export interface IsUlid {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsUlid' };
+}
+
+/**
+ * A Unix time in whole seconds (`1767225600` is 2026-01-01T00:00:00Z), negative before 1970, as far
+ * as a `Date` reaches (±8.64e12). The validator `leyyo.rule.IsUnixTimestamp`.
+ */
+export interface IsUnixTimestamp {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsUnixTimestamp' };
+}
+
+/**
  * No lower-case letter: the text equals its upper-case form; digits and signs pass. The validator
  * `leyyo.rule.IsUppercase`.
  */
@@ -712,11 +835,28 @@ export interface IsUppercase {
 }
 
 /**
+ * A URN of RFC 8141 (`urn:isbn:9780141036144`, `urn:ietf:rfc:8141`): `urn:`, a namespace id and a
+ * namespace-specific string, with the optional r-, q- and f-components. The validator
+ * `leyyo.rule.IsUrn`.
+ */
+export interface IsUrn {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsUrn' };
+}
+
+/**
  * A UUID in its text form (`550e8400-e29b-41d4-a716-446655440000`, either case) with the variant of
  * RFC 9562; optionally of one `version`. The validator `leyyo.rule.IsUuid`.
  */
 export interface IsUuid<O extends UuidOptions | undefined = undefined> {
   readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsUuid'; readonly options: O };
+}
+
+/**
+ * A month of a year as `YYYY-MM` (`2026-12`), the form of ISO 8601 and of `<input type="month">`.
+ * The validator `leyyo.rule.IsYearMonth`.
+ */
+export interface IsYearMonth {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsYearMonth' };
 }
 
 /** A value below `limit`, of the same kind as the limit. The validator `leyyo.rule.LessThan`. */

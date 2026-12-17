@@ -7,6 +7,7 @@ import type {
   Base32Options,
   Base64Options,
   CountryOptions,
+  DecimalNumberOptions,
   DecimalOptions,
   DotPartsOptions,
   FqdnOptions,
@@ -19,7 +20,10 @@ import type {
   LatLongOptions,
   MacOptions,
   MetricNameOptions,
+  NanoIdOptions,
+  OtpOptions,
   PassportOptions,
+  PasswordOptions,
   RgbColorOptions,
   UuidOptions,
 } from './options.ts';
@@ -220,6 +224,78 @@ export type MetricName<O extends MetricNameOptions | undefined = MetricNameOptio
  * `Fqn`, the decorator of `@leyyo/core`.
  */
 export type QualifiedName = Constrained<'leyyo.rule.IsFqn'>;
+// The basics, safety, time and identifiers (rule-10): they only constrain.
+
+/** A natural number: a safe integer, 0 or more (ISO 80000-2 counts 0 in). */
+export type Natural = Constrained<'leyyo.rule.IsNatural', undefined, number>;
+/**
+ * A finite number with at most `scale` digits after the decimal point (`Decimal<{ scale: 2 }>`
+ * takes `19.99`, not `19.999`). Not `DecimalText`, a decimal number written as a text.
+ */
+export type Decimal<O extends DecimalNumberOptions | undefined = DecimalNumberOptions | undefined> =
+  Constrained<'leyyo.rule.IsDecimalNumber', O, number>;
+/** A percentage from 0 to 100, both included (`12.5` is 12.5 %). */
+export type Percent = Constrained<'leyyo.rule.IsPercent', undefined, number>;
+/**
+ * An amount of money in the minor unit of its currency, as a safe integer (`1999` for 19.99 TRY);
+ * negative for a refund or a debt. The currency is another field (`CurrencyCode`).
+ */
+export type Money = Constrained<'leyyo.rule.IsMoney', undefined, number>;
+/**
+ * A relative path of `/`-separated names (`reports/2026/summary.pdf`): no leading `/`, no drive
+ * letter, no `\`, no empty, `.` or `..` part, no control characters; it cannot leave the folder it
+ * is joined to.
+ */
+export type SafePath = Constrained<'leyyo.rule.IsSafePath'>;
+/**
+ * The name of one file, portable to Linux, macOS and Windows (`summary.pdf`): at most 255 bytes,
+ * none of `/ \ < > : " | ? *` and no control characters, not `.` or `..`, not ending with a space or
+ * a dot, not a reserved device name of Windows (`CON`, `NUL`, `COM1`, ...).
+ */
+export type FileName = Constrained<'leyyo.rule.IsFileName'>;
+/**
+ * A password of at least `minLength` characters (8 by default) with each of `classes`
+ * (`Password<{ minLength: 12, classes: ['upper', 'digit'] }>`). Mark the field `Secret` too.
+ */
+export type Password<O extends PasswordOptions | undefined = PasswordOptions | undefined> =
+  Constrained<'leyyo.rule.IsPassword', O>;
+/** A one-time code of `length` digits, 6 by default (`042917`); a text, so leading zeros stay. */
+export type Otp<O extends OtpOptions | undefined = OtpOptions | undefined> = Constrained<
+  'leyyo.rule.IsOtp',
+  O
+>;
+/**
+ * A time zone of the IANA database (`Europe/Istanbul`) or `UTC`, as the runtime knows it. The
+ * validator `leyyo.core.TimeZone` of `@leyyo/core`.
+ */
+export type TimeZone = Constrained<'leyyo.core.TimeZone'>;
+/** A duration of ISO 8601 (`P1DT2H`, `PT30M`, `P2W`). */
+export type IsoDuration = Constrained<'leyyo.rule.IsIsoDuration'>;
+/** A month of a year as `YYYY-MM` (`2026-12`). */
+export type YearMonth = Constrained<'leyyo.rule.IsYearMonth'>;
+/** A Unix time in whole seconds (`1767225600`), negative before 1970, as far as a `Date` reaches. */
+export type UnixTimestamp = Constrained<'leyyo.rule.IsUnixTimestamp', undefined, number>;
+/**
+ * A cron schedule of five fields, minute, hour, day of the month, month and day of the week
+ * (`0 3 * * 1-5`), or one of the macros `@hourly`, `@daily`, `@weekly`, `@monthly`, `@yearly`.
+ */
+export type CronExpression = Constrained<'leyyo.rule.IsCronExpression'>;
+/** A ULID: 26 characters of Crockford's Base32, the first from `0` to `7`. */
+export type Ulid = Constrained<'leyyo.rule.IsUlid'>;
+/** A CUID2: a lowercase letter, then lowercase letters and digits, 2 to 32 characters in all. */
+export type Cuid2 = Constrained<'leyyo.rule.IsCuid2'>;
+/** A Nano ID of `length` characters (21 by default) of `A-Z`, `a-z`, `0-9`, `_` and `-`. */
+export type NanoId<O extends NanoIdOptions | undefined = NanoIdOptions | undefined> = Constrained<
+  'leyyo.rule.IsNanoId',
+  O
+>;
+/**
+ * A slug: lowercase letters and digits in parts joined by `-` (`summer-sale-2026`). The validator
+ * `leyyo.text.IsSlug` of `@leyyo/text-slug`.
+ */
+export type Slug = Constrained<'leyyo.text.IsSlug'>;
+/** A URN of RFC 8141 (`urn:isbn:9780141036144`, `urn:ietf:rfc:8141`). */
+export type Urn = Constrained<'leyyo.rule.IsUrn'>;
 /**
  * A text in the case `T`, by its name or an alias (`Cased<'camel'>`, `Cased<'dash'>`); it only
  * checks, so a wrong input is never turned into another valid value. Who wants the conversion too

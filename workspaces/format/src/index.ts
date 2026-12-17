@@ -5,6 +5,7 @@ import './literals.ts';
 export { HashAlgorithmItems, type HashAlgorithm } from '@leyyo/rule-types';
 export { HashEncodingItems, type HashEncoding } from '@leyyo/rule-types';
 export { MetricKindItems, type MetricKind } from '@leyyo/rule-types';
+export { PasswordClassItems, type PasswordClass } from '@leyyo/rule-types';
 export { IsCountry, IsCurrency, IsLocale, type CountryOptions } from './code.ts';
 export { IsHexColor, IsRgbColor, type RgbColorOptions } from './color.ts';
 export {
@@ -47,6 +48,23 @@ export {
   type DotPartsOptions,
   type MetricNameOptions,
 } from './naming.ts';
+export {
+  IsDecimalNumber,
+  IsMoney,
+  IsNatural,
+  IsPercent,
+  type DecimalNumberOptions,
+} from './number.ts';
+export {
+  IsFileName,
+  IsOtp,
+  IsPassword,
+  IsSafePath,
+  type OtpOptions,
+  type PasswordOptions,
+} from './safety.ts';
+export { IsCronExpression, IsIsoDuration, IsUnixTimestamp, IsYearMonth } from './time.ts';
+export { IsCuid2, IsNanoId, IsUlid, IsUrn, type NanoIdOptions } from './uid.ts';
 export { Escape, StripLow, Unescape, type StripLowOptions } from './sanitize.ts';
 export {
   IsAlpha,

@@ -421,25 +421,38 @@ Authentication and authorization still run. The server side is in leyyo/server-m
 
 **rule-u32**
 
-## New format types and country packages (planned, todo [10])
+## New format types and country packages (todo [10])
 
 **Situation.** Teams keep writing the same patterns: Kafka topic names, Redis keys, money in minor
 units, time zones, ULIDs, Turkish tax numbers with their check digits.
 
 **In NestJS.** class-validator has many formats and some locale validators; the naming rules of a
-platform (topics, consumer groups, metric names) and national numbers such as TCKN or VKN are
-custom constraints.
+platform (topics, consumer groups, metric names), amounts in minor units, safe relative paths,
+password classes and national numbers such as TCKN or VKN are custom constraints.
 
-**What Leyyo plans.** Format types with their validators, each with its own FQN: `DotParts` and
-the named formats on it (`KafkaTopic`, `ConsumerGroup`, `I18nKey`), `RedisKey`, `MetricName`,
-then the basics (`Natural`, `Decimal<{ scale }>`, `Money`), safety (`SafePath`, `Password`,
-`Otp`), time (`TimeZone`, `IsoDuration`, `CronExpression`) and identifiers (`Ulid`, `Cuid2`,
-`Slug`, `Urn`, `Fqn`). Everything of one country goes into one package: `@leyyo/rule-tr` with
-`Tckn`, `Vkn` and `MersisNo`, their canonical pipes, and a dependency-free `types` subpath.
+**What Leyyo does.** Format types of `@leyyo/rule-types` with their validators in
+`@leyyo/rule-format`, each with its own FQN, JSON Schema part and samples:
+
+- names: `DotParts` and the named formats on it (`KafkaTopic`, `ConsumerGroup`, `I18nKey`),
+  `RedisKey`, `MetricName`, `QualifiedName`;
+- the basics: `Natural`, `Decimal<{ scale }>` (`@IsDecimalNumber`), `Percent`, `Money` in minor
+  units, all numbers;
+- safety: `SafePath` (no traversal: no `..`, no leading `/`, no drive letter), `FileName`
+  (portable to Linux, macOS and Windows), `Password<{ minLength, classes }>` (NIST's minimum of 8
+  and no classes by default; the violation names the missing classes), `Otp`;
+- time: `TimeZone` (the core's validator), `IsoDuration`, `YearMonth`, `UnixTimestamp`,
+  `CronExpression` (the five fields of Kubernetes CronJobs and the macros);
+- identifiers: `Ulid`, `Cuid2`, `NanoId<{ length }>`, `Urn` (RFC 8141), and `Slug` of
+  `@leyyo/text-slug`.
+
+Planned: everything of one country goes into one package, `@leyyo/rule-tr` with `Tckn`, `Vkn` and
+`MersisNo`, their canonical pipes, and a dependency-free `types` subpath.
 
 **What it brings.**
 
 - The platform's own naming rules are checked in DTOs, not in reviews.
+- An interface field typed `Money` or `SafePath` is checked, documented and sampled without a
+  decorator; the same checks run on a front end that reads the types.
 - A country's rules are installed only where they are needed.
 
 **rule-u33**

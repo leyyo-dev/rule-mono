@@ -4,11 +4,20 @@ import type {
   Discriminated,
   DiscriminatedKeys,
   CaseOf,
+  ConsumerGroup,
+  DotParts,
   Email,
+  I18nKey,
   Iban,
+  InCookie,
+  InHeader,
   IdempotencyKey,
   Integer,
+  KafkaTopic,
+  MetricName,
   PlainText,
+  QualifiedName,
+  RedisKey,
   RuleTag,
   Secret,
   ServerSet,
@@ -89,6 +98,18 @@ describe('cases', () => {
     expectTypeOf<string>().toExtend<IdempotencyKey>();
     expectTypeOf<IdempotencyKey>().toExtend<string>();
   });
+
+  test('[rule-t251] the names only constrain a text and carry their options', () => {
+    expectTypeOf<string>().toExtend<DotParts<{ min: 2; max: 3 }>>();
+    expectTypeOf<string>().toExtend<KafkaTopic>();
+    expectTypeOf<string>().toExtend<ConsumerGroup>();
+    expectTypeOf<string>().toExtend<I18nKey>();
+    expectTypeOf<string>().toExtend<RedisKey>();
+    expectTypeOf<string>().toExtend<MetricName<{ kind: 'counter' }>>();
+    expectTypeOf<QualifiedName>().toExtend<string>();
+    // @ts-expect-error -- a kind outside MetricKind
+    expectTypeOf<MetricName<{ kind: 'meter' }>>().toExtend<string>();
+  });
 });
 
 describe('marks', () => {
@@ -96,6 +117,14 @@ describe('marks', () => {
     expectTypeOf<string>().toExtend<ServerSet<string>>();
     expectTypeOf<ServerSet<string>>().toExtend<string>();
     expectTypeOf<string>().toExtend<Secret<string>>();
+  });
+
+  test('[rule-t243] InHeader and InCookie keep the type and take a plain value, with or without a name', () => {
+    expectTypeOf<string>().toExtend<InHeader<string>>();
+    expectTypeOf<string>().toExtend<InHeader<string, 'Tenant-Id'>>();
+    expectTypeOf<InHeader<string, 'Tenant-Id'>>().toExtend<string>();
+    expectTypeOf<string>().toExtend<InCookie<string, 'cart'>>();
+    expectTypeOf<InCookie<number>>().toExtend<number>();
   });
 
   test('[rule-t139] the class markers are interfaces a type extends', () => {

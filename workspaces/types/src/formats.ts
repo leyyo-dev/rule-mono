@@ -8,6 +8,7 @@ import type {
   Base64Options,
   CountryOptions,
   DecimalOptions,
+  DotPartsOptions,
   FqdnOptions,
   HashOptions,
   IbanOptions,
@@ -17,6 +18,7 @@ import type {
   IssnOptions,
   LatLongOptions,
   MacOptions,
+  MetricNameOptions,
   PassportOptions,
   RgbColorOptions,
   UuidOptions,
@@ -180,6 +182,44 @@ export type DecimalText<O extends DecimalOptions | undefined = DecimalOptions | 
   Constrained<'leyyo.rule.IsDecimal', O>;
 /** A text of the digits 0-9 only. */
 export type Digits = Constrained<'leyyo.rule.IsDigits'>;
+/**
+ * Lowercase kebab-case parts joined by `.` (`orders.order-created`), `min` to `max` of them; the
+ * base of `KafkaTopic`, `ConsumerGroup` and `I18nKey`.
+ */
+export type DotParts<O extends DotPartsOptions | undefined = DotPartsOptions | undefined> =
+  Constrained<'leyyo.rule.IsDotParts', O>;
+/**
+ * A Kafka event or command topic: `<domain>.<event-name>` in kebab-case (`orders.order-created`),
+ * with an optional version segment from `v2` (`orders.order-created.v2`); never a dead letter
+ * topic (`.dlq`), which only the broker library names.
+ */
+export type KafkaTopic = Constrained<'leyyo.rule.IsKafkaTopic'>;
+/**
+ * A Kafka consumer group: `<service-name>.<purpose>` in kebab-case
+ * (`billing-service.invoice-generator`). The group of a broadcast consumer, with the instance as
+ * a third part, is built by the broker library only, never given.
+ */
+export type ConsumerGroup = Constrained<'leyyo.rule.IsConsumerGroup'>;
+/** A translation key: three or more kebab-case parts joined by `.` (`sales-ui.order.status`). */
+export type I18nKey = Constrained<'leyyo.rule.IsI18nKey'>;
+/**
+ * A Redis key: three or more parts joined by `:`, kebab-case but the last one, which is free text
+ * without spaces (`user-service:session:42`).
+ */
+export type RedisKey = Constrained<'leyyo.rule.IsRedisKey'>;
+/**
+ * A Prometheus metric name: two or more snake_case words (`orders_created_total`); a counter ends
+ * with `_total` (`MetricName<{ kind: 'counter' }>`). Base units (`_seconds`, `_bytes`) are not
+ * checked.
+ */
+export type MetricName<O extends MetricNameOptions | undefined = MetricNameOptions | undefined> =
+  Constrained<'leyyo.rule.IsMetricName', O>;
+/**
+ * A fully qualified name of the core (`leyyo.rule.IsFqn`, `velo.sales.Order`): dot-separated
+ * segments of letters, digits, `_`, `$` and `-`, each not starting with a digit or `-`. Not
+ * `Fqn`, the decorator of `@leyyo/core`.
+ */
+export type QualifiedName = Constrained<'leyyo.rule.IsFqn'>;
 /**
  * A text in the case `T`, by its name or an alias (`Cased<'camel'>`, `Cased<'dash'>`); it only
  * checks, so a wrong input is never turned into another valid value. Who wants the conversion too

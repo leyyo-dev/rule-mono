@@ -73,6 +73,7 @@ class ReleaseDto {
 | characters  | `IsAlpha`, `IsAlphanumeric`, `IsAscii`, `IsMultibyte`, `IsLowercase`, `IsUppercase`, `IsDigits`, `IsDecimal`, `IsByteLength`         |
 | encodings   | `IsBase32`, `IsBase58`, `IsBase64`, `IsHexadecimal`, `IsDataUri`                                                                     |
 | identifiers | `IsHash`, `IsMongoId`, `IsSemVer`, `IsMimeType`, `IsIsrc`, `IsIssn`, `IsImei`, `IsBic`, `IsPassportNumber`, `IsFqdn`, `IsMacAddress` |
+| names       | `IsDotParts`, `IsKafkaTopic`, `IsConsumerGroup`, `IsI18nKey`, `IsRedisKey`, `IsMetricName`, `IsFqn`                                  |
 | colors      | `IsHexColor`, `IsRgbColor`                                                                                                           |
 | coordinates | `IsLatLong`, `IsLatitude`, `IsLongitude`                                                                                             |
 | pipes       | `Escape`, `Unescape`, `StripLow`                                                                                                     |
@@ -84,6 +85,23 @@ class ReleaseDto {
   the rule is used, as a `DeveloperError` with the key `leyyo.rule.invalid-option`.
 - `IsBase64` and `IsHexadecimal` let an empty text pass; add `@NotEmpty()` of
   `@leyyo/rule-validator` when there must be some.
+- The names follow the platform's naming rules, each validator with its FQN and format type of
+  `@leyyo/rule-types` (`DotParts`, `KafkaTopic`, `ConsumerGroup`, `I18nKey`, `RedisKey`,
+  `MetricName`, `QualifiedName`):
+  - `IsDotParts({ min, max })`: lowercase kebab-case parts joined by `.`, any number from 1 by
+    default.
+  - `IsKafkaTopic`: `<domain>.<event-name>` (`orders.order-created`) with an optional version
+    segment from `v2`; never a dead letter topic (`.dlq`), at most 249 characters.
+  - `IsConsumerGroup`: `<service-name>.<purpose>`. The three-part group of a broadcast consumer is
+    built by the broker library from the pod's name, never given, so it fails.
+  - `IsI18nKey`: three or more kebab-case parts (`sales-ui.order.status`).
+  - `IsRedisKey`: three or more parts joined by `:`, kebab-case but the last one, which is free
+    text without spaces (`user-service:session:42`).
+  - `IsMetricName({ kind })`: two or more snake_case words; a `counter` ends with `_total`, the
+    other kinds never do, and a `histogram` or `summary` never ends with `_bucket`, `_count` or
+    `_sum`. Base units are not checked.
+  - `IsFqn`: an FQN as `isValidFqn` of `@leyyo/core` takes it; the type is `QualifiedName`, since
+    `Fqn` is the core's decorator.
 - `IsImei` and `IsPassportNumber` check personal data: mark such fields `@Pii`.
 - `Escape` and `Unescape` are not idempotent (`&amp;` becomes `&amp;amp;`); a field is escaped
   once. They run before the validators.

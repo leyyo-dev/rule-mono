@@ -61,6 +61,10 @@ export interface CreateOrderDto {
 - A format that only constrains (`Constrained<F, O>`) takes a plain value: `PlainText`, `Integer`,
   `WebUrl`, `CountryCode`, `IpAddress`, `CardNumber`, `Tckn` (`IsTckn`; personal data, like
   `Iban`, `PhoneNumber` and `Email`), ...
+- The names of the platform's naming rules only constrain: `DotParts<{ min, max }>`,
+  `KafkaTopic`, `ConsumerGroup`, `I18nKey`, `RedisKey`, `MetricName<{ kind: 'counter' }>` and
+  `QualifiedName` (an FQN; not `Fqn`, the decorator of `@leyyo/core`), with their validators in
+  `@leyyo/rule-format`.
 - Formats of validators defined outside the core and leyyo/rule-mono live here too, so an
   interface reaches them without their package: `Cased` (`leyyo.text.IsCase`) and
   `IdempotencyKey` (`leyyo.caller.IdempotencyKey`, the key field of a queue job or a broker
@@ -126,6 +130,10 @@ export interface InvoiceDto extends foobar.SameCurrency {
 - `ServerSet<T>`: a field the server sets (`id`, `createdAt`); its input value is ignored and it
   is read-only in documents. `@ServerSet()` of `@leyyo/core` is the same on a class field.
 - `Secret<T>`: masked in logs and error params, never sent in answers, like `@Secret()`.
+- `InHeader<T, 'Name'>` and `InCookie<T, 'name'>`: an input field read from a request header or
+  a cookie, like `@Header('Name')` and `@Cookie('name')` of `@leyyo/common-http`; without a name,
+  the field's own name. An interface input takes its other fields from the path, the query or the
+  body.
 - `interface X extends leyyo.Strict` refuses the input fields it does not declare,
   `leyyo.AllowExtraProperties` keeps them; without either the application's `INPUT_EXTRA` decides
   (dropped with a log by default).

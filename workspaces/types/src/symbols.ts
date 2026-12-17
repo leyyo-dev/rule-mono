@@ -13,3 +13,7 @@ export declare const serverSet: unique symbol;
 export declare const secret: unique symbol;
 /** The key of the namespace marker of an interface (`leyyo.Namespace`). */
 export declare const namespaceTag: unique symbol;
+/** The key of the mark of an input field read from a request header (`InHeader<T>`). */
+export declare const inHeader: unique symbol;
+/** The key of the mark of an input field read from a request cookie (`InCookie<T>`). */
+export declare const inCookie: unique symbol;

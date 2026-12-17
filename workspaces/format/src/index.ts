@@ -4,6 +4,7 @@ import './literals.ts';
 
 export { HashAlgorithmItems, type HashAlgorithm } from '@leyyo/rule-types';
 export { HashEncodingItems, type HashEncoding } from '@leyyo/rule-types';
+export { MetricKindItems, type MetricKind } from '@leyyo/rule-types';
 export { IsCountry, IsCurrency, IsLocale, type CountryOptions } from './code.ts';
 export { IsHexColor, IsRgbColor, type RgbColorOptions } from './color.ts';
 export {
@@ -35,6 +36,17 @@ export {
   type MacOptions,
   type PassportOptions,
 } from './identifier.ts';
+export {
+  IsConsumerGroup,
+  IsDotParts,
+  IsFqn,
+  IsI18nKey,
+  IsKafkaTopic,
+  IsMetricName,
+  IsRedisKey,
+  type DotPartsOptions,
+  type MetricNameOptions,
+} from './naming.ts';
 export { Escape, StripLow, Unescape, type StripLowOptions } from './sanitize.ts';
 export {
   IsAlpha,

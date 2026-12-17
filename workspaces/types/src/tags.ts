@@ -12,6 +12,7 @@ import type {
   Comparable,
   CountryOptions,
   DecimalOptions,
+  DotPartsOptions,
   ExtractOptions,
   FieldComparison,
   FqdnOptions,
@@ -25,6 +26,7 @@ import type {
   LengthRange,
   LetterOptions,
   MacOptions,
+  MetricNameOptions,
   NotDuplicatedOptions,
   PadOptions,
   PassportOptions,
@@ -341,6 +343,14 @@ export interface IsCase<O extends CaseName> {
 }
 
 /**
+ * A Kafka consumer group: `<service-name>.<purpose>` in kebab-case
+ * (`billing-service.invoice-generator`). The validator `leyyo.rule.IsConsumerGroup`.
+ */
+export interface IsConsumerGroup {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsConsumerGroup' };
+}
+
+/**
  * A country code of ISO 3166-1 that is assigned: `TR` by default, `TUR` with `{ alpha: 3 }`. The
  * validator `leyyo.rule.IsCountry`.
  */
@@ -389,6 +399,14 @@ export interface IsDivisibleBy<O extends number> {
 }
 
 /**
+ * Lowercase kebab-case parts joined by `.`: `orders.order-created`, `sales-ui.order.status`; `min`
+ * to `max` of them (any number from 1 by default). The validator `leyyo.rule.IsDotParts`.
+ */
+export interface IsDotParts<O extends DotPartsOptions | undefined = undefined> {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsDotParts'; readonly options: O };
+}
+
+/**
  * The value is empty: a text of only white space, or a collection (array, set, map, plain object)
  * without items. The validator `leyyo.rule.IsEmpty`.
  */
@@ -407,6 +425,15 @@ export interface IsEven {
  */
 export interface IsFqdn<O extends FqdnOptions | undefined = undefined> {
   readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsFqdn'; readonly options: O };
+}
+
+/**
+ * A fully qualified name as the core takes it (`velo.sales.Order`, `leyyo.rule.IsFqn`):
+ * dot-separated segments of letters, digits, `_`, `$` and `-`, none starting with a digit or `-`.
+ * The validator `leyyo.rule.IsFqn`.
+ */
+export interface IsFqn {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsFqn' };
 }
 
 /**
@@ -432,6 +459,15 @@ export interface IsHexadecimal {
  */
 export interface IsHexColor {
   readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsHexColor' };
+}
+
+/**
+ * A translation key: three or more kebab-case parts joined by `.`, the namespace, the entity and
+ * the text (`sales-ui.order.status`, `sm.common-ng.list.empty`). The validator
+ * `leyyo.rule.IsI18nKey`.
+ */
+export interface IsI18nKey {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsI18nKey' };
 }
 
 /**
@@ -510,6 +546,15 @@ export interface IsIssn<O extends IssnOptions | undefined = undefined> {
 }
 
 /**
+ * A Kafka event or command topic: `<domain>.<event-name>` in kebab-case (`orders.order-created`,
+ * `notifications.send-email`), with an optional version segment from `v2` for a breaking change
+ * (`orders.order-created.v2`), at most 249 characters. The validator `leyyo.rule.IsKafkaTopic`.
+ */
+export interface IsKafkaTopic {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsKafkaTopic' };
+}
+
+/**
  * A latitude in decimal degrees, from -90 to 90, as a number or a text (`41.0082`). The validator
  * `leyyo.rule.IsLatitude`.
  */
@@ -559,6 +604,15 @@ export interface IsMacAddress<O extends MacOptions | undefined = undefined> {
 }
 
 /**
+ * A Prometheus metric name: two or more snake_case words, `<area>_<name>_<unit>`
+ * (`orders_created_total`, `http_request_duration_seconds`). The validator
+ * `leyyo.rule.IsMetricName`.
+ */
+export interface IsMetricName<O extends MetricNameOptions | undefined = undefined> {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsMetricName'; readonly options: O };
+}
+
+/**
  * A media type of RFC 2045 (`application/json`, `text/html; charset=utf-8`): its form only, not
  * whether it is registered. The validator `leyyo.rule.IsMimeType`.
  */
@@ -605,6 +659,14 @@ export interface IsPhoneNumber {
 /** A number above 0. The validator `leyyo.rule.IsPositive`. */
 export interface IsPositive {
   readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsPositive' };
+}
+
+/**
+ * A Redis key: three or more parts joined by `:`, `<service>:<entity>:<id>`
+ * (`user-service:session:42`). The validator `leyyo.rule.IsRedisKey`.
+ */
+export interface IsRedisKey {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsRedisKey' };
 }
 
 /**

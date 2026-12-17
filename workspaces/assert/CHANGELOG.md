@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.17 (2026-12-17)
+
+Header and cookie marks, dot-part name formats (server-330, rule-10)
+
 ## 2.0.16 (2026-12-16)
 
 rule-assert takes rule-validator ^2.0.25 (IsTckn)

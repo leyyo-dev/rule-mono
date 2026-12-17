@@ -2,7 +2,15 @@ import { readFileSync } from 'node:fs';
 import { describe, test } from 'vitest';
 import { strict as assert } from 'node:assert';
 import { testMatch } from '@leyyo/core/testing';
-import { Field, formatOf, parseInput, registry, resolveType, ValidationError } from '@leyyo/core';
+import {
+  Field,
+  formatOf,
+  isValidFqn,
+  parseInput,
+  registry,
+  resolveType,
+  ValidationError,
+} from '@leyyo/core';
 import {
   Escape,
   IsAlpha,
@@ -13,28 +21,35 @@ import {
   IsBase64,
   IsBic,
   IsByteLength,
+  IsConsumerGroup,
   IsCountry,
   IsCurrency,
   IsDataUri,
   IsDecimal,
   IsDigits,
+  IsDotParts,
   IsFqdn,
+  IsFqn,
   IsHash,
   IsHexadecimal,
   IsHexColor,
+  IsI18nKey,
   IsImei,
   IsIsrc,
   IsIssn,
+  IsKafkaTopic,
   IsLatitude,
   IsLatLong,
   IsLocale,
   IsLongitude,
   IsLowercase,
   IsMacAddress,
+  IsMetricName,
   IsMimeType,
   IsMongoId,
   IsMultibyte,
   IsPassportNumber,
+  IsRedisKey,
   IsRgbColor,
   IsSemVer,
   IsUppercase,
@@ -51,6 +66,7 @@ import {
   parse,
   part,
   passing,
+  patternMatches,
   run,
   wrongOption,
   type FieldDecorator,
@@ -205,6 +221,214 @@ describe('identifiers', () => {
     testMatch.same(passing(IsMacAddress({ delimiter: '-' }), ['00-1A-2B-3C-4D-5E']), [
       '00-1A-2B-3C-4D-5E',
     ]);
+  });
+});
+
+describe('names', () => {
+  test('[rule-t244] IsDotParts takes kebab-case parts joined by dots, min to max of them', () => {
+    const values = [
+      'orders',
+      'orders.order-created',
+      'a.b.c',
+      'Orders.x',
+      'a..b',
+      'a_b.c',
+      'a.',
+      '-a.b',
+      'a.b-',
+      1,
+    ];
+    testMatch.same(passing(IsDotParts(), values), ['orders', 'orders.order-created', 'a.b.c']);
+    testMatch.same(passing(IsDotParts({ min: 2, max: 2 }), values), ['orders.order-created']);
+    testMatch.same(passing(IsDotParts({ min: 3 }), values), ['a.b.c']);
+    assert.equal(
+      run(IsDotParts({ min: 2 }), 'orders'),
+      'Must be 2 to ∞ kebab-case parts joined by dots',
+    );
+    testMatch.same(
+      wrongOption(() => IsDotParts({ min: 0 })),
+      bad('IsDotParts', 'min'),
+    );
+    testMatch.same(
+      wrongOption(() => IsDotParts({ max: 1.5 })),
+      bad('IsDotParts', 'max'),
+    );
+    testMatch.same(
+      wrongOption(() => IsDotParts({ min: 3, max: 2 })),
+      bad('IsDotParts', 'min'),
+    );
+  });
+
+  test('[rule-t245] IsKafkaTopic takes two parts and a version from v2, never a dead letter topic', () => {
+    testMatch.same(
+      passing(IsKafkaTopic(), [
+        'orders.order-created',
+        'orders.order-created.v2',
+        'orders.order-created.v12',
+        'orders.order-created.v1',
+        'orders.order-created.v0',
+        'orders.order-created.dlq',
+        'orders.dlq',
+        'orders',
+        'orders.order_created',
+        'OrderCreated',
+        'orders.order-created.extra',
+        `orders.${'a'.repeat(243)}`,
+        `orders.${'a'.repeat(242)}`,
+      ]),
+      [
+        'orders.order-created',
+        'orders.order-created.v2',
+        'orders.order-created.v12',
+        `orders.${'a'.repeat(242)}`,
+      ],
+    );
+    assert.equal(run(IsKafkaTopic(), 'x'), 'Must be a Kafka topic');
+  });
+
+  test('[rule-t246] IsConsumerGroup takes two parts; the three of a broadcast consumer fail', () => {
+    testMatch.same(
+      passing(IsConsumerGroup(), [
+        'billing-service.invoice-generator',
+        'i18n-service.clear-local-cache.i18n-service-7d9f-x2k',
+        'billing-service',
+        'billing_service.x',
+      ]),
+      ['billing-service.invoice-generator'],
+    );
+    assert.equal(run(IsConsumerGroup(), 'x'), 'Must be a consumer group');
+  });
+
+  test('[rule-t247] IsI18nKey takes three or more parts; IsRedisKey three or more with a free last one', () => {
+    testMatch.same(
+      passing(IsI18nKey(), [
+        'sales-ui.order.status',
+        'sm.common-ng.list.empty',
+        'sales-ui.order',
+        'a.B.c',
+      ]),
+      ['sales-ui.order.status', 'sm.common-ng.list.empty'],
+    );
+    testMatch.same(
+      passing(IsRedisKey(), [
+        'user-service:session:42',
+        'user-service:session:3f2a9C_x.y',
+        'user-service:org:acme:member:9',
+        'user-service:org:7:member:9',
+        'user-service:session',
+        'user-service:session:',
+        'user-service:session:4 2',
+        'User-Service:session:42',
+        'user-service::42',
+      ]),
+      [
+        'user-service:session:42',
+        'user-service:session:3f2a9C_x.y',
+        'user-service:org:acme:member:9',
+      ],
+    );
+    assert.equal(run(IsRedisKey(), 'x'), 'Must be a Redis key');
+  });
+
+  test('[rule-t248] IsMetricName takes snake_case words and checks the suffix of its kind', () => {
+    const names = [
+      'orders_created_total',
+      'http_request_duration_seconds',
+      'request_duration_bucket',
+      'queue_size',
+      'up',
+      'Orders_total',
+      'orders-created_total',
+      'orders__total',
+      'orders_total_',
+    ];
+    testMatch.same(passing(IsMetricName(), names), [
+      'orders_created_total',
+      'http_request_duration_seconds',
+      'request_duration_bucket',
+      'queue_size',
+    ]);
+    testMatch.same(passing(IsMetricName({ kind: 'counter' }), names), ['orders_created_total']);
+    testMatch.same(passing(IsMetricName({ kind: 'gauge' }), names), [
+      'http_request_duration_seconds',
+      'request_duration_bucket',
+      'queue_size',
+    ]);
+    testMatch.same(passing(IsMetricName({ kind: 'histogram' }), names), [
+      'http_request_duration_seconds',
+      'queue_size',
+    ]);
+    assert.equal(run(IsMetricName(), 'x'), 'Must be a metric name');
+    testMatch.same(
+      wrongOption(() => IsMetricName({ kind: 'meter' as 'counter' })),
+      bad('IsMetricName', 'kind'),
+    );
+  });
+
+  test('[rule-t249] IsFqn agrees with isValidFqn of the core', () => {
+    const values = [
+      'velo.sales.Order',
+      'leyyo.rule.IsFqn',
+      'Order',
+      'a-b.$c_1',
+      '1a.b',
+      'a..b',
+      'a.',
+      '-a',
+      'a b',
+    ];
+    testMatch.same(
+      passing(IsFqn(), [...values, 5]),
+      values.filter((v) => isValidFqn(v)),
+    );
+    testMatch.same(passing(IsFqn(), values), [
+      'velo.sales.Order',
+      'leyyo.rule.IsFqn',
+      'Order',
+      'a-b.$c_1',
+    ]);
+    assert.equal(run(IsFqn(), 'a..b'), 'Must be a fully qualified name');
+  });
+
+  test('[rule-t250] the patterns of the names agree with their validators', () => {
+    const texts = [
+      'orders',
+      'orders.order-created',
+      'orders.order-created.v2',
+      'orders.order-created.v1',
+      'orders.dlq',
+      'sales-ui.order.status',
+      'a..b',
+      'Orders.x',
+      'user-service:session:42',
+      'user-service:session:4 2',
+      'user-service:session',
+      'orders_created_total',
+      'request_duration_bucket',
+      'queue_size',
+      'up',
+    ];
+    const rules: FieldDecorator[] = [
+      IsDotParts(),
+      IsDotParts({ min: 2, max: 3 }),
+      IsKafkaTopic(),
+      IsConsumerGroup(),
+      IsI18nKey(),
+      IsRedisKey(),
+      IsMetricName(),
+      IsMetricName({ kind: 'counter' }),
+      IsMetricName({ kind: 'gauge' }),
+      IsMetricName({ kind: 'summary' }),
+    ];
+    const disagree = rules.flatMap((rule, index) => {
+      const schema = part(rule, 'leyyo.core.PlainText');
+      return texts
+        .filter((t) => patternMatches(schema, t) !== (run(rule, t) === undefined))
+        .map((t) => `${String(index)}: ${t}`);
+    });
+    testMatch.same(disagree, []);
+    testMatch.like(part(IsKafkaTopic(), 'leyyo.core.PlainText'), { maxLength: 249 });
+    assert.equal(part(IsFqn(), 'leyyo.core.PlainText'), undefined);
   });
 });
 
@@ -394,6 +618,7 @@ describe('texts', () => {
     const literals: [string, readonly string[]][] = [
       ['leyyo.rule.HashAlgorithm', rules.HashAlgorithmItems],
       ['leyyo.rule.HashEncoding', rules.HashEncodingItems],
+      ['leyyo.rule.MetricKind', rules.MetricKindItems],
     ];
     for (const [fqn, items] of literals) {
       assert.equal(resolveType(fqn).name, fqn, fqn);
@@ -458,6 +683,18 @@ describe('samples', () => {
       [IsDecimal({ maxDecimals: 1 }), 'leyyo.core.PlainText'],
       [IsByteLength({ min: 10 }), 'leyyo.core.PlainText'],
       [IsByteLength({ max: 4 }), 'leyyo.core.PlainText'],
+      [IsDotParts(), 'leyyo.core.PlainText'],
+      [IsDotParts({ min: 3 }), 'leyyo.core.PlainText'],
+      [IsDotParts({ max: 1 }), 'leyyo.core.PlainText'],
+      [IsKafkaTopic(), 'leyyo.core.PlainText'],
+      [IsConsumerGroup(), 'leyyo.core.PlainText'],
+      [IsI18nKey(), 'leyyo.core.PlainText'],
+      [IsRedisKey(), 'leyyo.core.PlainText'],
+      [IsMetricName(), 'leyyo.core.PlainText'],
+      [IsMetricName({ kind: 'counter' }), 'leyyo.core.PlainText'],
+      [IsMetricName({ kind: 'gauge' }), 'leyyo.core.PlainText'],
+      [IsMetricName({ kind: 'histogram' }), 'leyyo.core.PlainText'],
+      [IsFqn(), 'leyyo.core.PlainText'],
     ];
     // Each case by its index: one without samples, or with samples that fail.
     const wrong = cases.flatMap(([rule, type], index) => {

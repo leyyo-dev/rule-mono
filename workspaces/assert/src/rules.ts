@@ -83,28 +83,35 @@ import {
   IsBase64,
   IsBic,
   IsByteLength,
+  IsConsumerGroup,
   IsCountry,
   IsCurrency,
   IsDataUri,
   IsDecimal,
   IsDigits,
+  IsDotParts,
   IsFqdn,
+  IsFqn,
   IsHash,
   IsHexColor,
   IsHexadecimal,
+  IsI18nKey,
   IsImei,
   IsIsrc,
   IsIssn,
+  IsKafkaTopic,
   IsLatLong,
   IsLatitude,
   IsLocale,
   IsLongitude,
   IsLowercase,
   IsMacAddress,
+  IsMetricName,
   IsMimeType,
   IsMongoId,
   IsMultibyte,
   IsPassportNumber,
+  IsRedisKey,
   IsRgbColor,
   IsSemVer,
   IsUppercase,
@@ -626,6 +633,41 @@ export abstract class AssertRules {
   /** `IsSemVer` of `@leyyo/rule-format`. */
   semVer(...args: Parameters<typeof IsSemVer>): this {
     return this.rule(IsSemVer(...args));
+  }
+
+  /** `IsDotParts` of `@leyyo/rule-format`. */
+  dotParts(...args: Parameters<typeof IsDotParts>): this {
+    return this.rule(IsDotParts(...args));
+  }
+
+  /** `IsKafkaTopic` of `@leyyo/rule-format`. */
+  kafkaTopic(...args: Parameters<typeof IsKafkaTopic>): this {
+    return this.rule(IsKafkaTopic(...args));
+  }
+
+  /** `IsConsumerGroup` of `@leyyo/rule-format`. */
+  consumerGroup(...args: Parameters<typeof IsConsumerGroup>): this {
+    return this.rule(IsConsumerGroup(...args));
+  }
+
+  /** `IsI18nKey` of `@leyyo/rule-format`. */
+  i18nKey(...args: Parameters<typeof IsI18nKey>): this {
+    return this.rule(IsI18nKey(...args));
+  }
+
+  /** `IsRedisKey` of `@leyyo/rule-format`. */
+  redisKey(...args: Parameters<typeof IsRedisKey>): this {
+    return this.rule(IsRedisKey(...args));
+  }
+
+  /** `IsMetricName` of `@leyyo/rule-format`. */
+  metricName(...args: Parameters<typeof IsMetricName>): this {
+    return this.rule(IsMetricName(...args));
+  }
+
+  /** `IsFqn` of `@leyyo/rule-format`. */
+  fqn(...args: Parameters<typeof IsFqn>): this {
+    return this.rule(IsFqn(...args));
   }
 
   /** `IsAlpha` of `@leyyo/rule-format`. */

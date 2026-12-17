@@ -3,6 +3,8 @@
 import { defineLiteral } from '@leyyo/core';
 import { HashAlgorithmItems } from '@leyyo/rule-types';
 import { HashEncodingItems } from '@leyyo/rule-types';
+import { MetricKindItems } from '@leyyo/rule-types';
 
 defineLiteral(HashAlgorithmItems, 'leyyo.rule.HashAlgorithm');
 defineLiteral(HashEncodingItems, 'leyyo.rule.HashEncoding');
+defineLiteral(MetricKindItems, 'leyyo.rule.MetricKind');

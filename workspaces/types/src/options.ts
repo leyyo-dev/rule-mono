@@ -3,6 +3,7 @@
 import type { FieldCompareOp } from './field-compare-op.ts';
 import type { HashAlgorithm } from './hash-algorithm.ts';
 import type { HashEncoding } from './hash-encoding.ts';
+import type { MetricKind } from './metric-kind.ts';
 
 // @leyyo/rule-format
 
@@ -120,6 +121,24 @@ export interface DecimalOptions {
 export interface ByteLengthOptions {
   readonly min?: number;
   readonly max?: number;
+}
+
+/** Options of `@IsDotParts`: how many parts; any number from 1 by default. */
+export interface DotPartsOptions {
+  /** At least this many parts, 1 or more. */
+  readonly min?: number;
+  /** At most this many parts, not below `min`. */
+  readonly max?: number;
+}
+
+/** Options of `@IsMetricName`. */
+export interface MetricNameOptions {
+  /**
+   * The kind of the metric: a `counter` ends with `_total`, the others never do; a `histogram` or
+   * a `summary` never ends with `_bucket`, `_count` or `_sum`, the series its client adds. Any kind
+   * by default.
+   */
+  readonly kind?: MetricKind;
 }
 
 // @leyyo/rule-pipe

@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/rule-assert",
-  "version": "2.0.16",
+  "version": "2.0.17",
   "description": "Chained asserts for the Leyyo platform on the types of @leyyo/core and the validators of leyyo/rule-mono: the same errors as DTO validation",
   "keywords": [
     "leyyo",

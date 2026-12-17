@@ -93,6 +93,23 @@ class SearchQuery {
 - In API documents (`@leyyo/doc`) `Default` gives the `default` of the input and `ToJsonString`
   makes the answer a JSON text; the other pipes correct values and give nothing.
 
+### Pipes that change their own result
+
+Most pipes give the same value when they run again (`Trim`, `Lowercase`, `Round`, `Unique`, ...).
+These do not, and change their own result once more at every run:
+
+| Pipe                          | Again                                                |
+| ----------------------------- | ---------------------------------------------------- |
+| `Multiply`, `Divide`          | `@Divide(100)` turns 1250 into 12.5, then into 0.125 |
+| `Substring`, `Extract`        | `Substring({ start: 1 })` drops one more character   |
+| `Escape`, `Unescape` (format) | `&amp;` becomes `&amp;amp;`                          |
+
+leyyo/core runs the pipes of a field once per `parseInput`, so they are safe on the fields of a
+DTO or a record. Keep them off the fields of a DTO that stands in a union (`A | B` of
+`@Field`): the parse may try the DTO for more than one member of the union, and every try runs its
+pipes again. Put such a conversion on a field outside the union, or in the handler. There is no
+`idempotent` flag of a pipe.
+
 ## Coming from `@leyyo/pipe-mfu`
 
 - `type/*` (`ToInteger`, `ToDate`, ...) are gone: the field's type casts.

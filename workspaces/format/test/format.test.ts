@@ -57,6 +57,29 @@ import {
   IsCuid2,
   IsDecimalNumber,
   IsFileName,
+  IsBase64Url,
+  IsCardExpiry,
+  IsEan13,
+  IsEmoji,
+  IsFolder,
+  IsGtin,
+  IsHostname,
+  IsHttpHeaderName,
+  IsIpCidr,
+  IsIsbn,
+  IsIsin,
+  IsJsonText,
+  IsJwt,
+  IsKsuid,
+  IsLanguage,
+  IsLei,
+  IsLocaleDate,
+  IsPostalCode,
+  IsSubdivision,
+  IsUpc,
+  IsUtf8,
+  IsVatNumber,
+  IsXid,
   IsIsoDuration,
   IsMoney,
   IsNanoId,
@@ -755,6 +778,458 @@ describe('basics, safety, time and identifiers', () => {
   });
 });
 
+describe('network, commerce and i18n formats, and the formats left out', () => {
+  /** Base64URL of the JSON of a value, as a part of a JWT. */
+  const jwtPart = (value: object): string =>
+    Buffer.from(JSON.stringify(value)).toString('base64url');
+
+  test('[rule-t264] IsIpCidr takes a block of one or both versions; IsHostname a name of RFC 1123 (rule-2)', () => {
+    const blocks = [
+      '10.0.0.0/8',
+      '192.0.2.7/32',
+      '0.0.0.0/0',
+      '2001:db8::/32',
+      '::/0',
+      '10.0.0.0',
+      '10.0.0.0/33',
+      '010.0.0.0/8',
+      '2001:db8::/129',
+      '10.0.0.0/8 ',
+    ];
+    testMatch.same(passing(IsIpCidr(), blocks), [
+      '10.0.0.0/8',
+      '192.0.2.7/32',
+      '0.0.0.0/0',
+      '2001:db8::/32',
+      '::/0',
+    ]);
+    testMatch.same(passing(IsIpCidr({ version: 4 }), blocks), [
+      '10.0.0.0/8',
+      '192.0.2.7/32',
+      '0.0.0.0/0',
+    ]);
+    testMatch.same(passing(IsIpCidr({ version: 6 }), blocks), ['2001:db8::/32', '::/0']);
+    assert.equal(run(IsIpCidr(), 42), 'Must be a block of IP addresses in CIDR notation');
+    testMatch.same(
+      passing(IsHostname(), [
+        'api.example.com',
+        'localhost',
+        'db-1',
+        'example.com.',
+        '192.0.2.1',
+        'a_b.example.com',
+        '-a.example.com',
+        'a..b',
+        'exa mple.com',
+        `${'a'.repeat(64)}.com`,
+        '',
+      ]),
+      ['api.example.com', 'localhost', 'db-1', 'example.com.', '192.0.2.1'],
+    );
+  });
+
+  test('[rule-t265] IsJwt takes three Base64URL parts whose first is a header with an alg (rule-2)', () => {
+    const header = jwtPart({ alg: 'HS256', typ: 'JWT' });
+    const payload = jwtPart({ sub: 'user-1' });
+    testMatch.same(
+      passing(IsJwt(), [
+        `${header}.${payload}.c2lnbmF0dXJl`,
+        `${jwtPart({ alg: 'none' })}.${payload}.`,
+        `${header}.${payload}`,
+        `${jwtPart({ typ: 'JWT' })}.${payload}.c2lnbmF0dXJl`,
+        `${jwtPart({ alg: 'HS256', typ: 'JWE' })}.${payload}.c2lnbmF0dXJl`,
+        'a.b.c',
+        `${header}.${payload}.c2ln+bmF0`,
+        42,
+      ]),
+      [`${header}.${payload}.c2lnbmF0dXJl`, `${jwtPart({ alg: 'none' })}.${payload}.`],
+    );
+    assert.equal(run(IsJwt(), 'a.b.c'), 'Must be a JSON Web Token');
+  });
+
+  test('[rule-t266] IsBase64Url, IsJsonText and IsHttpHeaderName (rule-10)', () => {
+    testMatch.same(
+      passing(IsBase64Url(), ['aGVsbG8gd29ybGQ', 'a-_b', '', 'aGk=', 'a+/b', 'a', 'a b']),
+      ['aGVsbG8gd29ybGQ', 'a-_b', ''],
+    );
+    testMatch.same(
+      passing(IsJsonText(), [
+        '{"a":1}',
+        '[1,2]',
+        '"x"',
+        '12.5',
+        'null',
+        'true',
+        ' {"a":[]} ',
+        '{a:1}',
+        "{'a':1}",
+        '[1,]',
+        'undefined',
+        '',
+        { a: 1 },
+      ]),
+      ['{"a":1}', '[1,2]', '"x"', '12.5', 'null', 'true', ' {"a":[]} '],
+    );
+    // The field keeps the text: the rule never parses it for the caller.
+    assert.equal(parse(IsJsonText(), '{"a":1}'), '{"a":1}');
+    testMatch.same(
+      passing(IsHttpHeaderName(), [
+        'Content-Type',
+        'request-id',
+        'X_Custom.1',
+        "!#$%&'*+-.^_`|~",
+        'Content Type',
+        'Content-Type:',
+        'Başlık',
+        'a(b)',
+        '',
+      ]),
+      ['Content-Type', 'request-id', 'X_Custom.1', "!#$%&'*+-.^_`|~"],
+    );
+  });
+
+  test('[rule-t267] IsXid, IsKsuid and IsEmoji (rule-2)', () => {
+    testMatch.same(
+      passing(IsXid(), [
+        '9m4e2mr0ui3e8a215n4g',
+        '9M4E2MR0UI3E8A215N4G',
+        '9m4e2mr0ui3e8a215n4',
+        '9m4e2mr0ui3e8a215n4w',
+        '9m4e2mr0ui3e8a215n4gg',
+      ]),
+      ['9m4e2mr0ui3e8a215n4g', '9M4E2MR0UI3E8A215N4G'],
+    );
+    testMatch.same(
+      passing(IsKsuid(), [
+        '0ujtsYcgvSTl8PAuAdqWYSMnLOv',
+        '0ujtsYcgvSTl8PAuAdqWYSMnLO',
+        '0ujtsYcgvSTl8PAuAdqWYSMnLO-',
+      ]),
+      ['0ujtsYcgvSTl8PAuAdqWYSMnLOv'],
+    );
+    testMatch.same(
+      passing(IsEmoji(), ['👍', '👍🏽', '🇹🇷', '👨‍👩‍👧', '🎉🎉', 'a', '👍 ', '👍a', '1', '#', '']),
+      ['👍', '👍🏽', '🇹🇷', '👨‍👩‍👧', '🎉🎉'],
+    );
+  });
+
+  test('[rule-t268] IsGtin, IsEan13 and IsUpc check the length and the check digit; IsIsbn and IsIsin theirs (rule-10)', () => {
+    const numbers = [
+      '95212340',
+      '095212345674',
+      '9521234567899',
+      '19521234567896',
+      '9521234567890',
+      '952123456789',
+      '95212345678',
+      '9521 234567899',
+      9521234567899,
+    ];
+    testMatch.same(passing(IsGtin(), numbers), [
+      '95212340',
+      '095212345674',
+      '9521234567899',
+      '19521234567896',
+    ]);
+    testMatch.same(passing(IsGtin({ length: 14 }), numbers), ['19521234567896']);
+    testMatch.same(passing(IsEan13(), numbers), ['9521234567899']);
+    testMatch.same(passing(IsUpc(), numbers), ['095212345674']);
+    // The check digits agree with GS1's own examples: an EAN-13, an EAN-8 and a UPC-A.
+    testMatch.same(passing(IsGtin(), ['4006381333931', '73513537', '036000291452']), [
+      '4006381333931',
+      '73513537',
+      '036000291452',
+    ]);
+    const books = [
+      '978-3-16-148410-0',
+      '9783161484100',
+      '0-306-40615-2',
+      '030640615X',
+      '978-3-16-148410-1',
+    ];
+    testMatch.same(passing(IsIsbn(), books), [
+      '978-3-16-148410-0',
+      '9783161484100',
+      '0-306-40615-2',
+    ]);
+    testMatch.same(passing(IsIsbn({ version: 10 }), books), ['0-306-40615-2']);
+    testMatch.same(passing(IsIsbn({ version: 13 }), books), ['978-3-16-148410-0', '9783161484100']);
+    const [isin = ''] = checkedSamples(IsIsin(), 'leyyo.core.PlainText').values as string[];
+    assert.match(isin, /^ZZ0{8}1[0-9]$/);
+    const wrongDigit = `${isin.slice(0, -1)}${String((Number(isin.at(-1)) + 1) % 10)}`;
+    testMatch.same(passing(IsIsin(), [isin, wrongDigit, isin.toLowerCase(), isin.slice(1)]), [
+      isin,
+    ]);
+  });
+
+  test('[rule-t269] IsLei checks its two digits by MOD 97-10; IsVatNumber the form of its country (rule-10)', () => {
+    const [lei = ''] = checkedSamples(IsLei(), 'leyyo.core.PlainText').values as string[];
+    assert.match(lei, /^TEST00EXAMPLE00000[0-9]{2}$/);
+    const swapped = `${lei.slice(0, 4)}${lei.charAt(5)}${lei.charAt(4)}${lei.slice(6)}`;
+    testMatch.same(
+      passing(IsLei(), [
+        lei,
+        `${lei.slice(0, -1)}${String((Number(lei.at(-1)) + 1) % 10)}`,
+        swapped === lei ? '' : swapped,
+        lei.toLowerCase(),
+        lei.slice(1),
+      ]),
+      [lei],
+    );
+    // The same arithmetic done the long way: letters as 10 to 35, the whole number modulo 97.
+    const digits = Array.from({ length: lei.length }, (_, index) =>
+      String(parseInt(lei.charAt(index), 36)),
+    ).join('');
+    assert.equal(BigInt(digits) % 97n, 1n);
+    // The validator library takes a number without its country code too, never in lower case.
+    const vat = ['DE123456789', 'ATU12345678', 'DE12345678', '123456789', 'de123456789'];
+    testMatch.same(passing(IsVatNumber({ country: 'DE' }), vat), ['DE123456789', '123456789']);
+    testMatch.same(passing(IsVatNumber({ country: 'AT' }), vat), ['ATU12345678']);
+    assert.equal(run(IsVatNumber({ country: 'DE' }), 'x'), 'Must be a VAT number of DE');
+  });
+
+  test('[rule-t270] IsPostalCode takes the form of a country, Turkey too, or of any; IsCardExpiry MM/YY (rule-10)', () => {
+    const codes = ['34000', '81999', '82000', '00100', 'SW1A 1AA', '1012 AB', '3400', 'ABCDEFGH'];
+    testMatch.same(passing(IsPostalCode({ country: 'TR' }), codes), ['34000', '81999']);
+    testMatch.same(passing(IsPostalCode({ country: 'GB' }), codes), ['SW1A 1AA']);
+    testMatch.same(passing(IsPostalCode({ country: 'NL' }), codes), ['1012 AB']);
+    testMatch.same(passing(IsPostalCode(), codes), [
+      '34000',
+      '81999',
+      '82000',
+      '00100',
+      'SW1A 1AA',
+      '1012 AB',
+      '3400',
+    ]);
+    assert.equal(run(IsPostalCode({ country: 'TR' }), 34000), 'Must be a postal code');
+    testMatch.same(
+      passing(IsCardExpiry(), ['08/29', '12/00', '00/29', '13/29', '8/29', '08/2029', '08-29']),
+      ['08/29', '12/00'],
+    );
+  });
+
+  test('[rule-t271] IsLanguage takes assigned ISO 639-1 codes; IsSubdivision a code under an assigned country (rule-10)', () => {
+    testMatch.same(passing(IsLanguage(), ['tr', 'en', 'TR', 'xx', 'tur', 'tr-TR']), ['tr', 'en']);
+    testMatch.same(
+      passing(IsSubdivision(), [
+        'TR-34',
+        'US-CA',
+        'GB-ENG',
+        'XX-34',
+        'tr-34',
+        'TR34',
+        'TR-',
+        'TR-1234',
+        'TUR-34',
+      ]),
+      ['TR-34', 'US-CA', 'GB-ENG'],
+    );
+  });
+
+  test('[rule-t272] IsFolder takes absolute and relative folder paths without dot parts (rule-3)', () => {
+    const paths = [
+      '/var/data',
+      '/var/data/',
+      '/',
+      'reports/2026',
+      'reports/',
+      'reports',
+      'Yeni Klasör/2026',
+      '',
+      '//',
+      '/var//data',
+      './reports',
+      '/var/../etc',
+      'reports/..',
+      'C:/data',
+      'reports\\2026',
+      '/var/da\u0000ta',
+    ];
+    testMatch.same(passing(IsFolder(), paths), [
+      '/var/data',
+      '/var/data/',
+      '/',
+      'reports/2026',
+      'reports/',
+      'reports',
+      'Yeni Klasör/2026',
+    ]);
+    testMatch.same(passing(IsFolder({ absolute: true }), paths), ['/var/data', '/var/data/', '/']);
+    testMatch.same(passing(IsFolder({ absolute: false }), paths), [
+      'reports/2026',
+      'reports/',
+      'reports',
+      'Yeni Klasör/2026',
+    ]);
+    assert.equal(run(IsFolder(), 42), 'Must be the path of a folder');
+  });
+
+  test('[rule-t273] IsUtf8 takes well-formed bytes and texts without a lone surrogate (rule-3)', () => {
+    const bytes = new TextEncoder().encode('İstanbul 👍');
+    assert.equal(run(IsUtf8(), bytes), undefined);
+    assert.equal(run(IsUtf8(), Buffer.from('naïve', 'utf8')), undefined);
+    assert.equal(run(IsUtf8(), bytes.buffer), undefined);
+    assert.equal(run(IsUtf8(), new Uint8Array()), undefined);
+    // A start byte without its continuation, a continuation alone, an overlong form and a
+    // surrogate written as bytes.
+    for (const wrong of [[0xc3], [0x80], [0xc0, 0xaf], [0xed, 0xa0, 0x80], [0xff]]) {
+      assert.equal(run(IsUtf8(), Uint8Array.from(wrong)), 'Must be well-formed UTF-8');
+    }
+    // Latin-1 bytes are no UTF-8.
+    assert.equal(run(IsUtf8(), Buffer.from('naïve', 'latin1')), 'Must be well-formed UTF-8');
+    testMatch.same(
+      passing(IsUtf8(), ['İstanbul 👍', '', '\ud83d\udc4d', '\ud800', 'a\udc4d', 42]),
+      ['İstanbul 👍', '', '\ud83d\udc4d'],
+    );
+  });
+
+  test('[rule-t274] IsLocaleDate takes a date of the calendar in the order and width of its format (rule-3)', () => {
+    const dates = [
+      '31.12.2026',
+      '29.02.2024',
+      '29.02.2026',
+      '31.04.2026',
+      '12.31.2026',
+      '1.2.2026',
+      '31/12/2026',
+      '31.12.26',
+      '2026-12-31',
+    ];
+    testMatch.same(passing(IsLocaleDate({ format: 'DD.MM.YYYY' }), dates), [
+      '31.12.2026',
+      '29.02.2024',
+    ]);
+    testMatch.same(passing(IsLocaleDate({ format: 'DD/MM/YYYY' }), dates), ['31/12/2026']);
+    testMatch.same(passing(IsLocaleDate({ format: 'DD.MM.YY' }), dates), ['31.12.26']);
+    testMatch.same(passing(IsLocaleDate({ format: 'YYYY-MM-DD' }), dates), ['2026-12-31']);
+    testMatch.same(
+      passing(IsLocaleDate({ format: 'MM/DD/YYYY' }), ['12/31/2026', '31/12/2026', '02/30/2026']),
+      ['12/31/2026'],
+    );
+    testMatch.same(
+      passing(IsLocaleDate({ format: 'D.M.YYYY' }), ['5.3.2027', '05.03.2027', '15.3.2027']),
+      ['5.3.2027'],
+    );
+    assert.equal(
+      run(IsLocaleDate({ format: 'DD.MM.YYYY' }), '2026-12-31'),
+      'Must be a date as DD.MM.YYYY',
+    );
+    testMatch.same(checkedSamples(IsLocaleDate({ format: 'D.M.YY' }), 'leyyo.core.PlainText'), {
+      values: ['5.3.27'],
+      failing: [],
+    });
+    testMatch.same(
+      checkedSamples(IsLocaleDate({ format: 'MM/DD/YYYY' }), 'leyyo.core.PlainText').values,
+      ['12/31/2026', '03/05/2027'],
+    );
+  });
+
+  test('[rule-t275] the patterns of these formats agree with their validators', () => {
+    const texts = [
+      '10.0.0.0/8',
+      '10.0.0.0/33',
+      '2001:db8::/32',
+      '2001:db8::/129',
+      'api.example.com',
+      'a_b.example.com',
+      'aGVsbG8gd29ybGQ',
+      'aGk=',
+      'Content-Type',
+      'Content Type',
+      '9m4e2mr0ui3e8a215n4g',
+      '0ujtsYcgvSTl8PAuAdqWYSMnLOv',
+      '08/29',
+      '13/29',
+      'tr',
+      'TR',
+    ];
+    const rules: FieldDecorator[] = [
+      IsIpCidr(),
+      IsIpCidr({ version: 4 }),
+      IsIpCidr({ version: 6 }),
+      IsHostname(),
+      IsBase64Url(),
+      IsHttpHeaderName(),
+      IsXid(),
+      IsKsuid(),
+      IsCardExpiry(),
+    ];
+    const disagree = rules.flatMap((rule, index) => {
+      const schema = part(rule, 'leyyo.core.PlainText');
+      const patterns = Array.isArray(schema?.['anyOf'])
+        ? (schema['anyOf'] as Readonly<Record<string, unknown>>[])
+        : [schema];
+      return texts
+        .filter((t) => patterns.some((p) => patternMatches(p, t)) !== (run(rule, t) === undefined))
+        .map((t) => `${String(index)}: ${t}`);
+    });
+    testMatch.same(disagree, []);
+    // A pattern narrows what the check digit or the list decides: it never refuses a value that passes.
+    const narrowed: [FieldDecorator, string[]][] = [
+      [IsGtin(), ['95212340', '095212345674', '9521234567899', '19521234567896']],
+      [IsGtin({ length: 8 }), ['95212340']],
+      [IsEan13(), ['9521234567899']],
+      [IsUpc(), ['095212345674']],
+      [IsIsin(), checkedSamples(IsIsin(), 'leyyo.core.PlainText').values as string[]],
+      [IsLei(), checkedSamples(IsLei(), 'leyyo.core.PlainText').values as string[]],
+      [IsLanguage(), ['tr', 'en']],
+      [IsSubdivision(), ['TR-34', 'GB-ENG']],
+    ];
+    for (const [rule, values] of narrowed) {
+      const schema = part(rule, 'leyyo.core.PlainText');
+      assert.ok(values.length > 0);
+      testMatch.same(
+        values.filter((v) => !patternMatches(schema, v) || run(rule, v) !== undefined),
+        [],
+      );
+    }
+    testMatch.same(part(IsGtin({ length: 8 }), 'leyyo.core.PlainText'), {
+      pattern: '^(?:[0-9]{8})$',
+    });
+    testMatch.same(part(IsJsonText(), 'leyyo.core.PlainText'), {
+      contentMediaType: 'application/json',
+    });
+    assert.equal(part(IsHostname(), 'leyyo.core.PlainText')?.['format'], 'hostname');
+    // Nothing for the forms JSON Schema cannot say.
+    for (const rule of [IsFolder(), IsUtf8(), IsLocaleDate({ format: 'DD.MM.YYYY' })]) {
+      assert.equal(part(rule, 'leyyo.core.PlainText'), undefined);
+    }
+  });
+
+  test('[rule-t276] wrong options of these formats fail where the rule is used', () => {
+    const wrong: [() => FieldDecorator, string, string][] = [
+      [() => IsIpCidr({ version: 5 as 4 }), 'IsIpCidr', 'version'],
+      [() => IsGtin({ length: 10 as 8 }), 'IsGtin', 'length'],
+      [() => IsIsbn({ version: 12 as 10 }), 'IsIsbn', 'version'],
+      [() => IsVatNumber({ country: 'ZZ' }), 'IsVatNumber', 'country'],
+      [() => IsVatNumber({} as { country: string }), 'IsVatNumber', 'country'],
+      [() => IsPostalCode({ country: 'ZZ' }), 'IsPostalCode', 'country'],
+      [() => IsPostalCode({ country: 'any' }), 'IsPostalCode', 'country'],
+      [() => IsFolder({ absolute: 'yes' as unknown as boolean }), 'IsFolder', 'absolute'],
+      [() => IsLocaleDate({ format: 'DD.MM' }), 'IsLocaleDate', 'format'],
+      [() => IsLocaleDate({ format: 'DD.MM/YYYY' }), 'IsLocaleDate', 'format'],
+      [() => IsLocaleDate({ format: 'YYYY.DD.MM' }), 'IsLocaleDate', 'format'],
+      [() => IsLocaleDate({ format: 'dd.mm.yyyy' }), 'IsLocaleDate', 'format'],
+      [() => IsLocaleDate({} as { format: string }), 'IsLocaleDate', 'format'],
+    ];
+    testMatch.same(
+      wrong.map(([make]) => wrongOption(make)),
+      wrong.map(([, rule, option]) => bad(rule, option)),
+    );
+    const fine = [
+      () => IsPostalCode({ country: 'TR' }),
+      () => IsVatNumber({ country: 'EL' }),
+      () => IsLocaleDate({ format: 'YY/M/D' }),
+      () => IsFolder({ absolute: false }),
+    ];
+    testMatch.same(
+      fine.map((make) => wrongOption(make)),
+      fine.map(() => undefined),
+    );
+  });
+});
+
 describe('colors and coordinates', () => {
   test('[rule-t81] IsHexColor and IsRgbColor', () => {
     testMatch.same(passing(IsHexColor(), ['#fff', 'a1b2c3', '#a1b2c3d4', '#ff', 'red']), [
@@ -1043,6 +1518,42 @@ describe('samples', () => {
       [IsNanoId(), 'leyyo.core.PlainText'],
       [IsNanoId({ length: 30 }), 'leyyo.core.PlainText'],
       [IsUrn(), 'leyyo.core.PlainText'],
+      [IsIpCidr(), 'leyyo.core.PlainText'],
+      [IsIpCidr({ version: 4 }), 'leyyo.core.PlainText'],
+      [IsIpCidr({ version: 6 }), 'leyyo.core.PlainText'],
+      [IsHostname(), 'leyyo.core.PlainText'],
+      [IsJwt(), 'leyyo.core.PlainText'],
+      [IsBase64Url(), 'leyyo.core.PlainText'],
+      [IsJsonText(), 'leyyo.core.PlainText'],
+      [IsHttpHeaderName(), 'leyyo.core.PlainText'],
+      [IsXid(), 'leyyo.core.PlainText'],
+      [IsKsuid(), 'leyyo.core.PlainText'],
+      [IsEmoji(), 'leyyo.core.PlainText'],
+      [IsGtin(), 'leyyo.core.PlainText'],
+      [IsGtin({ length: 8 }), 'leyyo.core.PlainText'],
+      [IsGtin({ length: 12 }), 'leyyo.core.PlainText'],
+      [IsGtin({ length: 14 }), 'leyyo.core.PlainText'],
+      [IsEan13(), 'leyyo.core.PlainText'],
+      [IsUpc(), 'leyyo.core.PlainText'],
+      [IsIsbn(), 'leyyo.core.PlainText'],
+      [IsIsbn({ version: 10 }), 'leyyo.core.PlainText'],
+      [IsIsbn({ version: 13 }), 'leyyo.core.PlainText'],
+      [IsIsin(), 'leyyo.core.PlainText'],
+      [IsLei(), 'leyyo.core.PlainText'],
+      [IsVatNumber({ country: 'DE' }), 'leyyo.core.PlainText'],
+      [IsVatNumber({ country: 'TR' }), 'leyyo.core.PlainText'],
+      [IsPostalCode(), 'leyyo.core.PlainText'],
+      [IsPostalCode({ country: 'TR' }), 'leyyo.core.PlainText'],
+      [IsPostalCode({ country: 'GB' }), 'leyyo.core.PlainText'],
+      [IsCardExpiry(), 'leyyo.core.PlainText'],
+      [IsLanguage(), 'leyyo.core.PlainText'],
+      [IsSubdivision(), 'leyyo.core.PlainText'],
+      [IsFolder(), 'leyyo.core.PlainText'],
+      [IsFolder({ absolute: true }), 'leyyo.core.PlainText'],
+      [IsFolder({ absolute: false }), 'leyyo.core.PlainText'],
+      [IsUtf8(), 'leyyo.core.PlainText'],
+      [IsLocaleDate({ format: 'DD.MM.YYYY' }), 'leyyo.core.PlainText'],
+      [IsLocaleDate({ format: 'YY-M-D' }), 'leyyo.core.PlainText'],
     ];
     // Each case by its index: one without samples, or with samples that fail.
     const wrong = cases.flatMap(([rule, type], index) => {
@@ -1131,5 +1642,67 @@ describe('format types', () => {
       () => parseInput<Plan>({ discount: 1, zone: 'Mars/Base' }, Plan),
       ValidationError,
     );
+  });
+
+  test('[rule-t277] the network, commerce, i18n and left-out formats are texts as format types, with their options', () => {
+    const names = [
+      'IsIpCidr',
+      'IsHostname',
+      'IsJwt',
+      'IsBase64Url',
+      'IsJsonText',
+      'IsHttpHeaderName',
+      'IsXid',
+      'IsKsuid',
+      'IsEmoji',
+      'IsGtin',
+      'IsEan13',
+      'IsUpc',
+      'IsIsbn',
+      'IsIsin',
+      'IsLei',
+      'IsVatNumber',
+      'IsPostalCode',
+      'IsCardExpiry',
+      'IsLanguage',
+      'IsSubdivision',
+      'IsFolder',
+      'IsUtf8',
+      'IsLocaleDate',
+    ];
+    testMatch.same(
+      names.filter((name) => formatOf(`leyyo.rule.${name}`)?.primitive !== 'string'),
+      [],
+    );
+    class Shipment {
+      @Field('leyyo.rule.IsEan13')
+      barcode!: string;
+      @Field('leyyo.rule.IsPostalCode')
+      @IsPostalCode({ country: 'TR' })
+      postalCode!: string;
+      @Field('leyyo.rule.IsIpCidr')
+      allowedFrom!: string;
+      @Field('leyyo.rule.IsLanguage')
+      language!: string;
+    }
+    const input = {
+      barcode: '9521234567899',
+      postalCode: '34000',
+      allowedFrom: '192.0.2.0/24',
+      language: 'tr',
+    };
+    const shipment = parseInput<Shipment>(input, Shipment);
+    testMatch.same(
+      [shipment.barcode, shipment.postalCode, shipment.allowedFrom, shipment.language],
+      ['9521234567899', '34000', '192.0.2.0/24', 'tr'],
+    );
+    for (const wrong of [
+      { barcode: '9521234567890' },
+      { postalCode: '82000' },
+      { allowedFrom: '192.0.2.0' },
+      { language: 'TR' },
+    ]) {
+      assert.throws(() => parseInput<Shipment>({ ...input, ...wrong }, Shipment), ValidationError);
+    }
   });
 });

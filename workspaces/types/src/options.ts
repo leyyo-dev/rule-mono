@@ -168,6 +168,56 @@ export interface NanoIdOptions {
   readonly length?: number;
 }
 
+/** Options of `@IsGtin`. */
+export interface GtinOptions {
+  /** The number of digits: `8`, `12`, `13` or `14`; any of them by default. */
+  readonly length?: 8 | 12 | 13 | 14;
+}
+
+/** Options of `@IsIsbn`. */
+export interface IsbnOptions {
+  /** `10` for ISBN-10 or `13` for ISBN-13; both by default. */
+  readonly version?: 10 | 13;
+}
+
+/** Options of `@IsVatNumber`. */
+export interface VatNumberOptions {
+  /**
+   * The country whose VAT numbers are taken, as the two-letter code its numbers start with (`DE`,
+   * `EL` for Greece); one the validator library knows.
+   */
+  readonly country: string;
+}
+
+/** Options of `@IsPostalCode`. */
+export interface PostalCodeOptions {
+  /**
+   * The country whose postal codes are taken, as its two-letter code (`TR`, `GB`); one the rule
+   * knows. Without it a code of any of those countries passes.
+   * @see ISO 3166-1
+   */
+  readonly country?: string;
+}
+
+/** Options of `@IsFolder`. */
+export interface FolderOptions {
+  /**
+   * `true` takes only absolute paths (`/var/data`), `false` only relative ones (`reports/2026`);
+   * both by default.
+   */
+  readonly absolute?: boolean;
+}
+
+/** Options of `@IsLocaleDate`. */
+export interface LocaleDateOptions {
+  /**
+   * The order and width of the parts, joined by one of `.`, `/` and `-`: `DD.MM.YYYY`,
+   * `MM/DD/YYYY`, `YYYY-MM-DD`, `D.M.YY`. `YYYY` or `YY` is the year, `MM` or `M` the month, `DD`
+   * or `D` the day; a part is written as wide as its letters.
+   */
+  readonly format: string;
+}
+
 // @leyyo/rule-pipe
 
 /** Options of `@Unique`. */

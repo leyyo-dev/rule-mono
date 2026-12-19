@@ -113,6 +113,38 @@ version of a package that did not change.
   `IsIsoTime`, `IsIsoDateTime` (UTC; an offset with `{ offset: true }`). leyyo/core already has
   `Email`, `Url`, `Host` and `Port`; they are not repeated here.
 - For the documents, `z.toJSONSchema` can give the `json-schema` named properties of the zod ones.
+- More of zod's formats (rule-2, 2026-12-19), in `@leyyo/rule-format`: `IsIpCidr` (`cidrv4`,
+  `cidrv6`), `IsHostname`, `IsJwt`, `IsBase64Url`, `IsEmoji`; `IsXid` and `IsKsuid` are zod's
+  patterns as own code, like `IsUlid` and `IsCuid2`. `IsMacAddress`, `IsIsoDuration`, `IsNanoId`,
+  `IsUlid`, `IsCuid2`, `IsHash` and `IsHexadecimal` were there already. Left out on purpose:
+  `cuid` (the first version, which its author replaced by CUID2) and `guid` (a UUID without the
+  variant check of `IsUuid`).
+- `IsJwt` adds a check zod lacks: each part is Base64URL (zod's `jwt` reads the header and takes
+  any signature text). It takes no algorithm option: verifying is the work of
+  `@leyyo/security-jwt`, and a field rule that names an algorithm would look like a check of the
+  signature.
+
+### Formats added without a named use (rule-2, rule-3, rule-10; 2026-12-19)
+
+- A format type is one alias of `Format<'F'>` or `Constrained<'F'>`: `leyyo gen` reads the FQN
+  from the alias and the options from where the type is used, so an alias with fixed options
+  (`Gtin<{ length: 13 }>` under the name `Ean13`) would lose them. A named special case is a
+  validator of its own (`IsEan13`, `IsUpc`, `IsBase64Url`), as `IsKafkaTopic` is on `IsDotParts`.
+- Samples of identifiers that name something real (ISIN, LEI, GTIN) are made up with right check
+  digits: ISINs under `ZZ` (a code ISO 3166-1 leaves to its users), GTINs under GS1's prefix for
+  examples (952), LEIs from the text `TEST00EXAMPLE`.
+- `IsPostalCode` knows the countries of the validator library and, in `OWN_POSTAL_CODES` of
+  `commerce.ts`, those it lacks (Turkey so far); a country the library gets later is removed
+  there.
+- `IsCardExpiry` checks the form only: a rule that compares with today would refuse a stored
+  value later, and the day a card is charged is what matters.
+- `IsFolder` is POSIX only (`/`-separated, no drive letters), as `IsSafePath` is: the services
+  run on Linux, and a Windows path in a DTO is a mistake to catch.
+- `IsUtf8` has the primitive `string` (the format type `Utf8` is a text) and also takes bytes as
+  a decorator on a field of bytes.
+- `IsLocaleDate` is on `isDate` of the validator library in strict mode: three numeric parts,
+  one delimiter. Month names, weekdays and times are not taken; a use that needs them gets a rule
+  of its own on a date library, not more syntax here.
 
 ### Asserts
 

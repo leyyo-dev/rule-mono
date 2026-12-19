@@ -71,6 +71,12 @@ export interface CreateOrderDto {
   `PasswordClass`), `Otp<{ length }>`; `IsoDuration`, `YearMonth`, `CronExpression`; `Ulid`,
   `Cuid2`, `NanoId<{ length }>`, `Urn`. `TimeZone` names `leyyo.core.TimeZone` of `@leyyo/core`,
   `Slug` names `leyyo.text.IsSlug` of `@leyyo/text-slug`.
+- The network, commerce and i18n formats only constrain, with their validators in
+  `@leyyo/rule-format`: `IpCidr<{ version }>`, `Hostname`, `Jwt`, `Base64Url`, `JsonText`,
+  `HttpHeaderName`, `Xid`, `Ksuid`, `Emoji`; `Gtin<{ length }>`, `Ean13`, `Upc`,
+  `Isbn<{ version }>`, `Isin`, `Lei`, `VatNumber<{ country }>` (the country is required),
+  `PostalCode<{ country }>`, `CardExpiry`; `LanguageCode`, `Subdivision`. So do
+  `Folder<{ absolute }>`, `Utf8` and `LocaleDate<{ format }>` (the format is required).
 - Formats of validators defined outside the core and leyyo/rule-mono live here too, so an
   interface reaches them without their package: `Cased` (`leyyo.text.IsCase`) and
   `IdempotencyKey` (`leyyo.caller.IdempotencyKey`, the key field of a queue job or a broker

@@ -69,15 +69,17 @@ class ReleaseDto {
 
 | Group       | Validators                                                                                                                           |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| codes       | `IsLocale`, `IsCountry`, `IsCurrency`                                                                                                |
+| codes       | `IsLocale`, `IsCountry`, `IsCurrency`, `IsLanguage`, `IsSubdivision`                                                                 |
 | characters  | `IsAlpha`, `IsAlphanumeric`, `IsAscii`, `IsMultibyte`, `IsLowercase`, `IsUppercase`, `IsDigits`, `IsDecimal`, `IsByteLength`         |
-| encodings   | `IsBase32`, `IsBase58`, `IsBase64`, `IsHexadecimal`, `IsDataUri`                                                                     |
+| encodings   | `IsBase32`, `IsBase58`, `IsBase64`, `IsBase64Url`, `IsHexadecimal`, `IsDataUri`, `IsUtf8`, `IsJsonText`, `IsEmoji`                   |
 | identifiers | `IsHash`, `IsMongoId`, `IsSemVer`, `IsMimeType`, `IsIsrc`, `IsIssn`, `IsImei`, `IsBic`, `IsPassportNumber`, `IsFqdn`, `IsMacAddress` |
 | names       | `IsDotParts`, `IsKafkaTopic`, `IsConsumerGroup`, `IsI18nKey`, `IsRedisKey`, `IsMetricName`, `IsFqn`                                  |
 | numbers     | `IsNatural`, `IsDecimalNumber`, `IsPercent`, `IsMoney`                                                                               |
-| safety      | `IsSafePath`, `IsFileName`, `IsPassword`, `IsOtp`                                                                                    |
-| time        | `IsIsoDuration`, `IsYearMonth`, `IsUnixTimestamp`, `IsCronExpression`                                                                |
-| generated   | `IsUlid`, `IsCuid2`, `IsNanoId`, `IsUrn`                                                                                             |
+| safety      | `IsSafePath`, `IsFileName`, `IsFolder`, `IsPassword`, `IsOtp`                                                                        |
+| time        | `IsIsoDuration`, `IsYearMonth`, `IsUnixTimestamp`, `IsCronExpression`, `IsLocaleDate`                                                |
+| generated   | `IsUlid`, `IsCuid2`, `IsNanoId`, `IsXid`, `IsKsuid`, `IsUrn`                                                                         |
+| network     | `IsIpCidr`, `IsHostname`, `IsJwt`, `IsHttpHeaderName`                                                                                |
+| commerce    | `IsGtin`, `IsEan13`, `IsUpc`, `IsIsbn`, `IsIsin`, `IsLei`, `IsVatNumber`, `IsPostalCode`, `IsCardExpiry`                             |
 | colors      | `IsHexColor`, `IsRgbColor`                                                                                                           |
 | coordinates | `IsLatLong`, `IsLatitude`, `IsLongitude`                                                                                             |
 | pipes       | `Escape`, `Unescape`, `StripLow`                                                                                                     |
@@ -139,6 +141,55 @@ class ReleaseDto {
   `IsCuid2` (as `isCuid` of `@paralleldrive/cuid2` takes it), `IsNanoId({ length })` (21
   characters of the default alphabet by default), `IsUrn` (RFC 8141, with its r-, q- and
   f-components; the namespace is not looked up).
+- The network (`IpCidr`, `Hostname`, `Jwt`, `Base64Url`, `JsonText`, `HttpHeaderName` of
+  `@leyyo/rule-types`):
+  - `IsIpCidr({ version })`: an address and the length of its prefix (`10.0.0.0/8`,
+    `2001:db8::/32`), of IPv4, IPv6 or both, on zod. The address need not be the first of its
+    block. An address alone is `IsIp` of `@leyyo/rule-validator`.
+  - `IsHostname`: a host name of RFC 1123 (`api.example.com`, `localhost`, `db-1`), on zod: no
+    top-level domain is asked for (`IsFqdn` does), no underscores. The text of an IPv4 address
+    passes, as its labels are digits.
+  - `IsJwt`: the compact form of a JSON Web Token: three Base64URL parts, the first a header with
+    an `alg`, on zod. Its form only: nothing is verified (`@leyyo/security-jwt` does). Mark the
+    field `@Secret()`.
+  - `IsBase64Url`: the same check as `IsBase64({ urlSafe: true })`, under a name of its own, so
+    `Base64Url` is a format type.
+  - `IsJsonText`: a text `JSON.parse` reads (an object, an array, or a single value such as
+    `"x"`, `12` or `null`). The field keeps the text.
+  - `IsHttpHeaderName`: a token of RFC 9110 (`Content-Type`), either case.
+  - `IsXid` and `IsKsuid` take the forms zod's `xid` and `ksuid` take; `IsEmoji` a text of emoji
+    only (zod's `emoji`: skin tones, flags, keycaps and joined families pass; a digit alone does
+    not). zod's `cuid` (the first version, replaced by CUID2) and `guid` (a UUID of any variant)
+    have no rule.
+- Commerce (`Gtin`, `Ean13`, `Upc`, `Isbn`, `Isin`, `Lei`, `VatNumber`, `PostalCode`, `CardExpiry`):
+  - `IsGtin({ length })`: 8, 12, 13 or 14 digits with GS1's check digit; `IsEan13` and `IsUpc`
+    (UPC-A, 12 digits) are the two common lengths as formats of their own. Own code: the
+    validator library's `isEAN` takes no 12 digits.
+  - `IsIsbn({ version })`: ISBN-10 or ISBN-13 with its check digit, with or without dashes.
+  - `IsIsin`: two letters, nine letters or digits and a check digit, upper case.
+  - `IsLei`: 18 letters and digits and two check digits (MOD 97-10 of ISO 7064), own code.
+  - `IsVatNumber({ country })`: the form of one country, by the code its numbers start with (`EL`
+    for Greece), as the validator library knows it; most countries' numbers pass without the code
+    too. The country is required: a wrong one fails where the rule is used.
+  - `IsPostalCode({ country })`: the form of one country, or of any without the option. The
+    countries are the validator library's and Turkey (five digits, the province `01` to `81`
+    first), which the library lacks.
+  - `IsCardExpiry`: `MM/YY`, its form only; whether it has passed is checked when the card is
+    charged. A card's security code (CVV) has no rule on purpose: it is never stored.
+- `IsLanguage` takes an assigned ISO 639-1 code in lower case (`tr`); `IsSubdivision` an ISO
+  3166-2 code (`TR-34`, `US-CA`) under an assigned country, in upper case. The subdivision itself
+  is not looked up.
+- The formats the old `@leyyo/type-format` had and this package had left out:
+  - `IsFolder({ absolute })`: the path of a folder as POSIX writes it, absolute (`/var/data`) or
+    relative (`reports/2026`), with an optional `/` at its end; `absolute: true` or `false`
+    takes only one kind. No `.` or `..` part, no `\`, no drive letter. Own code, no library. A path
+    a caller gives to be joined to a folder is `IsSafePath`.
+  - `IsUtf8`: well-formed UTF-8: bytes (`Buffer`, `Uint8Array`, `ArrayBuffer`) that decode
+    without an error, or a text without a lone surrogate (which JSON can carry and UTF-8 cannot).
+  - `IsLocaleDate({ format })`: a date of the calendar in the order and width of `format`
+    (`DD.MM.YYYY`, `MM/DD/YYYY`, `YYYY-MM-DD`, `D.M.YY`): day, month and year in one of the three
+    common orders, joined by one of `.`, `/` and `-`. `29.02.2026` fails. The format is required.
+    Between services a date is `IsIsoDate` of `@leyyo/rule-validator`.
 - `IsImei` and `IsPassportNumber` check personal data: mark such fields `@Pii`.
 - `Escape` and `Unescape` are not idempotent (`&amp;` becomes `&amp;amp;`); a field is escaped
   once. They run before the validators.
@@ -163,4 +214,6 @@ class ReleaseDto {
 - Left out: `Email`, `Url`, `Port`, `Host` (in `@leyyo/core`); `Ip`, `Iban`, `CreditCard` (in
   `@leyyo/rule-validator`); `Md5` (`IsHash({ algorithm: 'md5' })`); `Lower` and `Upper` as casts
   (`Lowercase` and `Uppercase` of `@leyyo/rule-pipe` change the value, `IsLowercase` and
-  `IsUppercase` check it); `HostScheme` (`Url` of `@leyyo/core`); `Folder`, `Utf8` and `LocaleDate`.
+  `IsUppercase` check it); `HostScheme` (`Url` of `@leyyo/core`).
+- `Folder`, `Utf8` and `LocaleDate` are back as the validators `IsFolder`, `IsUtf8` and
+  `IsLocaleDate`; they check and never cast.

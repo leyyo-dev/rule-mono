@@ -1,7 +1,8 @@
 import { defineValidator } from '@leyyo/core';
-import { byKind, failOption, samples } from '@leyyo/rule';
+import { byKind, checkFlag, failOption, samples } from '@leyyo/rule';
 import {
   PasswordClassItems,
+  type FolderOptions,
   type OtpOptions,
   type PasswordClass,
   type PasswordOptions,
@@ -62,6 +63,35 @@ function isSafePath(path: unknown): boolean {
   return path.split('/').every((p) => p !== '' && p !== '.' && p !== '..');
 }
 
+/**
+ * Whether `path` is the path of a folder: `/`-separated names, absolute (a leading `/`) or
+ * relative as `absolute` asks, with an optional `/` at its end, without `.` and `..` parts.
+ */
+function isFolder(path: unknown, absolute: boolean | undefined): boolean {
+  if (
+    typeof path !== 'string' ||
+    path.length === 0 ||
+    DRIVE.test(path) ||
+    path.includes('\\') ||
+    CONTROL.test(path)
+  ) {
+    return false;
+  }
+  const isAbsolute = path.startsWith('/');
+  if (absolute !== undefined && absolute !== isAbsolute) {
+    return false;
+  }
+  // The root alone is a folder; the `/` at the start and at the end are not parts.
+  const inner = path.slice(
+    isAbsolute ? 1 : 0,
+    path.length > 1 && path.endsWith('/') ? -1 : undefined,
+  );
+  if (inner === '') {
+    return isAbsolute && path === '/';
+  }
+  return inner.split('/').every((p) => p !== '' && p !== '.' && p !== '..');
+}
+
 /** The minimum length and the classes of a password, filled with the defaults. */
 function passwordRule(options: PasswordOptions | undefined): {
   minLength: number;
@@ -86,6 +116,28 @@ export const IsSafePath = defineValidator({
   message: 'Must be a relative path inside its folder',
   properties: samples({ string: () => ['reports/2026/summary.pdf', 'avatar.png'] }),
   check: (value) => (isSafePath(value) ? undefined : {}),
+});
+
+/**
+ * The path of a folder as the POSIX systems write it (rule-3): names joined by `/`, absolute
+ * (`/var/data`, the root `/`) or relative (`reports/2026`), with an optional `/` at its end; only
+ * absolute ones with `{ absolute: true }`, only relative ones with `{ absolute: false }`. No empty,
+ * `.` or `..` part, no `\`, no drive letter (`C:`), no control characters. It says nothing about
+ * whether the folder exists. A path a caller gives to be joined to a folder of the service is
+ * `@IsSafePath`.
+ */
+export const IsFolder = defineValidator<FolderOptions | undefined>({
+  fqn: 'leyyo.rule.IsFolder',
+  primitive: 'string',
+  validate: (options) => {
+    checkFlag('leyyo.rule.IsFolder', options?.absolute, 'absolute');
+  },
+  message: 'Must be the path of a folder',
+  properties: samples({
+    string: (options: FolderOptions | undefined) =>
+      ['/var/data/reports', 'reports/2026'].filter((f) => isFolder(f, options?.absolute)),
+  }),
+  check: (value, options) => (isFolder(value, options?.absolute) ? undefined : {}),
 });
 
 /**
@@ -189,4 +241,4 @@ export const IsOtp = defineValidator<OtpOptions | undefined>({
   },
 });
 
-export type { OtpOptions, PasswordOptions } from '@leyyo/rule-types';
+export type { FolderOptions, OtpOptions, PasswordOptions } from '@leyyo/rule-types';

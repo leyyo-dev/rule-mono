@@ -442,8 +442,17 @@ password classes and national numbers such as TCKN or VKN are custom constraints
   and no classes by default; the violation names the missing classes), `Otp`;
 - time: `TimeZone` (the core's validator), `IsoDuration`, `YearMonth`, `UnixTimestamp`,
   `CronExpression` (the five fields of Kubernetes CronJobs and the macros);
-- identifiers: `Ulid`, `Cuid2`, `NanoId<{ length }>`, `Urn` (RFC 8141), and `Slug` of
-  `@leyyo/text-slug`.
+- identifiers: `Ulid`, `Cuid2`, `NanoId<{ length }>`, `Xid`, `Ksuid`, `Urn` (RFC 8141), and
+  `Slug` of `@leyyo/text-slug`;
+- network: `IpCidr<{ version }>` (an allow list of address blocks), `Hostname`, `Jwt` (its form;
+  verifying is `@leyyo/security-jwt`), `Base64Url`, `JsonText`, `HttpHeaderName`;
+- commerce: `Gtin<{ length }>` with `Ean13` and `Upc`, `Isbn`, `Isin`, `Lei`, each with its check
+  digits; `VatNumber<{ country }>` and `PostalCode<{ country }>` (Turkey included) stay generic
+  with a country option; `CardExpiry` (no format for a card's security code: it is never stored);
+- i18n: `LanguageCode` (ISO 639-1), `Subdivision` (ISO 3166-2);
+- what users type and files hold: `LocaleDate<{ format: 'DD.MM.YYYY' }>` (a real calendar date in
+  a country's order), `Folder<{ absolute }>`, `Utf8` (no lone surrogate, which JSON carries and a
+  database refuses), `Emoji` (a reaction).
 
 Planned: everything of one country goes into one package, `@leyyo/rule-tr` with `Tckn`, `Vkn` and
 `MersisNo`, their canonical pipes, and a dependency-free `types` subpath.
@@ -454,8 +463,11 @@ Planned: everything of one country goes into one package, `@leyyo/rule-tr` with 
 - An interface field typed `Money` or `SafePath` is checked, documented and sampled without a
   decorator; the same checks run on a front end that reads the types.
 - A country's rules are installed only where they are needed.
+- A barcode, an ISBN or an LEI with a mistyped digit is refused at the door, with the same 422 as
+  any other field, instead of failing later at a supplier or a registry.
 
-**rule-u33**
+**rule-u33** rule-t264, rule-t265, rule-t266, rule-t267, rule-t268, rule-t269, rule-t270,
+rule-t271, rule-t272, rule-t273, rule-t274, rule-t275, rule-t276, rule-t277, rule-t278, rule-t279
 
 ## Any Standard Schema library as a rule (planned, todo [14])
 

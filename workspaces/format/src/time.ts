@@ -1,5 +1,7 @@
 import { defineValidator } from '@leyyo/core';
-import { byKind, samples } from '@leyyo/rule';
+import { byKind, failOption, samples } from '@leyyo/rule';
+import validator from 'validator';
+import type { LocaleDateOptions } from '@leyyo/rule-types';
 import { z, zodPasses as passes, zodSchemaPart as partOf } from '@leyyo/rule-zod';
 
 // The time formats of rule-10: ISO 8601 durations, months of a year, Unix times in seconds and
@@ -22,6 +24,46 @@ const CRON_MACROS = [
 ];
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+
+/**
+ * A format of `@IsLocaleDate`: a day, a month and a year in one of the three common orders, each
+ * as `D` or `DD`, `M` or `MM`, `YY` or `YYYY`, joined by the same one of `.`, `/` and `-`.
+ */
+const DATE_FORMAT =
+  /^(?:Y{4}|Y{2})([./-])M{1,2}\1D{1,2}$|^M{1,2}([./-])D{1,2}\2(?:Y{4}|Y{2})$|^D{1,2}([./-])M{1,2}\3(?:Y{4}|Y{2})$/;
+
+/** The delimiter of a format of `@IsLocaleDate`. */
+const delimiterOf = (format: string): string => /[./-]/.exec(format)?.[0] ?? '/';
+
+/** Whether `value` is a date of the calendar written as `format`. */
+function isLocaleDate(value: unknown, format: string): boolean {
+  return (
+    typeof value === 'string' &&
+    validator.isDate(value, { format, strictMode: true, delimiters: [delimiterOf(format)] })
+  );
+}
+
+/**
+ * 31 December 2026 and 5 March 2027 written as `format`; a date whose day or month is wider than
+ * its part (`31` as `D`) is left out.
+ */
+function sampleDatesOf(format: string): string[] {
+  const delimiter = delimiterOf(format);
+  const parts = format.split(delimiter);
+  return [
+    [2026, 12, 31],
+    [2027, 3, 5],
+  ].flatMap(([year = 0, month = 0, day = 0]) => {
+    const texts = parts.map((part) =>
+      part.startsWith('Y')
+        ? String(year).slice(-part.length)
+        : String(part.startsWith('M') ? month : day).padStart(part.length, '0'),
+    );
+    return texts.every((text, index) => text.length === parts[index]?.length)
+      ? [texts.join(delimiter)]
+      : [];
+  });
+}
 
 /** A field of a cron schedule: its lowest and highest value and the names of its values. */
 interface CronField {
@@ -121,6 +163,36 @@ export const IsYearMonth = defineValidator({
 });
 
 /**
+ * A date of the calendar written the way a country writes it (rule-3), in the order and width of
+ * `format`: `DD.MM.YYYY` takes `31.12.2026`, `MM/DD/YYYY` takes `12/31/2026`, `D.M.YY` takes
+ * `5.3.27`. Each part is as wide as its letters (`D` and `M` are one digit, so they fit only the
+ * first nine), the day exists in its month (`29.02.2026` fails), and a two-digit year is one of
+ * 2000 to 2099. What users type and files of other systems hold; between services a date is
+ * `@IsIsoDate` of `@leyyo/rule-validator`.
+ */
+export const IsLocaleDate = defineValidator<LocaleDateOptions>({
+  fqn: 'leyyo.rule.IsLocaleDate',
+  primitive: 'string',
+  validate: (options) => {
+    const format: unknown = options.format;
+    if (typeof format !== 'string' || !DATE_FORMAT.test(format)) {
+      failOption(
+        'leyyo.rule.IsLocaleDate',
+        'format',
+        'a day (D, DD), a month (M, MM) and a year (YY, YYYY) in the order DMY, MDY or YMD, joined by one of . / -',
+      );
+    }
+  },
+  message: 'Must be a date as {{format}}',
+  properties: samples({
+    string: (options: LocaleDateOptions) =>
+      sampleDatesOf(options.format).filter((d) => isLocaleDate(d, options.format)),
+  }),
+  check: (value, options) =>
+    isLocaleDate(value, options.format) ? undefined : { format: options.format },
+});
+
+/**
  * A Unix time in whole seconds (`1767225600` is 2026-01-01T00:00:00Z), negative before 1970, as
  * far as a `Date` reaches (±8.64e12). Milliseconds are not told apart: `Date.now()` passes as a
  * time far in the future.
@@ -156,3 +228,5 @@ export const IsCronExpression = defineValidator({
   properties: samples({ string: () => ['0 3 * * 1-5', '*/15 * * * *', '@daily'] }),
   check: (value) => (isCron(value) ? undefined : {}),
 });
+
+export type { LocaleDateOptions } from '@leyyo/rule-types';

@@ -2,7 +2,8 @@ import { defineValidator } from '@leyyo/core';
 import { byKind, failOption, samples } from '@leyyo/rule';
 import type { NanoIdOptions } from '@leyyo/rule-types';
 
-// The generated identifiers of rule-10: ULID, CUID2 and Nano ID, and URNs of RFC 8141. UUIDs are
+// The generated identifiers of rule-10 and rule-2: ULID, CUID2, Nano ID, XID and KSUID, and URNs
+// of RFC 8141. UUIDs are
 // `@IsUuid` of `@leyyo/rule-validator`, slugs `@IsSlug` of `@leyyo/text-slug`.
 
 /** A ULID: 26 characters of Crockford's Base32, the first from 0 to 7 (48 bits of time). */
@@ -18,6 +19,11 @@ const NANO_ID = /^[A-Za-z0-9_-]+$/;
  */
 const URN =
   /^[uU][rR][nN]:[A-Za-z0-9][A-Za-z0-9-]{0,30}[A-Za-z0-9]:(?:[\w\-.~!$&'()*+,;=:@]|%[0-9A-Fa-f]{2})(?:[\w\-.~!$&'()*+,;=:@/]|%[0-9A-Fa-f]{2})*(?:\?\+[^?#\s]*)?(?:\?=[^#\s]*)?(?:#\S*)?$/;
+
+/** An XID: 20 characters of Base32hex (`0-9`, `a-v`), either case. */
+const XID = /^[0-9a-vA-V]{20}$/;
+/** A KSUID: 27 characters of Base62. */
+const KSUID = /^[A-Za-z0-9]{27}$/;
 
 /** The length of a Nano ID, filled with the default. */
 const nanoLengthOf = (options: NanoIdOptions | undefined): number => options?.length ?? 21;
@@ -84,6 +90,36 @@ export const IsNanoId = defineValidator<NanoIdOptions | undefined>({
       ? undefined
       : { length };
   },
+});
+
+/**
+ * An XID (`9m4e2mr0ui3e8a215n4g`): 12 bytes as 20 characters of Base32hex, either case, as zod's
+ * `xid` takes it.
+ */
+export const IsXid = defineValidator({
+  fqn: 'leyyo.rule.IsXid',
+  primitive: 'string',
+  message: 'Must be an XID',
+  properties: {
+    ...byKind({ string: () => ({ pattern: XID.source }) }),
+    ...samples({ string: () => ['9m4e2mr0ui3e8a215n4g', 'c0nsb5v0g0s7kq2j3l10'] }),
+  },
+  check: (value) => (typeof value === 'string' && XID.test(value) ? undefined : {}),
+});
+
+/**
+ * A KSUID (`0ujtsYcgvSTl8PAuAdqWYSMnLOv`): 20 bytes as 27 letters and digits (Base62), as zod's
+ * `ksuid` takes it.
+ */
+export const IsKsuid = defineValidator({
+  fqn: 'leyyo.rule.IsKsuid',
+  primitive: 'string',
+  message: 'Must be a KSUID',
+  properties: {
+    ...byKind({ string: () => ({ pattern: KSUID.source }) }),
+    ...samples({ string: () => ['0ujtsYcgvSTl8PAuAdqWYSMnLOv', '0ujzPyRiIAffKhBux4PvQdDqMHY'] }),
+  },
+  check: (value) => (typeof value === 'string' && KSUID.test(value) ? undefined : {}),
 });
 
 /**

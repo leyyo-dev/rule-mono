@@ -150,6 +150,52 @@ describe('rule steps', () => {
     strictAssert.equal(assert('a@b.co').email().ok, true);
   });
 
+  test('[rule-t279] the network, commerce, i18n and left-out formats have their methods, with their options', () => {
+    const chain = assert('x', 'probe');
+    const methods = [
+      'ipCidr',
+      'hostname',
+      'jwt',
+      'base64Url',
+      'jsonText',
+      'httpHeaderName',
+      'xid',
+      'ksuid',
+      'emoji',
+      'gtin',
+      'ean13',
+      'upc',
+      'isbn',
+      'isin',
+      'lei',
+      'vatNumber',
+      'postalCode',
+      'cardExpiry',
+      'language',
+      'subdivision',
+      'folder',
+      'utf8',
+      'localeDate',
+    ] as const;
+    testMatch.same(
+      methods.filter((m) => typeof chain[m] !== 'function'),
+      [],
+    );
+    strictAssert.equal(assert('10.0.0.0/8').ipCidr({ version: 4 }).ok, true);
+    strictAssert.equal(assert('34000', 'postalCode').postalCode({ country: 'TR' }).value, '34000');
+    strictAssert.equal(assert('31.12.2026').localeDate({ format: 'DD.MM.YYYY' }).ok, true);
+    strictAssert.equal(assert.check('/var/data').folder({ absolute: true }).language().ok, false);
+    testMatch.same(problemsOf(testTool.errorOf(() => assert('9521234567890', 'barcode').ean13())), [
+      'rule $.barcode leyyo.rule.IsEan13',
+    ]);
+    testMatch.same(
+      problemsOf(
+        testTool.errorOf(() => assert('82000', 'postalCode').postalCode({ country: 'TR' })),
+      ),
+      ['rule $.postalCode leyyo.rule.IsPostalCode'],
+    );
+  });
+
   test('[rule-t46] rule takes any validator with its scope', () => {
     testMatch.same(
       problemsOf(testTool.errorOf(() => assert(['ab', 'c'], 'tags').rule(MinLength.items(2)))),

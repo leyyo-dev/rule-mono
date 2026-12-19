@@ -10,22 +10,28 @@ import type {
   DecimalNumberOptions,
   DecimalOptions,
   DotPartsOptions,
+  FolderOptions,
   FqdnOptions,
+  GtinOptions,
   HashOptions,
   IbanOptions,
   ImeiOptions,
   IpOptions,
+  IsbnOptions,
   IsoDateTimeOptions,
   IssnOptions,
   LatLongOptions,
+  LocaleDateOptions,
   MacOptions,
   MetricNameOptions,
   NanoIdOptions,
   OtpOptions,
   PassportOptions,
   PasswordOptions,
+  PostalCodeOptions,
   RgbColorOptions,
   UuidOptions,
+  VatNumberOptions,
 } from './options.ts';
 
 /** Options of `WebUrl`, the validator `Url` of `@leyyo/core`. */
@@ -296,6 +302,100 @@ export type NanoId<O extends NanoIdOptions | undefined = NanoIdOptions | undefin
 export type Slug = Constrained<'leyyo.text.IsSlug'>;
 /** A URN of RFC 8141 (`urn:isbn:9780141036144`, `urn:ietf:rfc:8141`). */
 export type Urn = Constrained<'leyyo.rule.IsUrn'>;
+// The network, commerce and i18n formats (rule-10), more of zod's formats (rule-2) and the
+// formats left out of the old format package (rule-3): they only constrain.
+
+/**
+ * A block of IP addresses in CIDR notation: an address and the length of its prefix
+ * (`10.0.0.0/8`, `2001:db8::/32`); of one version when asked (`IpCidr<{ version: 4 }>`).
+ */
+export type IpCidr<O extends IpOptions | undefined = IpOptions | undefined> = Constrained<
+  'leyyo.rule.IsIpCidr',
+  O
+>;
+/**
+ * A host name of RFC 1123 (`api.example.com`, `localhost`): labels of letters, digits and inner
+ * dashes, 253 characters at most; a top-level domain is not asked for, unlike `Fqdn`, and an IP
+ * address is `IpAddress` (`Host` takes both).
+ */
+export type Hostname = Constrained<'leyyo.rule.IsHostname'>;
+/**
+ * A JSON Web Token in its compact form: three Base64URL parts joined by dots, the first a JSON
+ * object with an `alg`. Its form only: the signature is not verified. A secret: mark the field
+ * `Secret` too.
+ */
+export type Jwt = Constrained<'leyyo.rule.IsJwt'>;
+/** A text in Base64URL (RFC 4648 section 5): `-` and `_`, no padding. */
+export type Base64Url = Constrained<'leyyo.rule.IsBase64Url'>;
+/** A text that is one JSON value (RFC 8259): an object, an array, a text, a number, `true`, `false` or `null`. */
+export type JsonText = Constrained<'leyyo.rule.IsJsonText'>;
+/** The name of an HTTP header (`Content-Type`, `request-id`): a token of RFC 9110. */
+export type HttpHeaderName = Constrained<'leyyo.rule.IsHttpHeaderName'>;
+/** An XID: 20 characters of Base32hex (`9m4e2mr0ui3e8a215n4g`). */
+export type Xid = Constrained<'leyyo.rule.IsXid'>;
+/** A KSUID: 27 letters and digits (`0ujtsYcgvSTl8PAuAdqWYSMnLOv`). */
+export type Ksuid = Constrained<'leyyo.rule.IsKsuid'>;
+/** A text of emoji only (`👍`, `🇹🇷`), one or more. */
+export type Emoji = Constrained<'leyyo.rule.IsEmoji'>;
+/**
+ * A Global Trade Item Number of GS1 with a right check digit: 8, 12, 13 or 14 digits, or of one
+ * length (`Gtin<{ length: 14 }>`). `Ean13` and `Upc` are the common ones.
+ */
+export type Gtin<O extends GtinOptions | undefined = GtinOptions | undefined> = Constrained<
+  'leyyo.rule.IsGtin',
+  O
+>;
+/** An EAN-13 (GTIN-13), the barcode of retail goods outside North America: 13 digits. */
+export type Ean13 = Constrained<'leyyo.rule.IsEan13'>;
+/** A UPC-A (GTIN-12), the barcode of retail goods in North America: 12 digits. */
+export type Upc = Constrained<'leyyo.rule.IsUpc'>;
+/** An ISBN of a book with a right check digit, ISBN-10 or ISBN-13 (`Isbn<{ version: 13 }>`). */
+export type Isbn<O extends IsbnOptions | undefined = IsbnOptions | undefined> = Constrained<
+  'leyyo.rule.IsIsbn',
+  O
+>;
+/** An ISIN of a security (ISO 6166): two letters, nine letters or digits and a check digit. */
+export type Isin = Constrained<'leyyo.rule.IsIsin'>;
+/** A Legal Entity Identifier (ISO 17442): 18 letters and digits and two check digits. */
+export type Lei = Constrained<'leyyo.rule.IsLei'>;
+/** A VAT number of one country, in that country's form (`VatNumber<{ country: 'DE' }>`). */
+export type VatNumber<O extends VatNumberOptions = VatNumberOptions> = Constrained<
+  'leyyo.rule.IsVatNumber',
+  O
+>;
+/** A postal code, of one country when asked (`PostalCode<{ country: 'TR' }>`). */
+export type PostalCode<O extends PostalCodeOptions | undefined = PostalCodeOptions | undefined> =
+  Constrained<'leyyo.rule.IsPostalCode', O>;
+/**
+ * The expiry of a payment card as `MM/YY` (`08/29`): its form only, not whether it has passed.
+ * The security code of a card (CVV) has no format on purpose: it is never stored.
+ */
+export type CardExpiry = Constrained<'leyyo.rule.IsCardExpiry'>;
+/** A language code of ISO 639-1: two lowercase letters (`tr`, `en`). */
+export type LanguageCode = Constrained<'leyyo.rule.IsLanguage'>;
+/**
+ * A subdivision code of ISO 3166-2: an assigned country code, a dash and one to three letters or
+ * digits (`TR-34`, `US-CA`); the subdivision itself is not looked up.
+ */
+export type Subdivision = Constrained<'leyyo.rule.IsSubdivision'>;
+/**
+ * The path of a folder, parts joined by `/`: absolute (`/var/data`) or relative (`reports/2026`),
+ * or one of them (`Folder<{ absolute: true }>`); no `.` or `..` part, no `\`, no drive letter.
+ */
+export type Folder<O extends FolderOptions | undefined = FolderOptions | undefined> = Constrained<
+  'leyyo.rule.IsFolder',
+  O
+>;
+/** A text that UTF-8 can carry: no surrogate without its pair. */
+export type Utf8 = Constrained<'leyyo.rule.IsUtf8'>;
+/**
+ * A calendar date written in the order and width of `format`
+ * (`LocaleDate<{ format: 'DD.MM.YYYY' }>` takes `31.12.2026`). Between systems use `IsoDate`.
+ */
+export type LocaleDate<O extends LocaleDateOptions = LocaleDateOptions> = Constrained<
+  'leyyo.rule.IsLocaleDate',
+  O
+>;
 /**
  * A text in the case `T`, by its name or an alias (`Cased<'camel'>`, `Cased<'dash'>`); it only
  * checks, so a wrong input is never turned into another valid value. Who wants the conversion too

@@ -1,6 +1,7 @@
 import { defineValidator } from '@leyyo/core';
 import { byKind, checkFlag, samples } from '@leyyo/rule';
 import { z, zodSchemaPart as partOf, zodTest } from '@leyyo/rule-zod';
+import { isUtf8 } from 'node:buffer';
 import validator from 'validator';
 import { onText } from './text-test.ts';
 import type { Base32Options, Base64Options } from '@leyyo/rule-types';
@@ -99,6 +100,28 @@ export const IsDataUri = defineValidator({
   message: 'Must be a data URI',
   properties: samples({ string: () => ['data:text/plain;base64,aGVsbG8=', 'data:,Hello'] }),
   check: (value) => (dataUri(value) ? undefined : {}),
+});
+
+/**
+ * Well-formed UTF-8 (rule-3): bytes (a `Buffer`, a `Uint8Array`, an `ArrayBuffer`) that decode
+ * without an error, or a text UTF-8 can carry, one with no surrogate without its pair (`'\ud800'`
+ * fails). An empty value passes. A text that came through `JSON.parse` may hold a lone surrogate
+ * (`"\ud800"`), which a database or a broker then refuses or replaces.
+ * @see RFC 3629
+ */
+export const IsUtf8 = defineValidator({
+  fqn: 'leyyo.rule.IsUtf8',
+  primitive: 'string',
+  message: 'Must be well-formed UTF-8',
+  properties: samples({ string: () => ['İstanbul', 'naïve café'] }),
+  check: (value) => {
+    if (typeof value === 'string') {
+      return value.isWellFormed() ? undefined : {};
+    }
+    return (value instanceof Uint8Array || value instanceof ArrayBuffer) && isUtf8(value)
+      ? undefined
+      : {};
+  },
 });
 
 export type { Base32Options, Base64Options } from '@leyyo/rule-types';

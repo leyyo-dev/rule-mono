@@ -40,6 +40,29 @@ import type {
   Urn,
   YearMonth,
   Tckn,
+  Base64Url,
+  CardExpiry,
+  Ean13,
+  Emoji,
+  Folder,
+  Gtin,
+  Hostname,
+  HttpHeaderName,
+  IpCidr,
+  Isbn,
+  Isin,
+  JsonText,
+  Jwt,
+  Ksuid,
+  LanguageCode,
+  Lei,
+  LocaleDate,
+  PostalCode,
+  Subdivision,
+  Upc,
+  Utf8,
+  VatNumber,
+  Xid,
   leyyo,
 } from '@leyyo/rule-types';
 
@@ -152,6 +175,48 @@ describe('cases', () => {
     expectTypeOf<Password<{ classes: ['emoji'] }>>().toExtend<string>();
     // @ts-expect-error -- a number is not a text format
     expectTypeOf<number>().toExtend<SafePath>();
+  });
+});
+
+describe('network, commerce, i18n and left-out formats', () => {
+  test('[rule-t278] they only constrain a text and carry their options (rule-2, rule-3, rule-10)', () => {
+    expectTypeOf<string>().toExtend<IpCidr>();
+    expectTypeOf<string>().toExtend<IpCidr<{ version: 4 }>>();
+    expectTypeOf<string>().toExtend<Hostname>();
+    expectTypeOf<string>().toExtend<Jwt>();
+    expectTypeOf<string>().toExtend<Base64Url>();
+    expectTypeOf<string>().toExtend<JsonText>();
+    expectTypeOf<string>().toExtend<HttpHeaderName>();
+    expectTypeOf<string>().toExtend<Xid>();
+    expectTypeOf<string>().toExtend<Ksuid>();
+    expectTypeOf<string>().toExtend<Emoji>();
+    expectTypeOf<string>().toExtend<Gtin<{ length: 14 }>>();
+    expectTypeOf<string>().toExtend<Ean13>();
+    expectTypeOf<string>().toExtend<Upc>();
+    expectTypeOf<string>().toExtend<Isbn<{ version: 13 }>>();
+    expectTypeOf<string>().toExtend<Isin>();
+    expectTypeOf<string>().toExtend<Lei>();
+    expectTypeOf<string>().toExtend<VatNumber<{ country: 'DE' }>>();
+    expectTypeOf<string>().toExtend<PostalCode>();
+    expectTypeOf<string>().toExtend<PostalCode<{ country: 'TR' }>>();
+    expectTypeOf<string>().toExtend<CardExpiry>();
+    expectTypeOf<string>().toExtend<LanguageCode>();
+    expectTypeOf<string>().toExtend<Subdivision>();
+    expectTypeOf<string>().toExtend<Folder<{ absolute: true }>>();
+    expectTypeOf<string>().toExtend<Utf8>();
+    expectTypeOf<string>().toExtend<LocaleDate<{ format: 'DD.MM.YYYY' }>>();
+    expectTypeOf<Lei>().toExtend<string>();
+    // The tags carry the same options.
+    expectTypeOf<string>().toExtend<string & leyyo.IsGtin<{ length: 13 }>>();
+    expectTypeOf<string>().toExtend<string & leyyo.IsLocaleDate<{ format: 'D.M.YY' }>>();
+    // @ts-expect-error -- a length no GTIN has
+    expectTypeOf<Gtin<{ length: 10 }>>().toExtend<string>();
+    // @ts-expect-error -- a VAT number is of a country
+    expectTypeOf<VatNumber<undefined>>().toExtend<string>();
+    // @ts-expect-error -- a date is written in a format
+    expectTypeOf<LocaleDate<{ order: 'dmy' }>>().toExtend<string>();
+    // @ts-expect-error -- a number is not a text format
+    expectTypeOf<number>().toExtend<PostalCode>();
   });
 });
 

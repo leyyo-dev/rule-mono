@@ -81,8 +81,10 @@ import {
   IsBase32,
   IsBase58,
   IsBase64,
+  IsBase64Url,
   IsBic,
   IsByteLength,
+  IsCardExpiry,
   IsConsumerGroup,
   IsCountry,
   IsCronExpression,
@@ -93,21 +95,36 @@ import {
   IsDecimalNumber,
   IsDigits,
   IsDotParts,
+  IsEan13,
+  IsEmoji,
   IsFileName,
+  IsFolder,
   IsFqdn,
   IsFqn,
+  IsGtin,
   IsHash,
   IsHexColor,
   IsHexadecimal,
+  IsHostname,
+  IsHttpHeaderName,
   IsI18nKey,
   IsImei,
+  IsIpCidr,
+  IsIsbn,
+  IsIsin,
   IsIsoDuration,
   IsIsrc,
   IsIssn,
+  IsJsonText,
+  IsJwt,
   IsKafkaTopic,
+  IsKsuid,
+  IsLanguage,
   IsLatLong,
   IsLatitude,
+  IsLei,
   IsLocale,
+  IsLocaleDate,
   IsLongitude,
   IsLowercase,
   IsMacAddress,
@@ -122,14 +139,20 @@ import {
   IsPassportNumber,
   IsPassword,
   IsPercent,
+  IsPostalCode,
   IsRedisKey,
   IsRgbColor,
   IsSafePath,
   IsSemVer,
+  IsSubdivision,
   IsUlid,
   IsUnixTimestamp,
+  IsUpc,
   IsUppercase,
   IsUrn,
+  IsUtf8,
+  IsVatNumber,
+  IsXid,
   IsYearMonth,
 } from '@leyyo/rule-format';
 
@@ -764,6 +787,121 @@ export abstract class AssertRules {
   /** `IsUrn` of `@leyyo/rule-format`. */
   urn(...args: Parameters<typeof IsUrn>): this {
     return this.rule(IsUrn(...args));
+  }
+
+  /** `IsIpCidr` of `@leyyo/rule-format`. */
+  ipCidr(...args: Parameters<typeof IsIpCidr>): this {
+    return this.rule(IsIpCidr(...args));
+  }
+
+  /** `IsHostname` of `@leyyo/rule-format`. */
+  hostname(...args: Parameters<typeof IsHostname>): this {
+    return this.rule(IsHostname(...args));
+  }
+
+  /** `IsJwt` of `@leyyo/rule-format`. */
+  jwt(...args: Parameters<typeof IsJwt>): this {
+    return this.rule(IsJwt(...args));
+  }
+
+  /** `IsBase64Url` of `@leyyo/rule-format`. */
+  base64Url(...args: Parameters<typeof IsBase64Url>): this {
+    return this.rule(IsBase64Url(...args));
+  }
+
+  /** `IsJsonText` of `@leyyo/rule-format`. */
+  jsonText(...args: Parameters<typeof IsJsonText>): this {
+    return this.rule(IsJsonText(...args));
+  }
+
+  /** `IsHttpHeaderName` of `@leyyo/rule-format`. */
+  httpHeaderName(...args: Parameters<typeof IsHttpHeaderName>): this {
+    return this.rule(IsHttpHeaderName(...args));
+  }
+
+  /** `IsXid` of `@leyyo/rule-format`. */
+  xid(...args: Parameters<typeof IsXid>): this {
+    return this.rule(IsXid(...args));
+  }
+
+  /** `IsKsuid` of `@leyyo/rule-format`. */
+  ksuid(...args: Parameters<typeof IsKsuid>): this {
+    return this.rule(IsKsuid(...args));
+  }
+
+  /** `IsEmoji` of `@leyyo/rule-format`. */
+  emoji(...args: Parameters<typeof IsEmoji>): this {
+    return this.rule(IsEmoji(...args));
+  }
+
+  /** `IsGtin` of `@leyyo/rule-format`. */
+  gtin(...args: Parameters<typeof IsGtin>): this {
+    return this.rule(IsGtin(...args));
+  }
+
+  /** `IsEan13` of `@leyyo/rule-format`. */
+  ean13(...args: Parameters<typeof IsEan13>): this {
+    return this.rule(IsEan13(...args));
+  }
+
+  /** `IsUpc` of `@leyyo/rule-format`. */
+  upc(...args: Parameters<typeof IsUpc>): this {
+    return this.rule(IsUpc(...args));
+  }
+
+  /** `IsIsbn` of `@leyyo/rule-format`. */
+  isbn(...args: Parameters<typeof IsIsbn>): this {
+    return this.rule(IsIsbn(...args));
+  }
+
+  /** `IsIsin` of `@leyyo/rule-format`. */
+  isin(...args: Parameters<typeof IsIsin>): this {
+    return this.rule(IsIsin(...args));
+  }
+
+  /** `IsLei` of `@leyyo/rule-format`. */
+  lei(...args: Parameters<typeof IsLei>): this {
+    return this.rule(IsLei(...args));
+  }
+
+  /** `IsVatNumber` of `@leyyo/rule-format`. */
+  vatNumber(...args: Parameters<typeof IsVatNumber>): this {
+    return this.rule(IsVatNumber(...args));
+  }
+
+  /** `IsPostalCode` of `@leyyo/rule-format`. */
+  postalCode(...args: Parameters<typeof IsPostalCode>): this {
+    return this.rule(IsPostalCode(...args));
+  }
+
+  /** `IsCardExpiry` of `@leyyo/rule-format`. */
+  cardExpiry(...args: Parameters<typeof IsCardExpiry>): this {
+    return this.rule(IsCardExpiry(...args));
+  }
+
+  /** `IsLanguage` of `@leyyo/rule-format`. */
+  language(...args: Parameters<typeof IsLanguage>): this {
+    return this.rule(IsLanguage(...args));
+  }
+
+  /** `IsSubdivision` of `@leyyo/rule-format`. */
+  subdivision(...args: Parameters<typeof IsSubdivision>): this {
+    return this.rule(IsSubdivision(...args));
+  }
+
+  /** `IsFolder` of `@leyyo/rule-format`. */
+  folder(...args: Parameters<typeof IsFolder>): this {
+    return this.rule(IsFolder(...args));
+  }
+
+  /** `IsUtf8` of `@leyyo/rule-format`. */
+  utf8(...args: Parameters<typeof IsUtf8>): this {
+    return this.rule(IsUtf8(...args));
+  }
+
+  /** `IsLocaleDate` of `@leyyo/rule-format`. */
+  localeDate(...args: Parameters<typeof IsLocaleDate>): this {
+    return this.rule(IsLocaleDate(...args));
   }
 
   /** `IsAlpha` of `@leyyo/rule-format`. */

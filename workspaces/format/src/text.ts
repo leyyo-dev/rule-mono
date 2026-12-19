@@ -1,5 +1,6 @@
 import { defineValidator } from '@leyyo/core';
 import { byKind, checkByCall, checkFlag, failOption, samples } from '@leyyo/rule';
+import { z, zodPasses as passes } from '@leyyo/rule-zod';
 import validator from 'validator';
 import { onText } from './text-test.ts';
 import type { ByteLengthOptions, DecimalOptions, LetterOptions } from '@leyyo/rule-types';
@@ -212,6 +213,23 @@ export const IsByteLength = defineValidator<ByteLengthOptions>({
     })
       ? undefined
       : { min: options.min ?? 0, max: options.max ?? '∞' },
+});
+
+/** zod's emoji: pictographs and their components, with at least one pictograph, flag letter or keycap. */
+const EMOJI = z.emoji();
+
+/**
+ * A text of emoji only, one or more (`👍`, `👍🏽`, `🇹🇷`, `👨‍👩‍👧`): pictographs with their skin tones,
+ * joiners and variation selectors, flags and keycaps, as zod's `emoji` takes them. A digit or `#`
+ * alone is no emoji. For a reaction or a status; a text that may hold emoji needs no rule.
+ * @see Unicode Technical Standard 51
+ */
+export const IsEmoji = defineValidator({
+  fqn: 'leyyo.rule.IsEmoji',
+  primitive: 'string',
+  message: 'Must be emoji only',
+  properties: samples({ string: () => ['👍', '🎉'] }),
+  check: (value) => (passes(EMOJI, value) ? undefined : {}),
 });
 
 export type { ByteLengthOptions, DecimalOptions, LetterOptions } from '@leyyo/rule-types';

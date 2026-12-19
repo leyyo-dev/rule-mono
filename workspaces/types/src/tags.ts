@@ -16,16 +16,20 @@ import type {
   DotPartsOptions,
   ExtractOptions,
   FieldComparison,
+  FolderOptions,
   FqdnOptions,
+  GtinOptions,
   HashOptions,
   IbanOptions,
   ImeiOptions,
   IpOptions,
+  IsbnOptions,
   IsoDateTimeOptions,
   IssnOptions,
   LatLongOptions,
   LengthRange,
   LetterOptions,
+  LocaleDateOptions,
   MacOptions,
   MetricNameOptions,
   NanoIdOptions,
@@ -34,6 +38,7 @@ import type {
   PadOptions,
   PassportOptions,
   PasswordOptions,
+  PostalCodeOptions,
   RangeOptions,
   ReplaceOptions,
   RgbColorOptions,
@@ -43,6 +48,7 @@ import type {
   SubstringOptions,
   UniqueOptions,
   UuidOptions,
+  VatNumberOptions,
 } from './options.ts';
 import type { TrimSide } from './trim-side.ts';
 import type { ruleTag } from './symbols.ts';
@@ -318,6 +324,14 @@ export interface IsBase64<O extends Base64Options | undefined = undefined> {
 }
 
 /**
+ * Base64URL text of RFC 4648 (`aGVsbG8gd29ybGQ`): the alphabet with `-` and `_`, without padding.
+ * The validator `leyyo.rule.IsBase64Url`.
+ */
+export interface IsBase64Url {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsBase64Url' };
+}
+
+/**
  * A bank's BIC (SWIFT code, ISO 9362): 8 or 11 characters with an assigned country (`TCZBTR2A`,
  * `TCZBTR2AXXX`). The validator `leyyo.rule.IsBic`.
  */
@@ -331,6 +345,14 @@ export interface IsBic {
  */
 export interface IsByteLength<O extends ByteLengthOptions> {
   readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsByteLength'; readonly options: O };
+}
+
+/**
+ * The expiry of a payment card as it is printed: `MM/YY` (`08/29`). The validator
+ * `leyyo.rule.IsCardExpiry`.
+ */
+export interface IsCardExpiry {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsCardExpiry' };
 }
 
 /**
@@ -438,6 +460,23 @@ export interface IsDotParts<O extends DotPartsOptions | undefined = undefined> {
 }
 
 /**
+ * An EAN-13 (GTIN-13), the barcode of retail goods outside North America: 13 digits with a right
+ * check digit (`9521234567899`). The validator `leyyo.rule.IsEan13`.
+ */
+export interface IsEan13 {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsEan13' };
+}
+
+/**
+ * A text of emoji only, one or more (`👍`, `👍🏽`, `🇹🇷`, `👨‍👩‍👧`): pictographs with their skin
+ * tones, joiners and variation selectors, flags and keycaps, as zod's `emoji` takes them. The
+ * validator `leyyo.rule.IsEmoji`.
+ */
+export interface IsEmoji {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsEmoji' };
+}
+
+/**
  * The value is empty: a text of only white space, or a collection (array, set, map, plain object)
  * without items. The validator `leyyo.rule.IsEmpty`.
  */
@@ -461,6 +500,16 @@ export interface IsFileName {
 }
 
 /**
+ * The path of a folder as the POSIX systems write it (rule-3): names joined by `/`, absolute
+ * (`/var/data`, the root `/`) or relative (`reports/2026`), with an optional `/` at its end; only
+ * absolute ones with `{ absolute: true }`, only relative ones with `{ absolute: false }`. The
+ * validator `leyyo.rule.IsFolder`.
+ */
+export interface IsFolder<O extends FolderOptions | undefined = undefined> {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsFolder'; readonly options: O };
+}
+
+/**
  * A fully qualified domain name: `api.example.com`, labels of letters, digits and inner dashes,
  * with a top-level domain unless `requireTld` is `false`. The validator `leyyo.rule.IsFqdn`.
  */
@@ -475,6 +524,15 @@ export interface IsFqdn<O extends FqdnOptions | undefined = undefined> {
  */
 export interface IsFqn {
   readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsFqn' };
+}
+
+/**
+ * A Global Trade Item Number of GS1, the number under a barcode: 8, 12, 13 or 14 digits with a
+ * right check digit (`9521234567899`), optionally of one `length`. The validator
+ * `leyyo.rule.IsGtin`.
+ */
+export interface IsGtin<O extends GtinOptions | undefined = undefined> {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsGtin'; readonly options: O };
 }
 
 /**
@@ -500,6 +558,24 @@ export interface IsHexadecimal {
  */
 export interface IsHexColor {
   readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsHexColor' };
+}
+
+/**
+ * A host name of RFC 1123 (`api.example.com`, `localhost`, `db-1`): labels of letters, digits and
+ * inner dashes, 63 characters each and 253 in all, with an optional dot at the end. The validator
+ * `leyyo.rule.IsHostname`.
+ */
+export interface IsHostname {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsHostname' };
+}
+
+/**
+ * The name of an HTTP header (`Content-Type`, `request-id`): a token of RFC 9110, the letters and
+ * digits of ASCII and ``!#$%&'*+-.^_`|~``, in either case; no colon, no space. The validator
+ * `leyyo.rule.IsHttpHeaderName`.
+ */
+export interface IsHttpHeaderName {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsHttpHeaderName' };
 }
 
 /**
@@ -544,6 +620,33 @@ export interface IsInstanceOf<O> {
  */
 export interface IsIp<O extends IpOptions | undefined = undefined> {
   readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsIp'; readonly options: O };
+}
+
+/**
+ * A block of IP addresses in CIDR notation: an address, `/` and the length of its prefix, 0 to 32
+ * for IPv4 (`10.0.0.0/8`) and 0 to 128 for IPv6 (`2001:db8::/32`); optionally of one `version`. The
+ * validator `leyyo.rule.IsIpCidr`.
+ */
+export interface IsIpCidr<O extends IpOptions | undefined = undefined> {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsIpCidr'; readonly options: O };
+}
+
+/**
+ * An International Standard Book Number with a right check digit: ISBN-10 (`0-306-40615-2`) or
+ * ISBN-13 (`978-3-16-148410-0`), with or without its dashes or spaces; optionally of one `version`.
+ * The validator `leyyo.rule.IsIsbn`.
+ */
+export interface IsIsbn<O extends IsbnOptions | undefined = undefined> {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsIsbn'; readonly options: O };
+}
+
+/**
+ * An International Securities Identification Number: two letters of a country, nine letters or
+ * digits and a right check digit (Luhn, letters as 10 to 35), in upper case. The validator
+ * `leyyo.rule.IsIsin`.
+ */
+export interface IsIsin {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsIsin' };
 }
 
 /**
@@ -595,12 +698,46 @@ export interface IsIssn<O extends IssnOptions | undefined = undefined> {
 }
 
 /**
+ * A text that holds one JSON value, as `JSON.parse` reads it: an object, an array, a text in
+ * quotes, a number, `true`, `false` or `null` (`{"a":1}`, `[1,2]`, `"x"`). The validator
+ * `leyyo.rule.IsJsonText`.
+ */
+export interface IsJsonText {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsJsonText' };
+}
+
+/**
+ * A JSON Web Token in its compact form: three Base64URL parts joined by dots (the signature may be
+ * empty), the first the JSON of an object with an `alg` (and `typ: 'JWT'` when it has a `typ`). The
+ * validator `leyyo.rule.IsJwt`.
+ */
+export interface IsJwt {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsJwt' };
+}
+
+/**
  * A Kafka event or command topic: `<domain>.<event-name>` in kebab-case (`orders.order-created`,
  * `notifications.send-email`), with an optional version segment from `v2` for a breaking change
  * (`orders.order-created.v2`), at most 249 characters. The validator `leyyo.rule.IsKafkaTopic`.
  */
 export interface IsKafkaTopic {
   readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsKafkaTopic' };
+}
+
+/**
+ * A KSUID (`0ujtsYcgvSTl8PAuAdqWYSMnLOv`): 20 bytes as 27 letters and digits (Base62), as zod's
+ * `ksuid` takes it. The validator `leyyo.rule.IsKsuid`.
+ */
+export interface IsKsuid {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsKsuid' };
+}
+
+/**
+ * A language code of ISO 639-1 that is assigned: two lowercase letters (`tr`, `en`). The validator
+ * `leyyo.rule.IsLanguage`.
+ */
+export interface IsLanguage {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsLanguage' };
 }
 
 /**
@@ -620,11 +757,28 @@ export interface IsLatLong<O extends LatLongOptions | undefined = undefined> {
 }
 
 /**
+ * A Legal Entity Identifier: 18 letters and digits and two check digits (ISO 7064, MOD 97-10), in
+ * upper case. The validator `leyyo.rule.IsLei`.
+ */
+export interface IsLei {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsLei' };
+}
+
+/**
  * A language tag as BCP 47 writes it: `tr`, `tr-TR`, `zh-Hant-TW`, `en-US-u-ca-gregory`. The
  * validator `leyyo.rule.IsLocale`.
  */
 export interface IsLocale {
   readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsLocale' };
+}
+
+/**
+ * A date of the calendar written the way a country writes it (rule-3), in the order and width of
+ * `format`: `DD.MM.YYYY` takes `31.12.2026`, `MM/DD/YYYY` takes `12/31/2026`, `D.M.YY` takes
+ * `5.3.27`. The validator `leyyo.rule.IsLocaleDate`.
+ */
+export interface IsLocaleDate<O extends LocaleDateOptions> {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsLocaleDate'; readonly options: O };
 }
 
 /**
@@ -760,6 +914,15 @@ export interface IsPositive {
 }
 
 /**
+ * A postal code in the form of `country` (`TR`: `34000`, `GB`: `SW1A 1AA`), or of any country the
+ * rule knows when none is given: those of the validator library, and Turkey. The validator
+ * `leyyo.rule.IsPostalCode`.
+ */
+export interface IsPostalCode<O extends PostalCodeOptions | undefined = undefined> {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsPostalCode'; readonly options: O };
+}
+
+/**
  * A Redis key: three or more parts joined by `:`, `<service>:<entity>:<id>`
  * (`user-service:session:42`). The validator `leyyo.rule.IsRedisKey`.
  */
@@ -797,6 +960,15 @@ export interface IsSlug {
   readonly [ruleTag]?: { readonly fqn: 'leyyo.text.IsSlug' };
 }
 
+/**
+ * A subdivision code of ISO 3166-2 (a province, a state): an assigned alpha-2 country code, a dash
+ * and one to three letters or digits, in upper case (`TR-34`, `US-CA`, `GB-ENG`). The validator
+ * `leyyo.rule.IsSubdivision`.
+ */
+export interface IsSubdivision {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsSubdivision' };
+}
+
 /** A Turkish citizen number (T.C. The validator `leyyo.rule.IsTckn`. */
 export interface IsTckn {
   readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsTckn' };
@@ -827,6 +999,14 @@ export interface IsUnixTimestamp {
 }
 
 /**
+ * A UPC-A (GTIN-12), the barcode of retail goods in North America: 12 digits with a right check
+ * digit (`095212345674`). The validator `leyyo.rule.IsUpc`.
+ */
+export interface IsUpc {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsUpc' };
+}
+
+/**
  * No lower-case letter: the text equals its upper-case form; digits and signs pass. The validator
  * `leyyo.rule.IsUppercase`.
  */
@@ -844,11 +1024,37 @@ export interface IsUrn {
 }
 
 /**
+ * Well-formed UTF-8 (rule-3): bytes (a `Buffer`, a `Uint8Array`, an `ArrayBuffer`) that decode
+ * without an error, or a text UTF-8 can carry, one with no surrogate without its pair (`'\ud800'`
+ * fails). The validator `leyyo.rule.IsUtf8`.
+ */
+export interface IsUtf8 {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsUtf8' };
+}
+
+/**
  * A UUID in its text form (`550e8400-e29b-41d4-a716-446655440000`, either case) with the variant of
  * RFC 9562; optionally of one `version`. The validator `leyyo.rule.IsUuid`.
  */
 export interface IsUuid<O extends UuidOptions | undefined = undefined> {
   readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsUuid'; readonly options: O };
+}
+
+/**
+ * A VAT number in the form `country` gives them (`DE`: `DE123456789`), by the two-letter code its
+ * numbers start with (`EL` for Greece), in upper case; most countries' numbers pass without that
+ * code too (`123456789`). The validator `leyyo.rule.IsVatNumber`.
+ */
+export interface IsVatNumber<O extends VatNumberOptions> {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsVatNumber'; readonly options: O };
+}
+
+/**
+ * An XID (`9m4e2mr0ui3e8a215n4g`): 12 bytes as 20 characters of Base32hex, either case, as zod's
+ * `xid` takes it. The validator `leyyo.rule.IsXid`.
+ */
+export interface IsXid {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsXid' };
 }
 
 /**

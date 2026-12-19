@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.21 (2026-12-19)
+
+Raise the floors of the new formats
+
 ## 2.0.19 (2026-12-18)
 
 Raise the floors of the new exports

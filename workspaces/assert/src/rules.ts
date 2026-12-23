@@ -20,7 +20,6 @@ import {
   IsEmpty,
   IsEven,
   IsIban,
-  IsTckn,
   IsIn,
   IsInstanceOf,
   IsIp,
@@ -277,11 +276,6 @@ export abstract class AssertRules {
   /** `IsIban` of `@leyyo/rule-validator`. */
   iban(...args: Parameters<typeof IsIban>): this {
     return this.rule(IsIban(...args));
-  }
-
-  /** `IsTckn` of `@leyyo/rule-validator`. */
-  tckn(...args: Parameters<typeof IsTckn>): this {
-    return this.rule(IsTckn(...args));
   }
 
   /** `IsIp` of `@leyyo/rule-validator`. */

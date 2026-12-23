@@ -59,8 +59,9 @@ export interface CreateOrderDto {
 - A format with a canonical form is branded (`Format<F, O>`): `Iban`, `PhoneNumber`, `Email`,
   `IsoDate`, `Uuid`. A plain `string` does not fit; the value comes from the pipeline.
 - A format that only constrains (`Constrained<F, O>`) takes a plain value: `PlainText`, `Integer`,
-  `WebUrl`, `CountryCode`, `IpAddress`, `CardNumber`, `Tckn` (`IsTckn`; personal data, like
-  `Iban`, `PhoneNumber` and `Email`), ...
+  `WebUrl`, `CountryCode`, `IpAddress`, `CardNumber` (personal data, like `Iban`,
+  `PhoneNumber` and `Email`), ... The formats of one country are in its own package (`Tckn`,
+  `Vkn` and `MersisNo` in `@leyyo/rule-tr/types`).
 - The names of the platform's naming rules only constrain: `DotParts<{ min, max }>`,
   `KafkaTopic`, `ConsumerGroup`, `I18nKey`, `RedisKey`, `MetricName<{ kind: 'counter' }>` and
   `QualifiedName` (an FQN; not `Fqn`, the decorator of `@leyyo/core`), with their validators in

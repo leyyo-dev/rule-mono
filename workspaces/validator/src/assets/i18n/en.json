@@ -21,7 +21,6 @@
     "IsEmpty": "Must be empty",
     "IsEven": "Must be an even number",
     "IsIban": "Must be an IBAN",
-    "IsTckn": "Must be a Turkish citizen number",
     "IsIn": "Must be one of {{values}}",
     "IsInstanceOf": "Must be one of {{classes}}",
     "IsIp": "Must be an IP address",

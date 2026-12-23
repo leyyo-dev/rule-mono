@@ -9,6 +9,8 @@ JSON Schema and sample properties (`byKind`, `samples`, `always`, `isJsonValue`)
 `TrimSide` literal; it depends on no other workspace. `workspaces/zod` is `@leyyo/rule-zod` (the only package that installs `zod`), `workspaces/standard` is `@leyyo/rule-standard` (any Standard Schema; it installs no schema library),
 `workspaces/validator` is `@leyyo/rule-validator`, `workspaces/pipe` is `@leyyo/rule-pipe`,
 `workspaces/format` is `@leyyo/rule-format` (the only package that installs `validator`),
+`workspaces/tr` is `@leyyo/rule-tr` (the rules of Turkey, FQNs `leyyo.rule.tr.*`; a country
+package, see "Country packages" below),
 `workspaces/assert` is `@leyyo/rule-assert` (chained asserts on the types and the validators),
 `workspaces/sanitize` is `@leyyo/rule-sanitize` (`@SanitizeHtml`, `@NoOperators`; the only
 package that installs `sanitize-html`);
@@ -145,6 +147,32 @@ version of a package that did not change.
 - `IsLocaleDate` is on `isDate` of the validator library in strict mode: three numeric parts,
   one delimiter. Month names, weekdays and times are not taken; a use that needs them gets a rule
   of its own on a date library, not more syntax here.
+
+### Country packages (rule-10, decided 2026-12-23)
+
+- Everything of one country lives in one workspace named by its ISO 3166-1 code in lower case
+  (`workspaces/tr` is `@leyyo/rule-tr`): its validators, its pipes, its format types and its
+  texts, with FQNs `leyyo.rule.<country>.<Name>` and texts under `leyyo.rule.<country>.error`.
+  Formats that countries share stay generic in `@leyyo/rule-format` with a country option
+  (`PostalCode<{ country }>`, `VatNumber`, `PhoneNumber`, `Iban<{ countries }>`).
+- A country package has a `types` subpath (`@leyyo/rule-tr/types`, `src/types.ts`) with no
+  runtime code: the format types (`src/formats.ts`) and the generated tags (`src/tags.ts`, under
+  the country's namespace, `tr.IsTckn`). It imports only the types of `@leyyo/rule-types`
+  (`Constrained`, `ruleTag`), so `-types` packages and front ends can use it.
+  `commands/rule-types.cjs` writes the tags of every country package from its `TARGETS`; a new
+  country is one more entry there.
+- `IsTckn` and `Tckn` left `@leyyo/rule-validator` and `@leyyo/rule-types` for
+  `leyyo.rule.tr.IsTckn` without an alias (nothing was published to npm).
+- `Tckn` and `Vkn` have no canonical pipe: eleven and ten digits have one form. `IsMersisNo`
+  takes sixteen digits only, no spaces or dashes, so it has none either; a pipe comes only if a
+  spaced or dashed form is ever taken.
+- A MERSIS number has no check digit of its own and more than one layout (on the tax number of a
+  company or the citizen number of a person), so `IsMersisNo` checks the form only.
+- The check digits follow the published algorithms (the same as python-stdnum's `tr.tckimlik`
+  and `tr.vkn`); the tests compute their samples with them. Samples are made up, never a real
+  person's or company's number.
+- `@leyyo/rule-assert` has no methods for country rules (it would install every country): a chain
+  takes them with `.rule(IsTckn())`.
 
 ### Asserts
 

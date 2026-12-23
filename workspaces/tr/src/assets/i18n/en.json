@@ -1,0 +1,7 @@
+{
+  "leyyo.rule.tr.error": {
+    "IsMersisNo": "Must be a MERSIS number",
+    "IsTckn": "Must be a Turkish citizen number",
+    "IsVkn": "Must be a Turkish tax number"
+  }
+}

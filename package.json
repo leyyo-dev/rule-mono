@@ -29,6 +29,7 @@
     "workspaces/validator",
     "workspaces/pipe",
     "workspaces/format",
+    "workspaces/tr",
     "workspaces/assert",
     "workspaces/sanitize"
   ],

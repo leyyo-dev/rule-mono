@@ -18,3 +18,4 @@ export type { ruleTag } from './symbols.ts';
 export { FieldCompareOpItems, type FieldCompareOp } from './field-compare-op.ts';
 export { TrimSideItems, type TrimSide } from './trim-side.ts';
 export type { Discriminated, DiscriminatedKeys } from './unions.ts';
+export type { Unbranded } from './unbranded.ts';

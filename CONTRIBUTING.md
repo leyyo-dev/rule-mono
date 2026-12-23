@@ -174,6 +174,22 @@ version of a package that did not change.
 - `@leyyo/rule-assert` has no methods for country rules (it would install every country): a chain
   takes them with `.rule(IsTckn())`.
 
+### `Unbranded` lives in `@leyyo/rule-types` (2026-12-23, todo cli-884 of leyyo/common-mono)
+
+- `Unbranded<T>` takes off only the brands of formats (`Format`, `Constrained`) and leaves a
+  project's own brands (`UserId`, `OrderId`), which keep two ids apart (decided by the user,
+  2026-12-23). It moved here from `@leyyo/http`, which re-exports it: the key of the brand is the
+  `format` symbol of `src/symbols.ts`, a `unique symbol` nothing outside this package can match,
+  and this package has no dependency, so `@leyyo/http`, publishers, producers and front ends all
+  reach one definition (the agent's choice of place, 2026-12-23).
+- A primitive is unbranded only when every key on it is one of this package's (`format`,
+  `formatOptions`, `ruleTag`, the marks); with any other key it stays whole, so a project's brand
+  on a format is not lost with it.
+- The package loads neither Node.js nor DOM types, so `Blob` and `ReadableStream` are read from
+  `typeof globalThis` and are `never` where the runtime's types lack them.
+- Its tests are in `test/remote-contract.test.ts` of `@leyyo/http` (leyyo/http-mono), which
+  already had them; none here yet.
+
 ### Asserts
 
 - A new validator in `@leyyo/rule-validator` or `@leyyo/rule-format` gets its method in

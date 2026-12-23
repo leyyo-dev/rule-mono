@@ -154,6 +154,42 @@ export interface InvoiceDto extends foobar.SameCurrency {
   FQN is `velo.Sales.Abc`, not the package's prefix and its name (`leyyo gen`). Its key is its
   own, so it stands next to `leyyo.Strict` and the rule tags.
 
+## Plain inputs: `Unbranded`
+
+`Unbranded<T>` is `T` as a sender writes it, before anything checked it: the input of a call or
+the payload of a message that leaves the process. The receiver checks what arrives, so the brand
+of a format on the way out only asks for a cast.
+
+```ts
+import type { Email, Integer, Unbranded } from '@leyyo/rule-types';
+
+declare const bikeId: unique symbol;
+type BikeId = string & { readonly [bikeId]: true }; // a brand of the project
+
+interface NewRental {
+  bike: BikeId;
+  rider: Email;
+  hours: Integer<{ min: 1 }>;
+}
+
+const input: Unbranded<NewRental> = { bike, rider: 'ada@velo.example', hours: 2 };
+// { bike: BikeId; rider: string; hours: number }
+```
+
+- A primitive with the brand of a format (`Format` or `Constrained`: `Email`, `Uuid`, an own
+  `Format<'velo.IsTaxNumber'>`), with its options, tags and marks, is its plain primitive,
+  through objects, arrays, tuples and unions; optional and `readonly` are kept. A value that has
+  its brand still fits.
+- A brand of the project stays (decided by the user, 2026-12-23): `BikeId` keeps two ids apart,
+  which no receiver can check, so a plain `string` and a `RiderId` are refused where a `BikeId`
+  is expected. A value with both (`Email & { readonly [verified]: true }`) keeps both.
+- Literal types, `Date`, binary values, streams, maps, sets and functions stay as they are; so
+  does an object type with a brand of its own. `Unbranded<T>` of a type parameter that is not
+  known yet takes no value of `T`: unbrand a known type.
+- `remoteContract.of(XApi)` of `@leyyo/http` types the inputs of a remote with it; the method of
+  a publisher or a producer names it by hand (`changed(data: Unbranded<EntryChanged>)`). Its
+  tests are in leyyo/http-mono (http-t343 to http-t345, http-t353, http-t354).
+
 ## Options
 
 The options of the rules of leyyo/rule-mono (`IbanOptions`, `CountryOptions`, ...) live here; the

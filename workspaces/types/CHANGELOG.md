@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.33 (2026-12-23)
+
+Unbranded strips only the Format brands; a project's own brands stay (cli-884)
+
 ## 2.0.32 (2026-12-23)
 
 rule-tr: the rules of Turkey in a package of their own (IsTckn, IsVkn, IsMersisNo; leyyo.rule.tr.*); IsTckn and Tckn leave rule-validator and rule-types (rule-10)

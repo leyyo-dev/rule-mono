@@ -317,7 +317,10 @@ function checkComparison(comparison: FieldComparison): void {
  * a number) fails, and the first comparison that fails names its fields. It has no JSON Schema
  * part: the standard cannot compare two fields.
  */
-export const CompareFields = defineValidator<FieldComparison | readonly FieldComparison[]>({
+export const CompareFields = defineValidator<
+  FieldComparison | readonly FieldComparison[],
+  'field' | 'class'
+>({
   fqn: 'leyyo.rule.CompareFields',
   targets: ['field', 'class'],
   validate: (options) => {

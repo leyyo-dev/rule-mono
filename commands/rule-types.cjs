@@ -123,6 +123,18 @@ function firstDocLine(text, index) {
   return end === -1 ? joined : joined.slice(0, end + 1);
 }
 
+// The first type argument of `defineValidator<O, K>`: the options; the second names the targets.
+function firstTypeArgument(text) {
+  let depth = 0;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === '<' || c === '(' || c === '[' || c === '{') depth++;
+    else if ((c === '>' && text[i - 1] !== '=') || c === ')' || c === ']' || c === '}') depth--;
+    else if (c === ',' && depth === 0) return text.slice(0, i);
+  }
+  return text;
+}
+
 function readRules(sources) {
   const rules = [];
   for (const workspace of sources) {
@@ -140,7 +152,7 @@ function readRules(sources) {
             if (text[at] === '<') depth++;
             else if (text[at] === '>' && text[at - 1] !== '=' && --depth === 0) break;
           }
-          options = text.slice(start, at).replace(/\s+/g, ' ').trim();
+          options = firstTypeArgument(text.slice(start, at)).replace(/\s+/g, ' ').trim();
           at++;
         }
         const fqn = /^\(\{\s*fqn:\s*'([^']+)'/.exec(text.slice(at));

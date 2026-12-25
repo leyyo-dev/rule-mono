@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.32 (2026-12-25)
+
+rule: raise the ranges of packages whose newer names are imported
+
 ## 2.0.31 (2026-12-25)
 
 rule: slow patterns are refused by the check of the core

@@ -113,7 +113,7 @@ describe('patterns of the code', () => {
     for (const make of [
       () => Matches('^(a+)+$'),
       () => NotMatch(/^(\w+\s?)*$/),
-      () => Matches('^(a|ab)*c$'),
+      () => Matches('^(a|aa)*c$'),
     ]) {
       testMatch.same(wrongOption(make), {
         code: 'leyyo.rule.unsafe-pattern',
@@ -129,6 +129,30 @@ describe('patterns of the code', () => {
       wrongOption(() => NotMatch(/^\d{1,3}(\.\d{1,3}){3}$/)),
       undefined,
     );
+  });
+});
+
+describe('a pattern the developer measured', () => {
+  test('[rule-t298] checked.reason lets a refused pattern run, and is needed', () => {
+    const pattern = '^(a+)+$';
+    const checked = { reason: 'the field takes 10 characters' };
+    assert.equal(
+      wrongOption(() => Matches({ pattern, checked })),
+      undefined,
+    );
+    assert.equal(
+      wrongOption(() => NotMatch({ pattern: /^(a+)+$/, checked })),
+      undefined,
+    );
+    for (const make of [
+      () => Matches({ pattern, checked: { reason: ' ' } }),
+      () => Matches({ pattern } as never),
+      () => NotMatch({ pattern: '(', checked }),
+    ]) {
+      assert.equal(wrongOption(make)?.code, 'leyyo.rule.invalid-option');
+    }
+    testMatch.same(passing(Matches({ pattern, checked }), ['aa', 'ab']), ['aa']);
+    testMatch.same(passing(NotMatch({ pattern, checked }), ['aa', 'ab']), ['ab']);
   });
 });
 

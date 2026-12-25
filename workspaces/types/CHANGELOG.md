@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.34 (2026-12-25)
+
+rule: slow patterns are refused by the check of the core
+
 ## 2.0.33 (2026-12-23)
 
 Unbranded strips only the Format brands; a project's own brands stay (cli-884)

@@ -9,6 +9,7 @@ import type {
   Base64Options,
   ByteLengthOptions,
   CharAtOptions,
+  CheckedPattern,
   Comparable,
   CountryOptions,
   DecimalNumberOptions,
@@ -1085,7 +1086,7 @@ export interface Lowercase<O extends string | undefined = undefined> {
  * A text the pattern matches somewhere (anchor it with `^...$` to match the whole text). The
  * validator `leyyo.rule.Matches`.
  */
-export interface Matches<O extends string | RegExp> {
+export interface Matches<O extends string | RegExp | CheckedPattern> {
   readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.Matches'; readonly options: O };
 }
 
@@ -1277,7 +1278,7 @@ export interface NotInstanceOf<O> {
 }
 
 /** A text the pattern matches nowhere. The validator `leyyo.rule.NotMatch`. */
-export interface NotMatch<O extends string | RegExp> {
+export interface NotMatch<O extends string | RegExp | CheckedPattern> {
   readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.NotMatch'; readonly options: O };
 }
 

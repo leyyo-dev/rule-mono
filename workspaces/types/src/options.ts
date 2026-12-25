@@ -333,6 +333,17 @@ export interface LengthRange {
   readonly max: number;
 }
 
+/** A pattern of `@Matches` and `@NotMatch` that the developer measured. */
+export interface CheckedPattern {
+  /** The regular expression, or its text. */
+  readonly pattern: string | RegExp;
+  /**
+   * Lets a pattern run that the check of patterns refuses, with the reason: how it was shown that
+   * no text makes it slow (`'2 ms on 100,000 characters that almost match'`).
+   */
+  readonly checked: { readonly reason: string };
+}
+
 /** Options of `@CharAt` and `@NotCharAt`. */
 export interface CharAtOptions {
   /** One character. */

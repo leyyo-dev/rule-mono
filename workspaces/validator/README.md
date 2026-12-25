@@ -80,9 +80,22 @@ loop (ReDoS). Such a pattern is refused when the rule is made, with the develope
 same characters (`(a+)+`, `^([a-z]+-?)*$`), a repeat of something that matches nothing (`(a*)*`),
 repeated alternatives that start alike (`(a|ab)*`) and backreferences. Everyday patterns pass:
 `^[a-z]+(-[a-z]+)*$`, `^\d{1,3}(\.\d{1,3}){3}$`. Repeats side by side that take the same
-characters (`^\d+\.?\d*$`) are polynomial and pass; put a `MaxLength` before such a pattern to
-bound them. A length limit alone is not enough for an exponential pattern: 30 characters can
-already take minutes.
+characters (`^\d+\.?\d*$`) are polynomial and pass: 80,000 characters take seconds. A `MaxLength` on the
+field bounds them only with a `@leyyo/core` that checks length rules before patterns (its behaviour
+change of 2026-12-25): there a text a length rule refuses is never matched, whatever the order the
+rules are written in. With an older one every rule of a field runs, so the pattern still reads the
+whole text. Bounded repeats in the pattern itself (`^\d{1,20}(\.\d{1,20})?$`) hold with both.
+For an exponential pattern no length limit is enough: 30 characters can already take minutes.
+
+The check is a help, not a proof. Up to the `@leyyo/core` of 2026-12-24 it looks only at where a
+repeated part starts and ends, and misses a repeat in the middle of the part that also takes what
+follows it (`^(.*,)*$`, `^(\w+\d)+$`) and a counted repeat with an exact count (`^(a+){20}$`); the
+next one refuses these too, and weighs a repeat with a count by the time its worst text takes:
+`^(\d+){1,3}$` passes, `^(\d+,?){10}$` does not. Write the parts so they cannot take each other's characters (`^([^,]*,)*$`).
+
+A pattern the check refuses though you measured it runs with the reason next to it (rule-t298):
+`@Matches({ pattern: /.../, checked: { reason: '2 ms on 100,000 characters that almost match' } })`.
+Measure with a long text that matches up to its last character; the reason is needed.
 
 - `undefined` and `null` are left to the field's type (`'text | undefined'`); only `NotEmpty`
   checks them.

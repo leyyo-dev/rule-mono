@@ -99,5 +99,6 @@ export {
   SingleLine,
   StartsWith,
   type CharAtOptions,
+  type CheckedPattern,
   type LengthRange,
 } from './string.ts';

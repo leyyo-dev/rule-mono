@@ -13,7 +13,7 @@ import {
 } from '@leyyo/rule';
 import { escapePattern, sourceOf } from './json-schema.ts';
 import { hasLineBreak, linesOf, wordCount } from './values.ts';
-import type { CharAtOptions, LengthRange } from '@leyyo/rule-types';
+import type { CharAtOptions, CheckedPattern, LengthRange } from '@leyyo/rule-types';
 
 /** Checks a text; any other value fails. */
 function text(test: (value: string) => boolean, params: ErrorParams = {}) {
@@ -29,6 +29,27 @@ function regExpOf(pattern: string | RegExp): RegExp {
   return typeof pattern === 'string'
     ? new RegExp(pattern)
     : new RegExp(pattern.source, pattern.flags.replaceAll(/[gy]/g, ''));
+}
+
+/** What `@Matches` and `@NotMatch` take: a pattern, or one the developer measured. */
+type PatternOption = string | RegExp | CheckedPattern;
+
+/** The pattern of an option of `@Matches` or `@NotMatch`. */
+function givenPattern(option: PatternOption): string | RegExp {
+  return typeof option === 'string' || option instanceof RegExp ? option : option.pattern;
+}
+
+/** Checks the option of `@Matches` or `@NotMatch`; a measured pattern needs its reason. */
+function checkPatternOption(rule: string, option: unknown): void {
+  if (typeof option !== 'object' || option === null || option instanceof RegExp) {
+    checkPattern(rule, option);
+    return;
+  }
+  const { pattern, checked } = option as Partial<CheckedPattern>;
+  if (typeof checked?.reason !== 'string' || checked.reason.trim() === '') {
+    failOption(rule, 'checked.reason', 'a text that says how the pattern was measured');
+  }
+  checkPattern(rule, pattern, { isChecked: true });
 }
 
 /** One character (one UTF-16 code unit, as `charAt` gives it) and its index. */
@@ -105,26 +126,35 @@ export const BetweenLength = defineValidator<LengthRange>({
 });
 
 /** A text the pattern matches somewhere (anchor it with `^...$` to match the whole text). */
-export const Matches = defineValidator<string | RegExp>({
+export const Matches = defineValidator<string | RegExp | CheckedPattern>({
   fqn: 'leyyo.rule.Matches',
   validate: (pattern) => {
-    checkPattern('leyyo.rule.Matches', pattern);
+    checkPatternOption('leyyo.rule.Matches', pattern);
   },
   message: 'Must match {{pattern}}',
-  properties: byKind({ string: (pattern: string | RegExp) => patternOf(sourceOf(pattern)) }),
-  check: (value, pattern) => (matching(value, pattern) ? undefined : { pattern: String(pattern) }),
+  properties: byKind({
+    string: (option: PatternOption) => patternOf(sourceOf(givenPattern(option))),
+  }),
+  check: (value, option) => {
+    const pattern = givenPattern(option);
+    return matching(value, pattern) ? undefined : { pattern: String(pattern) };
+  },
 });
 
 /** A text the pattern matches nowhere. */
-export const NotMatch = defineValidator<string | RegExp>({
+export const NotMatch = defineValidator<string | RegExp | CheckedPattern>({
   fqn: 'leyyo.rule.NotMatch',
   validate: (pattern) => {
-    checkPattern('leyyo.rule.NotMatch', pattern);
+    checkPatternOption('leyyo.rule.NotMatch', pattern);
   },
   message: 'Must not match {{pattern}}',
-  properties: byKind({ string: (pattern: string | RegExp) => notPattern(sourceOf(pattern)) }),
-  check: (value, pattern) =>
-    text((v) => !regExpOf(pattern).test(v), { pattern: String(pattern) })(value),
+  properties: byKind({
+    string: (option: PatternOption) => notPattern(sourceOf(givenPattern(option))),
+  }),
+  check: (value, option) => {
+    const pattern = givenPattern(option);
+    return text((v) => !regExpOf(pattern).test(v), { pattern: String(pattern) })(value);
+  },
 });
 
 /** A text that starts with `prefix`. */
@@ -323,4 +353,4 @@ export const MaxWords = defineValidator<number>({
   check: (value, max) => text((v) => wordCount(v) <= max, { max })(value),
 });
 
-export type { CharAtOptions, LengthRange } from '@leyyo/rule-types';
+export type { CharAtOptions, CheckedPattern, LengthRange } from '@leyyo/rule-types';

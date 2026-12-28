@@ -3,7 +3,7 @@
 
 /** The key of a format's brand: the FQN of its validator. */
 export declare const format: unique symbol;
-/** The key of a format's options, read by the scanner of `leyyo gen`. */
+/** The key of a format's options, read by the scanner of `leyyo extract`. */
 export declare const formatOptions: unique symbol;
 /** The key of a rule tag: the FQN of its validator or pipe and its options. */
 export declare const ruleTag: unique symbol;

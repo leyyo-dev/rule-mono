@@ -11,9 +11,9 @@ import type {
   CharAtOptions,
   CheckedPattern,
   Comparable,
-  CountryOptions,
   DecimalNumberOptions,
   DecimalOptions,
+  DistinctOptions,
   DotPartsOptions,
   ExtractOptions,
   FieldComparison,
@@ -47,7 +47,6 @@ import type {
   SortOptions,
   StripLowOptions,
   SubstringOptions,
-  UniqueOptions,
   UuidOptions,
   VatNumberOptions,
 } from './options.ts';
@@ -199,6 +198,13 @@ export interface CropSize<O extends number> {
  */
 export interface Default<O> {
   readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.Default'; readonly options: O };
+}
+
+/**
+ * Keeps the first of equal items (or of items with the same `by`). The pipe `leyyo.rule.Distinct`.
+ */
+export interface Distinct<O extends DistinctOptions | undefined = undefined> {
+  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.Distinct'; readonly options: O };
 }
 
 /** Divides a number, e.g. The pipe `leyyo.rule.Divide`. */
@@ -378,14 +384,6 @@ export interface IsConsumerGroup {
 }
 
 /**
- * A country code of ISO 3166-1 that is assigned: `TR` by default, `TUR` with `{ alpha: 3 }`. The
- * validator `leyyo.rule.IsCountry`.
- */
-export interface IsCountry<O extends CountryOptions | undefined = undefined> {
-  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsCountry'; readonly options: O };
-}
-
-/**
  * A cron schedule of five fields, as Kubernetes CronJobs and the cron daemons take it: minute
  * (0-59), hour (0-23), day of the month (1-31), month (1-12 or `jan`-`dec`) and day of the week
  * (0-7, 0 and 7 are Sunday, or `sun`-`sat`). The validator `leyyo.rule.IsCronExpression`.
@@ -401,14 +399,6 @@ export interface IsCronExpression {
  */
 export interface IsCuid2 {
   readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsCuid2' };
-}
-
-/**
- * A currency code of ISO 4217 that is in use: `TRY`, `EUR`; lower case passes too, as for
- * `@IsCountry`. The validator `leyyo.rule.IsCurrency`.
- */
-export interface IsCurrency {
-  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsCurrency' };
 }
 
 /**
@@ -488,16 +478,6 @@ export interface IsEmpty {
 /** An even integer (negative ones too). The validator `leyyo.rule.IsEven`. */
 export interface IsEven {
   readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsEven' };
-}
-
-/**
- * The name of one file, portable to Linux, macOS and Windows (`summary.pdf`): at most 255 bytes in
- * UTF-8, none of `/ \ < > : " | ? *` and no control characters, not `.` or `..`, not ending with a
- * space or a dot, not a device name of Windows (`CON`, `nul.txt`, `COM1`). The validator
- * `leyyo.rule.IsFileName`.
- */
-export interface IsFileName {
-  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.IsFileName' };
 }
 
 /**
@@ -1530,13 +1510,6 @@ export interface Trunc {
  */
 export interface Unescape {
   readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.Unescape' };
-}
-
-/**
- * Keeps the first of equal items (or of items with the same `by`). The pipe `leyyo.rule.Unique`.
- */
-export interface Unique<O extends UniqueOptions | undefined = undefined> {
-  readonly [ruleTag]?: { readonly fqn: 'leyyo.rule.Unique'; readonly options: O };
 }
 
 /**

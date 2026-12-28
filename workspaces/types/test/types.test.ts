@@ -8,7 +8,6 @@ import type {
   CronExpression,
   Cuid2,
   Decimal,
-  FileName,
   DotParts,
   Email,
   I18nKey,
@@ -152,7 +151,6 @@ describe('cases', () => {
     expectTypeOf<number>().toExtend<UnixTimestamp>();
     expectTypeOf<Money>().toExtend<number>();
     expectTypeOf<string>().toExtend<SafePath>();
-    expectTypeOf<string>().toExtend<FileName>();
     expectTypeOf<string>().toExtend<Password<{ minLength: 12; classes: ['upper', 'digit'] }>>();
     expectTypeOf<string>().toExtend<Otp<{ length: 8 }>>();
     expectTypeOf<string>().toExtend<TimeZone>();

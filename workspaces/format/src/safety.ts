@@ -9,18 +9,12 @@ import {
 } from '@leyyo/rule-types';
 import { FQN } from './leyyo/namespace.ts';
 
-// The formats that keep a service safe (rule-10): paths and file names that cannot leave their
-// folder or break a file system, passwords and one-time codes.
+// The formats that keep a service safe (rule-10): paths that cannot leave their folder,
+// passwords and one-time codes.
 
 /** The control characters of ASCII and the delete character. */
 // eslint-disable-next-line no-control-regex -- the control characters are what it looks for
 const CONTROL = /[\u0000-\u001f\u007f]/;
-/** The characters a file name never holds on one of Linux, macOS and Windows. */
-const NOT_IN_NAME = /[/\\<>:"|?*]/;
-/** The device names of Windows, with or without an extension: `CON`, `nul.txt`, `COM1`. */
-const DEVICE = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?$/i;
-/** The longest file name of the common file systems, in bytes (ext4, APFS, NTFS by characters). */
-const MAX_NAME_BYTES = 255;
 /** A drive letter at the start of a Windows path: `C:`. */
 const DRIVE = /^[A-Za-z]:/;
 /** Digits only. */
@@ -33,21 +27,6 @@ const CLASS_TESTS: Readonly<Record<PasswordClass, RegExp>> = {
   digit: /\p{Nd}/u,
   symbol: /[^\p{L}\p{N}\s]/u,
 };
-
-/** Whether `name` is one portable file name. */
-function isFileName(name: unknown): boolean {
-  return (
-    typeof name === 'string' &&
-    name.length > 0 &&
-    Buffer.byteLength(name, 'utf8') <= MAX_NAME_BYTES &&
-    name !== '.' &&
-    name !== '..' &&
-    !CONTROL.test(name) &&
-    !NOT_IN_NAME.test(name) &&
-    !/[ .]$/.test(name) &&
-    !DEVICE.test(name)
-  );
-}
 
 /** Whether `path` is a relative path that cannot leave the folder it is joined to. */
 function isSafePath(path: unknown): boolean {
@@ -139,19 +118,6 @@ export const IsFolder = defineValidator<FolderOptions | undefined>({
       ['/var/data/reports', 'reports/2026'].filter((f) => isFolder(f, options?.absolute)),
   }),
   check: (value, options) => (isFolder(value, options?.absolute) ? undefined : {}),
-});
-
-/**
- * The name of one file, portable to Linux, macOS and Windows (`summary.pdf`): at most 255 bytes in
- * UTF-8, none of `/ \ < > : " | ? *` and no control characters, not `.` or `..`, not ending with a
- * space or a dot, not a device name of Windows (`CON`, `nul.txt`, `COM1`).
- */
-export const IsFileName = defineValidator({
-  fqn: FQN.of('IsFileName'),
-  primitive: 'string',
-  message: 'Must be a file name',
-  properties: samples({ string: () => ['summary.pdf', 'Rapor 2026 (son).xlsx'] }),
-  check: (value) => (isFileName(value) ? undefined : {}),
 });
 
 /**

@@ -1,14 +1,11 @@
 import { defineValidator } from '@leyyo/core';
-import { byKind, checkOneOf, samples } from '@leyyo/rule';
+import { byKind, samples } from '@leyyo/rule';
 import validator from 'validator';
 import { onText } from './text-test.ts';
-import type { CountryOptions } from '@leyyo/rule-types';
 import { FQN } from './leyyo/namespace.ts';
 
 const isLocale = onText((t) => validator.isLocale(t));
 const isAlpha2 = onText((t) => validator.isISO31661Alpha2(t));
-const isAlpha3 = onText((t) => validator.isISO31661Alpha3(t));
-const isCurrency = onText((t) => validator.isISO4217(t));
 const isLanguage = onText((t) => validator.isISO6391(t));
 /** The form of a subdivision code: two letters, a dash and one to three letters or digits. */
 const SUBDIVISION = /^[A-Z]{2}-[0-9A-Z]{1,3}$/;
@@ -23,50 +20,6 @@ export const IsLocale = defineValidator({
   message: 'Must be a locale',
   properties: samples({ string: () => ['en-US', 'tr-TR', 'de-DE'] }),
   check: (value) => (isLocale(value) ? undefined : {}),
-});
-
-/**
- * A country code of ISO 3166-1 that is assigned: `TR` by default, `TUR` with `{ alpha: 3 }`.
- * Lower case passes too (`tr`); add `@Uppercase()` of `@leyyo/rule-pipe` to store one form.
- * @see ISO 3166-1
- */
-export const IsCountry = defineValidator<CountryOptions | undefined>({
-  fqn: FQN.of('IsCountry'),
-  primitive: 'string',
-  validate: (options) => {
-    checkOneOf('leyyo.rule.IsCountry', options?.alpha, 'alpha', [2, 3]);
-  },
-  message: 'Must be a country code',
-  properties: {
-    ...byKind({
-      string: (options: CountryOptions | undefined) => ({
-        pattern: `^[A-Za-z]{${String(options?.alpha ?? 2)}}$`,
-      }),
-    }),
-    ...samples({
-      string: (options: CountryOptions | undefined) =>
-        options?.alpha === 3 ? ['TUR', 'DEU', 'USA'] : ['TR', 'DE', 'US'],
-    }),
-  },
-  check: (value, options) =>
-    (options?.alpha === 3 ? isAlpha3(value) : isAlpha2(value))
-      ? undefined
-      : { alpha: options?.alpha ?? 2 },
-});
-
-/**
- * A currency code of ISO 4217 that is in use: `TRY`, `EUR`; lower case passes too, as for `@IsCountry`.
- * @see ISO 4217
- */
-export const IsCurrency = defineValidator({
-  fqn: FQN.of('IsCurrency'),
-  primitive: 'string',
-  message: 'Must be a currency code',
-  properties: {
-    ...byKind({ string: () => ({ pattern: '^[A-Za-z]{3}$' }) }),
-    ...samples({ string: () => ['TRY', 'EUR', 'USD'] }),
-  },
-  check: (value) => (isCurrency(value) ? undefined : {}),
 });
 
 /**
@@ -104,5 +57,3 @@ export const IsSubdivision = defineValidator({
       ? undefined
       : {},
 });
-
-export type { CountryOptions } from '@leyyo/rule-types';

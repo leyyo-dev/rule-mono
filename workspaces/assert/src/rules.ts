@@ -85,10 +85,8 @@ import {
   IsByteLength,
   IsCardExpiry,
   IsConsumerGroup,
-  IsCountry,
   IsCronExpression,
   IsCuid2,
-  IsCurrency,
   IsDataUri,
   IsDecimal,
   IsDecimalNumber,
@@ -96,7 +94,6 @@ import {
   IsDotParts,
   IsEan13,
   IsEmoji,
-  IsFileName,
   IsFolder,
   IsFqdn,
   IsFqn,
@@ -548,16 +545,6 @@ export abstract class AssertRules {
     return this.rule(StartsWith(...args));
   }
 
-  /** `IsCountry` of `@leyyo/rule-format`. */
-  country(...args: Parameters<typeof IsCountry>): this {
-    return this.rule(IsCountry(...args));
-  }
-
-  /** `IsCurrency` of `@leyyo/rule-format`. */
-  currency(...args: Parameters<typeof IsCurrency>): this {
-    return this.rule(IsCurrency(...args));
-  }
-
   /** `IsLocale` of `@leyyo/rule-format`. */
   locale(...args: Parameters<typeof IsLocale>): this {
     return this.rule(IsLocale(...args));
@@ -726,11 +713,6 @@ export abstract class AssertRules {
   /** `IsSafePath` of `@leyyo/rule-format`. */
   safePath(...args: Parameters<typeof IsSafePath>): this {
     return this.rule(IsSafePath(...args));
-  }
-
-  /** `IsFileName` of `@leyyo/rule-format`. */
-  fileName(...args: Parameters<typeof IsFileName>): this {
-    return this.rule(IsFileName(...args));
   }
 
   /** `IsPassword` of `@leyyo/rule-format`. */

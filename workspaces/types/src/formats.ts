@@ -6,7 +6,6 @@ import type { Constrained, Format } from './format.ts';
 import type {
   Base32Options,
   Base64Options,
-  CountryOptions,
   DecimalNumberOptions,
   DecimalOptions,
   DotPartsOptions,
@@ -102,11 +101,6 @@ export type Port = Constrained<'leyyo.core.Port', undefined, number>;
 export type Bic = Constrained<'leyyo.rule.IsBic'>;
 /** A payment card number that passes the Luhn check; `pii`. */
 export type CardNumber = Constrained<'leyyo.rule.IsCardNumber'>;
-/** A country code of ISO 3166-1, alpha-2 by default. */
-export type CountryCode<O extends CountryOptions | undefined = CountryOptions | undefined> =
-  Constrained<'leyyo.rule.IsCountry', O>;
-/** A currency code of ISO 4217 (`TRY`, `EUR`). */
-export type CurrencyCode = Constrained<'leyyo.rule.IsCurrency'>;
 /** A `data:` URI (RFC 2397). */
 export type DataUri = Constrained<'leyyo.rule.IsDataUri'>;
 /** A fully qualified domain name (`example.com`). */
@@ -239,7 +233,7 @@ export type Decimal<O extends DecimalNumberOptions | undefined = DecimalNumberOp
 export type Percent = Constrained<'leyyo.rule.IsPercent', undefined, number>;
 /**
  * An amount of money in the minor unit of its currency, as a safe integer (`1999` for 19.99 TRY);
- * negative for a refund or a debt. The currency is another field (`CurrencyCode`).
+ * negative for a refund or a debt. The currency is another field (`CurrencyCode` of `@leyyo/caller-types`).
  */
 export type Money = Constrained<'leyyo.rule.IsMoney', undefined, number>;
 /**
@@ -248,12 +242,6 @@ export type Money = Constrained<'leyyo.rule.IsMoney', undefined, number>;
  * is joined to.
  */
 export type SafePath = Constrained<'leyyo.rule.IsSafePath'>;
-/**
- * The name of one file, portable to Linux, macOS and Windows (`summary.pdf`): at most 255 bytes,
- * none of `/ \ < > : " | ? *` and no control characters, not `.` or `..`, not ending with a space or
- * a dot, not a reserved device name of Windows (`CON`, `NUL`, `COM1`, ...).
- */
-export type FileName = Constrained<'leyyo.rule.IsFileName'>;
 /**
  * A password of at least `minLength` characters (8 by default) with each of `classes`
  * (`Password<{ minLength: 12, classes: ['upper', 'digit'] }>`). Mark the field `Secret` too.

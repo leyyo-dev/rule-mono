@@ -43,7 +43,7 @@ and an Angular application use them without pulling Node.js code. The design is
 
 ## Format types
 
-A field's type says its format; `leyyo gen` reads the validator's FQN and the options from it.
+A field's type says its format; `leyyo extract` reads the validator's FQN and the options from it.
 
 ```ts
 import type { Email, Iban, Integer, PlainText } from '@leyyo/rule-types';
@@ -59,7 +59,7 @@ export interface CreateOrderDto {
 - A format with a canonical form is branded (`Format<F, O>`): `Iban`, `PhoneNumber`, `Email`,
   `IsoDate`, `Uuid`. A plain `string` does not fit; the value comes from the pipeline.
 - A format that only constrains (`Constrained<F, O>`) takes a plain value: `PlainText`, `Integer`,
-  `WebUrl`, `CountryCode`, `IpAddress`, `CardNumber` (personal data, like `Iban`,
+  `WebUrl`, `Host`, `IpAddress`, `CardNumber` (personal data, like `Iban`,
   `PhoneNumber` and `Email`), ... The formats of one country are in its own package (`Tckn`,
   `Vkn` and `MersisNo` in `@leyyo/rule-tr/types`).
 - The names of the platform's naming rules only constrain: `DotParts<{ min, max }>`,
@@ -68,7 +68,7 @@ export interface CreateOrderDto {
   `@leyyo/rule-format`.
 - The basics, safety, time and identifiers only constrain, with their validators in
   `@leyyo/rule-format`: the numbers `Natural`, `Decimal<{ scale }>`, `Percent`, `Money` (minor
-  units) and `UnixTimestamp`; `SafePath`, `FileName`, `Password<{ minLength, classes }>` (with
+  units) and `UnixTimestamp`; `SafePath`, `Password<{ minLength, classes }>` (with
   `PasswordClass`), `Otp<{ length }>`; `IsoDuration`, `YearMonth`, `CronExpression`; `Ulid`,
   `Cuid2`, `NanoId<{ length }>`, `Urn`. `TimeZone` names `leyyo.core.TimeZone` of `@leyyo/core`,
   `Slug` names `leyyo.text.IsSlug` of `@leyyo/text-slug`.
@@ -107,7 +107,7 @@ The tags are generated from the definitions of the rules by `commands/rule-types
 
 A project writes its own tags with `RuleTag<F, O>`, in its own namespace, next to the
 `defineValidator` (or `definePipe`) of the same FQN; the options type is shared, so the IDE
-completes and checks a tag's options and `leyyo gen` reads them from the literal:
+completes and checks a tag's options and `leyyo extract` reads them from the literal:
 
 ```ts
 // src/rules/tax-rule.ts
@@ -151,7 +151,7 @@ export interface InvoiceDto extends foobar.SameCurrency {
   `leyyo.AllowExtraProperties` keeps them; without either the application's `INPUT_EXTRA` decides
   (dropped with a log by default).
 - `interface Abc extends leyyo.Namespace<'velo.Sales'>` puts the interface into a namespace: its
-  FQN is `velo.Sales.Abc`, not the package's prefix and its name (`leyyo gen`). Its key is its
+  FQN is `velo.Sales.Abc`, not the package's prefix and its name (`leyyo extract`). Its key is its
   own, so it stands next to `leyyo.Strict` and the rule tags.
 
 ## Plain inputs: `Unbranded`
@@ -192,6 +192,6 @@ const input: Unbranded<NewRental> = { bike, rider: 'ada@velo.example', hours: 2 
 
 ## Options
 
-The options of the rules of leyyo/rule-mono (`IbanOptions`, `CountryOptions`, ...) live here; the
+The options of the rules of leyyo/rule-mono (`IbanOptions`, `UrlOptions`, ...) live here; the
 rule packages import them. The literals `TrimSide`, `HashAlgorithm` and `HashEncoding` live here
 too, with their lists; the rule packages register them.

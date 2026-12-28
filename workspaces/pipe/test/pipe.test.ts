@@ -33,7 +33,7 @@ import {
   ToJsonString,
   Trim,
   Trunc,
-  Unique,
+  Distinct,
   Uppercase,
 } from '@leyyo/rule-pipe';
 import { TrimSideItems } from '@leyyo/rule';
@@ -171,8 +171,8 @@ describe('list', () => {
   });
 
   test('[rule-t108] unique items, sorted items; sets stay sets', () => {
-    testMatch.same(each(Unique(), [[1, 2, 1, { a: 1 }, { a: 1 }]]), [[1, 2, { a: 1 }]]);
-    const byId = Unique({ by: (i) => (i as { id: number }).id });
+    testMatch.same(each(Distinct(), [[1, 2, 1, { a: 1 }, { a: 1 }]]), [[1, 2, { a: 1 }]]);
+    const byId = Distinct({ by: (i) => (i as { id: number }).id });
     testMatch.same(each(byId, [[{ id: 1 }, { id: 1, x: 2 }, { id: 2 }]]), [[{ id: 1 }, { id: 2 }]]);
     testMatch.same(each(Sort(), [[3, 1, 2], ['b', 'a'], new Set([2, 1])]), [
       [1, 2, 3],
@@ -188,7 +188,7 @@ describe('list', () => {
     const cases: [FieldDecorator, () => unknown, string?][] = [
       [Sort(), () => [3, 1, 2]],
       [Sort(), () => new Set([2, 1])],
-      [Unique(), () => [1, 2, 1]],
+      [Distinct(), () => [1, 2, 1]],
       [CropSize(1), () => ({ a: 1, b: 2 })],
       [
         CropSize(1),
@@ -280,7 +280,7 @@ describe('list', () => {
   test('[rule-t111] values of another kind stay as they are', () => {
     assert.equal(run(Trim(), 5), 5);
     assert.equal(run(Round(), 'x'), 'x');
-    assert.equal(run(Unique(), 'x'), 'x');
+    assert.equal(run(Distinct(), 'x'), 'x');
     testMatch.same(run(SortedKeys(), [2, 1]), [2, 1]);
     assert.equal(run(Split(','), 5), 5);
     assert.equal(run(FromJsonString(), 5), 5);
@@ -416,17 +416,17 @@ describe('hardening', () => {
     assert.equal(parseInput<Partial<Settings>>({ limit: 3 }, Patch).limit, 3);
   });
 
-  test('[rule-t116] Unique compares in one pass, also for objects', () => {
+  test('[rule-t116] Distinct compares in one pass, also for objects', () => {
     const list = Array.from({ length: 2000 }, (_v, index) => ({ id: index % 1000 }));
     const isEqual = vi.spyOn(collection, 'isEqual');
     try {
-      assert.equal((run(Unique(), list) as unknown[]).length, 1000);
+      assert.equal((run(Distinct(), list) as unknown[]).length, 1000);
       assert.ok(isEqual.mock.calls.length <= 1000);
     } finally {
       isEqual.mockRestore();
     }
     const invalid = [new Date(Number.NaN), new Date(Number.NaN)];
-    assert.equal((run(Unique(), invalid) as unknown[]).length, 2);
+    assert.equal((run(Distinct(), invalid) as unknown[]).length, 2);
   });
 
   test('[rule-t117] Lowercase and Uppercase take a BCP 47 locale', () => {

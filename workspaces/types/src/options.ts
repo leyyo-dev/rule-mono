@@ -8,15 +8,6 @@ import type { PasswordClass } from './password-class.ts';
 
 // @leyyo/rule-format
 
-/** Options of `@IsCountry`. */
-export interface CountryOptions {
-  /**
-   * `2` for `TR` (ISO 3166-1 alpha-2, the default) or `3` for `TUR` (alpha-3).
-   * @see ISO 3166-1
-   */
-  readonly alpha?: 2 | 3;
-}
-
 /** Options of `@IsRgbColor`. */
 export interface RgbColorOptions {
   /** Whether percentages pass too (`rgb(10%,20%,30%)`); `true` by default. */
@@ -220,8 +211,8 @@ export interface LocaleDateOptions {
 
 // @leyyo/rule-pipe
 
-/** Options of `@Unique`. */
-export interface UniqueOptions {
+/** Options of `@Distinct`. */
+export interface DistinctOptions {
   /** What makes two items the same, e.g. `(order) => order.id`; the whole item by default. */
   readonly by?: (item: unknown) => unknown;
 }

@@ -60,7 +60,7 @@ npm install @leyyo/rule-pipe @leyyo/rule @leyyo/util-collection @leyyo/core
 
 ```ts
 import { Field } from '@leyyo/core';
-import { Lowercase, Split, Unique } from '@leyyo/rule-pipe';
+import { Lowercase, Split, Distinct } from '@leyyo/rule-pipe';
 
 class SearchQuery {
   @Field('leyyo.core.PlainText')
@@ -68,7 +68,7 @@ class SearchQuery {
   term!: string;
   @Field('leyyo.core.PlainText[]')
   @Split(',')
-  @Unique()
+  @Distinct()
   tags!: string[];
 }
 ```
@@ -78,7 +78,7 @@ class SearchQuery {
 | general | `Default`, `FromJsonString`, `ToJsonString`                                                                                                                          |
 | number  | `CropMin`, `CropMax`, `Floor`, `Round`, `Trunc`                                                                                                                      |
 | text    | `Trim`, `Lowercase`, `Uppercase`, `Replace`, `Extract`, `Substring`, `CropLength`, `PadStart`, `PadEnd`, `AppendStart`, `AppendEnd`, `RemoveTabs`, `StripEmptyLines` |
-| list    | `Split`, `Unique`, `Sort`, `CropSize`, `RemoveItems`, `AddItems`, `RemoveKeys`, `AddKeys`, `SortedKeys`                                                              |
+| list    | `Split`, `Distinct`, `Sort`, `CropSize`, `RemoveItems`, `AddItems`, `RemoveKeys`, `AddKeys`, `SortedKeys`                                                            |
 
 - A pipe never changes its input: lists, sets, maps and objects come back as new ones (rule-t221).
 - A value of a kind a pipe does not change stays as it is; the cast or a validator reports it.
@@ -95,7 +95,7 @@ class SearchQuery {
 
 ### Pipes that change their own result
 
-Most pipes give the same value when they run again (`Trim`, `Lowercase`, `Round`, `Unique`, ...).
+Most pipes give the same value when they run again (`Trim`, `Lowercase`, `Round`, `Distinct`, ...).
 These do not, and change their own result once more at every run:
 
 | Pipe                          | Again                                                |

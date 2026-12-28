@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/rule-validator",
-  "version": "2.0.33",
+  "version": "2.0.34",
   "description": "Validators of DTO fields for the Leyyo platform: numbers, strings, lists, objects and dates",
   "keywords": [
     "leyyo",
@@ -57,7 +57,7 @@
     "x:type": "tsc --noEmit"
   },
   "peerDependencies": {
-    "@leyyo/core": "^2.0.317",
+    "@leyyo/core": "^2.0.321",
     "@leyyo/rule": "^2.0.0",
     "@leyyo/rule-types": "^2.0.34",
     "@leyyo/rule-zod": "^2.0.0",
@@ -65,7 +65,7 @@
     "@leyyo/util-uuid": "^2.0.10"
   },
   "devDependencies": {
-    "@leyyo/core": "^2.0.317",
+    "@leyyo/core": "^2.0.321",
     "@leyyo/rule": "*",
     "@leyyo/rule-types": "*",
     "@leyyo/rule-zod": "*",

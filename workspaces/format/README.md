@@ -49,15 +49,15 @@ npm install @leyyo/rule-format @leyyo/rule @leyyo/rule-zod @leyyo/util-collectio
 
 ```ts
 import { Field } from '@leyyo/core';
-import { IsCountry, IsHexColor, IsSemVer, StripLow } from '@leyyo/rule-format';
+import { IsHexColor, IsLanguage, IsSemVer, StripLow } from '@leyyo/rule-format';
 
 class ReleaseDto {
   @Field('leyyo.core.PlainText')
   @IsSemVer()
   version!: string;
   @Field('leyyo.core.PlainText')
-  @IsCountry()
-  country!: string;
+  @IsLanguage()
+  language!: string;
   @Field('leyyo.core.PlainText')
   @IsHexColor()
   color!: string;
@@ -69,13 +69,13 @@ class ReleaseDto {
 
 | Group       | Validators                                                                                                                           |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| codes       | `IsLocale`, `IsCountry`, `IsCurrency`, `IsLanguage`, `IsSubdivision`                                                                 |
+| codes       | `IsLocale`, `IsLanguage`, `IsSubdivision`                                                                                            |
 | characters  | `IsAlpha`, `IsAlphanumeric`, `IsAscii`, `IsMultibyte`, `IsLowercase`, `IsUppercase`, `IsDigits`, `IsDecimal`, `IsByteLength`         |
 | encodings   | `IsBase32`, `IsBase58`, `IsBase64`, `IsBase64Url`, `IsHexadecimal`, `IsDataUri`, `IsUtf8`, `IsJsonText`, `IsEmoji`                   |
 | identifiers | `IsHash`, `IsMongoId`, `IsSemVer`, `IsMimeType`, `IsIsrc`, `IsIssn`, `IsImei`, `IsBic`, `IsPassportNumber`, `IsFqdn`, `IsMacAddress` |
 | names       | `IsDotParts`, `IsKafkaTopic`, `IsConsumerGroup`, `IsI18nKey`, `IsRedisKey`, `IsMetricName`, `IsFqn`                                  |
 | numbers     | `IsNatural`, `IsDecimalNumber`, `IsPercent`, `IsMoney`                                                                               |
-| safety      | `IsSafePath`, `IsFileName`, `IsFolder`, `IsPassword`, `IsOtp`                                                                        |
+| safety      | `IsSafePath`, `IsFolder`, `IsPassword`, `IsOtp`                                                                                      |
 | time        | `IsIsoDuration`, `IsYearMonth`, `IsUnixTimestamp`, `IsCronExpression`, `IsLocaleDate`                                                |
 | generated   | `IsUlid`, `IsCuid2`, `IsNanoId`, `IsXid`, `IsKsuid`, `IsUrn`                                                                         |
 | network     | `IsIpCidr`, `IsHostname`, `IsJwt`, `IsHttpHeaderName`                                                                                |
@@ -83,6 +83,9 @@ class ReleaseDto {
 | colors      | `IsHexColor`, `IsRgbColor`                                                                                                           |
 | coordinates | `IsLatLong`, `IsLatitude`, `IsLongitude`                                                                                             |
 | pipes       | `Escape`, `Unescape`, `StripLow`                                                                                                     |
+
+A country, a currency and a time zone of a caller are checked by `@IsCountry`, `@IsCurrency` and
+`@IsTimeZone` of `@leyyo/caller-geo`, the name of a file by `@IsFileName` of `@leyyo/file-upload`.
 
 - The validators check texts; any other value fails. `IsLatitude` and `IsLongitude` also take
   numbers; as format types (`Latitude`, `Longitude` of `@leyyo/rule-types`) the value is a number,
@@ -116,12 +119,9 @@ class ReleaseDto {
   - `IsPercent`: from 0 to 100, both included.
   - `IsMoney`: an amount in the minor unit of its currency, a safe integer (`1999` for 19.99);
     the currency is another field.
-- Safety (`SafePath`, `FileName`, `Password`, `Otp`):
+- Safety (`SafePath`, `Password`, `Otp`):
   - `IsSafePath`: a relative path of `/`-separated names that cannot leave the folder it is joined
     to: no leading `/`, no drive letter, no `\`, no empty, `.` or `..` part, no control characters.
-  - `IsFileName`: one name portable to Linux, macOS and Windows: at most 255 bytes, none of
-    `/ \ < > : " | ? *`, not `.` or `..`, not ending with a space or a dot, not a device name of
-    Windows (`CON`, `nul.txt`, `COM1`).
   - `IsPassword({ minLength, classes })`: at least `minLength` characters (8 by default, as NIST SP
     800-63B asks) with each of `classes` (`lower`, `upper`, `digit`, `symbol`; none by default, as
     NIST advises); the violation's `missing` param names the classes it lacks. Mark the field

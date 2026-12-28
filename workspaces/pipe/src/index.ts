@@ -11,9 +11,9 @@ export {
   Sort,
   SortedKeys,
   Split,
-  Unique,
+  Distinct,
   type SortOptions,
-  type UniqueOptions,
+  type DistinctOptions,
 } from './list.ts';
 export { CropMax, CropMin, Divide, Floor, Multiply, Round, Trunc } from './number.ts';
 export {

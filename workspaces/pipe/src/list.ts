@@ -1,6 +1,6 @@
 import { definePipe, isPlainObject } from '@leyyo/core';
 import { checkCount, checkList, checkText, firstOfEqual, isEqual } from '@leyyo/rule';
-import type { SortOptions, UniqueOptions } from '@leyyo/rule-types';
+import type { SortOptions, DistinctOptions } from '@leyyo/rule-types';
 import { FQN } from './leyyo/namespace.ts';
 
 /** Changes an array; a set comes back as a set; any other value stays as it is. */
@@ -48,8 +48,8 @@ export const Split = definePipe<string>({
 });
 
 /** Keeps the first of equal items (or of items with the same `by`). */
-export const Unique = definePipe<UniqueOptions | undefined>({
-  fqn: FQN.of('Unique'),
+export const Distinct = definePipe<DistinctOptions | undefined>({
+  fqn: FQN.of('Distinct'),
   mode: 'beforeValidate',
   transform: (value, options) =>
     list((items) => {
@@ -134,4 +134,4 @@ export const SortedKeys = definePipe({
     entries((items) => [...items].sort(([a], [b]) => String(a).localeCompare(String(b))))(value),
 });
 
-export type { SortOptions, UniqueOptions } from '@leyyo/rule-types';
+export type { SortOptions, DistinctOptions } from '@leyyo/rule-types';

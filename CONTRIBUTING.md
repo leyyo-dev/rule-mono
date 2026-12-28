@@ -128,7 +128,7 @@ version of a package that did not change.
 
 ### Formats added without a named use (rule-2, rule-3, rule-10; 2026-12-19)
 
-- A format type is one alias of `Format<'F'>` or `Constrained<'F'>`: `leyyo gen` reads the FQN
+- A format type is one alias of `Format<'F'>` or `Constrained<'F'>`: `leyyo extract` reads the FQN
   from the alias and the options from where the type is used, so an alias with fixed options
   (`Gtin<{ length: 13 }>` under the name `Ean13`) would lose them. A named special case is a
   validator of its own (`IsEan13`, `IsUpc`, `IsBase64Url`), as `IsKafkaTopic` is on `IsDotParts`.
@@ -203,7 +203,7 @@ version of a package that did not change.
   `shouldMatchBigint`, `shouldCompareInstancesByReference` and a `compare` for invalid dates
   (only themselves); the same answers as the old code on every pair tried.
 - Kept: the natural order of `@Sort` (mixed kinds by `String()` and `localeCompare`;
-  util-collection puts numbers before texts) and `@Unique` on `isEqual` (`collection.deepKey`
+  util-collection puts numbers before texts) and `@Distinct` on `isEqual` (`collection.deepKey`
   makes two invalid dates one).
 - Amounts of the date rules are whole numbers (util-date refuses fractions).
 

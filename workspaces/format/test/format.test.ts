@@ -22,8 +22,6 @@ import {
   IsBic,
   IsByteLength,
   IsConsumerGroup,
-  IsCountry,
-  IsCurrency,
   IsDataUri,
   IsDecimal,
   IsDigits,
@@ -56,7 +54,6 @@ import {
   IsCronExpression,
   IsCuid2,
   IsDecimalNumber,
-  IsFileName,
   IsBase64Url,
   IsCardExpiry,
   IsEan13,
@@ -118,16 +115,6 @@ describe('codes', () => {
       'tr-TR',
       'zh-Hant-TW',
     ]);
-  });
-
-  test('[rule-t66] IsCountry takes assigned alpha-2 codes, alpha-3 with the option', () => {
-    testMatch.same(passing(IsCountry(), ['TR', 'tr', 'XX', 'TUR', 90]), ['TR', 'tr']);
-    testMatch.same(passing(IsCountry({ alpha: 3 }), ['TUR', 'TR', 'XXX']), ['TUR']);
-    assert.equal(run(IsCountry(), 'XX'), 'Must be a country code');
-  });
-
-  test('[rule-t67] IsCurrency takes ISO 4217 codes in use', () => {
-    testMatch.same(passing(IsCurrency(), ['TRY', 'EUR', 'XYZ', 'TR']), ['TRY', 'EUR']);
   });
 });
 
@@ -530,43 +517,6 @@ describe('basics, safety, time and identifiers', () => {
       ['reports/2026/summary.pdf', 'a', '.env', 'a/..b/c'],
     );
     assert.equal(run(IsSafePath(), '../x'), 'Must be a relative path inside its folder');
-  });
-
-  test('[rule-t255] IsFileName takes one portable file name (rule-10)', () => {
-    testMatch.same(
-      passing(IsFileName(), [
-        'summary.pdf',
-        'Rapor 2026 (son).xlsx',
-        '.gitignore',
-        'ğüşıöç.txt',
-        'a/b',
-        'a\\b',
-        'a:b',
-        'a?',
-        '.',
-        '..',
-        'name.',
-        'name ',
-        'CON',
-        'nul.txt',
-        'com1',
-        'console.log',
-        'x'.repeat(255),
-        'x'.repeat(256),
-        'ı'.repeat(128),
-        '',
-        'a\tb',
-      ]),
-      [
-        'summary.pdf',
-        'Rapor 2026 (son).xlsx',
-        '.gitignore',
-        'ğüşıöç.txt',
-        'console.log',
-        'x'.repeat(255),
-      ],
-    );
-    assert.equal(run(IsFileName(), 'a/b'), 'Must be a file name');
   });
 
   test('[rule-t256] IsPassword checks the length and the classes, and names the missing ones (rule-10)', () => {
@@ -1296,10 +1246,6 @@ describe('options', () => {
 
   test('[rule-t86] values, flags and lists', () => {
     testMatch.same(
-      wrongOption(() => IsCountry({ alpha: 4 as 2 })),
-      bad('IsCountry', 'alpha'),
-    );
-    testMatch.same(
       wrongOption(() => IsByteLength({})),
       bad('IsByteLength', 'min'),
     );
@@ -1340,10 +1286,6 @@ describe('options', () => {
 
 describe('json schema', () => {
   test('[rule-t87] patterns and formats for texts only', () => {
-    testMatch.same(part(IsCountry(), 'leyyo.core.PlainText'), { pattern: '^[A-Za-z]{2}$' });
-    testMatch.same(part(IsCountry({ alpha: 3 }), 'leyyo.core.PlainText'), {
-      pattern: '^[A-Za-z]{3}$',
-    });
     testMatch.same(part(IsMongoId(), 'leyyo.core.PlainText'), { pattern: '^[0-9a-fA-F]{24}$' });
     testMatch.same(part(IsFqdn(), 'leyyo.core.PlainText'), { format: 'hostname' });
     assert.equal(part(IsFqdn({ allowWildcard: true }), 'leyyo.core.PlainText'), undefined);
@@ -1430,9 +1372,6 @@ describe('samples', () => {
   test('[rule-t94] every sample of a rule passes the rule with its options', () => {
     const cases: [FieldDecorator, string][] = [
       [IsLocale(), 'leyyo.core.PlainText'],
-      [IsCountry(), 'leyyo.core.PlainText'],
-      [IsCountry({ alpha: 3 }), 'leyyo.core.PlainText'],
-      [IsCurrency(), 'leyyo.core.PlainText'],
       [IsHexColor(), 'leyyo.core.PlainText'],
       [IsRgbColor(), 'leyyo.core.PlainText'],
       [IsRgbColor({ percent: false }), 'leyyo.core.PlainText'],
@@ -1501,7 +1440,6 @@ describe('samples', () => {
       [IsPercent(), 'number'],
       [IsMoney(), 'number'],
       [IsSafePath(), 'leyyo.core.PlainText'],
-      [IsFileName(), 'leyyo.core.PlainText'],
       [IsPassword(), 'leyyo.core.PlainText'],
       [
         IsPassword({ minLength: 12, classes: ['upper', 'digit', 'symbol'] }),
@@ -1564,11 +1502,6 @@ describe('samples', () => {
   });
 
   test('[rule-t95] samples follow the options and the kind of the value', () => {
-    testMatch.same(checkedSamples(IsCountry({ alpha: 3 }), 'leyyo.core.PlainText').values, [
-      'TUR',
-      'DEU',
-      'USA',
-    ]);
     testMatch.same(checkedSamples(IsLatitude(), 'number').values, [41.0082, 39.9334]);
     testMatch.same(
       checkedSamples(IsMacAddress({ delimiter: '-' }), 'leyyo.core.PlainText').values,

@@ -14,7 +14,7 @@ export type Discriminated<K extends string, M extends Readonly<Record<string, ob
 /**
  * A union of object types told apart by a key only each has: with `type` the value is a `Car`,
  * with `passengers` a `Bus`. It expands to `Car | Bus` and adds no field, since the keys are in the
- * members; `leyyo gen` reads the map, which overrides or writes out the keys it computes. The same
+ * members; `leyyo extract` reads the map, which overrides or writes out the keys it computes. The same
  * as `@DiscriminatorKeys({ type: Car, passengers: Bus })` of `@leyyo/core` on a class field.
  * @example
  * interface Garage { vehicle: DiscriminatedKeys<{ type: Car; passengers: Bus }> }

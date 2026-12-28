@@ -6,14 +6,7 @@ export { HashAlgorithmItems, type HashAlgorithm } from '@leyyo/rule-types';
 export { HashEncodingItems, type HashEncoding } from '@leyyo/rule-types';
 export { MetricKindItems, type MetricKind } from '@leyyo/rule-types';
 export { PasswordClassItems, type PasswordClass } from '@leyyo/rule-types';
-export {
-  IsCountry,
-  IsCurrency,
-  IsLanguage,
-  IsLocale,
-  IsSubdivision,
-  type CountryOptions,
-} from './code.ts';
+export { IsLanguage, IsLocale, IsSubdivision } from './code.ts';
 export {
   IsCardExpiry,
   IsEan13,
@@ -87,7 +80,6 @@ export {
   type DecimalNumberOptions,
 } from './number.ts';
 export {
-  IsFileName,
   IsFolder,
   IsOtp,
   IsPassword,

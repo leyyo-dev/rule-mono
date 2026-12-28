@@ -8,6 +8,7 @@ import {
   defineEndpoint,
   defineHost,
   Field,
+  Fqn,
   Input,
   Output,
 } from '@leyyo/core';
@@ -101,6 +102,30 @@ describe('SanitizeHtml', () => {
 });
 
 describe('NoOperators', () => {
+  test('[rule-t300] runs in the handlers of messages and jobs too: event, queue and delayed', async () => {
+    for (const context of ['event', 'queue', 'delayed']) {
+      const jobHost = defineHost({ fqn: `sanitize-test.JobHost.${context}`, context });
+      const JobHost = jobHost.factory(() => jobHost.decorate());
+      const run = defineEndpoint({ fqn: `sanitize-test.Run.${context}`, context });
+      const Run = run.factory(() => run.decorate());
+      @Fqn(`sanitize-test.Job.${context}`)
+      @JobHost()
+      class Job {
+        @Run()
+        @NoOperators()
+        @Input(FilterDto)
+        @Output('string')
+        run(input: FilterDto): string {
+          return Object.keys(input.filter).join(',');
+        }
+      }
+      const job = compileHandler(Job, 'run', { container: new Container({ classes: [Job] }) });
+      const refused = await job.invoke({ filter: { $ne: '' } });
+      assert.ok(!refused.ok && refused.error instanceof UnsafeKeyError, context);
+      testMatch.like(await job.invoke({ filter: { id: 1 } }), { ok: true, body: 'id' });
+    }
+  });
+
   test('[rule-t121] refuses a key that starts with $ or holds a dot, anywhere in the input', async () => {
     const operator = await plan('filter').invoke({ filter: { password: { $ne: '' } } });
     assert.equal(operator.ok, false);

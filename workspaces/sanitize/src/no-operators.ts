@@ -40,7 +40,7 @@ function unsafeKeyOf(value: unknown, path: string, depth: number): string | unde
 
 const def = defineCheck({
   fqn: FQN.of('NoOperators'),
-  contexts: ['http', 'graphql', 'ws', 'event'],
+  contexts: ['http', 'graphql', 'ws', 'event', 'queue', 'delayed'],
   stage: 'input',
   failure: UnsafeKeyError,
 });

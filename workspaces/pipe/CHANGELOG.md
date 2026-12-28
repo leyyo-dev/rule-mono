@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.22 (2026-12-28)
+
+leyyo build and leyyo extract in place of the build chain and leyyo gen (cli-1087)
+
 ## 2.0.21 (2026-12-28)
 
 raise the floors of the leyyo ranges to the versions the code needs

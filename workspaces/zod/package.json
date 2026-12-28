@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/rule-zod",
-  "version": "2.0.14",
+  "version": "2.0.15",
   "description": "zod for the Leyyo platform: one copy of zod, with its issues as validation errors of @leyyo/core",
   "keywords": [
     "leyyo",
@@ -41,7 +41,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "build": "rimraf dist && tsc -p tsconfig.build.json && node -e \"const fs=require('node:fs');fs.existsSync('src/assets')&&fs.cpSync('src/assets','dist/assets',{recursive:true})\" && leyyo-build manifest",
+    "build": "leyyo build",
     "test": "vitest run",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
@@ -60,13 +60,13 @@
     "zod": "^4.6.7"
   },
   "peerDependencies": {
-    "@leyyo/core": "^2.0.321"
+    "@leyyo/core": "^2.0.322"
   },
   "devDependencies": {
-    "@leyyo/core": "^2.0.321",
+    "@leyyo/core": "^2.0.322",
     "@leyyo/http": "^2.0.75",
     "@leyyo/server": "^2.0.170",
-    "@leyyo/test": "^2.0.0",
+    "@leyyo/test": "^2.0.52",
     "vitest": "^5.0.5"
   }
 }

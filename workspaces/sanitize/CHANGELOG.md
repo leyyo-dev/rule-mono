@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.19 (2026-12-28)
+
+the leyyo files stand in src/leyyo/ and names are FQN.of (fil.2); the system files are the ones every repository shares (tol.3.1); every lint rule of leyyo is on
+
 ## 2.0.18 (2026-12-16)
 
 Text pipes run on input or, where a use says so, in the answer; a tag for Transitions (rule-227)

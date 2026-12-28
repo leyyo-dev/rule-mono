@@ -3,6 +3,7 @@ import { z, zodPasses as passes, zodSchemaPart as partOf, zodTest } from '@leyyo
 import { byKind, failOption, samples } from '@leyyo/rule';
 import type { IbanOptions, IpOptions, IsoDateTimeOptions, UuidOptions } from '@leyyo/rule-types';
 import { uuidTool } from '@leyyo/util-uuid';
+import { FQN } from './leyyo/namespace.ts';
 
 const IBAN = /^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/;
 
@@ -131,7 +132,7 @@ const ISO_TIME = z.iso.time();
  * @see RFC 9562
  */
 export const IsUuid = defineValidator<UuidOptions | undefined>({
-  fqn: 'leyyo.rule.IsUuid',
+  fqn: FQN.of('IsUuid'),
   primitive: 'string',
   canonical: 'leyyo.rule.ToUuid',
   validate: (options) => {
@@ -160,7 +161,7 @@ export const IsUuid = defineValidator<UuidOptions | undefined>({
  * No ranges (`/24`) and no ports.
  */
 export const IsIp = defineValidator<IpOptions | undefined>({
-  fqn: 'leyyo.rule.IsIp',
+  fqn: FQN.of('IsIp'),
   primitive: 'string',
   validate: (options) => {
     checkIpVersion('leyyo.rule.IsIp', options);
@@ -179,7 +180,7 @@ export const IsIp = defineValidator<IpOptions | undefined>({
  * @see ITU-T E.164
  */
 export const IsPhoneNumber = defineValidator({
-  fqn: 'leyyo.rule.IsPhoneNumber',
+  fqn: FQN.of('IsPhoneNumber'),
   primitive: 'string',
   canonical: 'leyyo.rule.ToPhoneNumber',
   // As personal data (`@Pii()`): the last four digits stay, `*********0123`.
@@ -198,7 +199,7 @@ export const IsPhoneNumber = defineValidator({
  * @see ISO 8601
  */
 export const IsIsoDate = defineValidator({
-  fqn: 'leyyo.rule.IsIsoDate',
+  fqn: FQN.of('IsIsoDate'),
   primitive: 'string',
   canonical: 'leyyo.rule.ToIsoDate',
   message: 'Must be a date as YYYY-MM-DD',
@@ -213,7 +214,7 @@ export const IsIsoDate = defineValidator({
  * @see ISO 8601
  */
 export const IsIsoTime = defineValidator({
-  fqn: 'leyyo.rule.IsIsoTime',
+  fqn: FQN.of('IsIsoTime'),
   primitive: 'string',
   message: 'Must be a time as HH:MM:SS',
   properties: {
@@ -231,7 +232,7 @@ export const IsIsoTime = defineValidator({
  * @see ISO 8601
  */
 export const IsIsoDateTime = defineValidator<IsoDateTimeOptions | undefined>({
-  fqn: 'leyyo.rule.IsIsoDateTime',
+  fqn: FQN.of('IsIsoDateTime'),
   primitive: 'string',
   validate: (options) => {
     checkOffset('leyyo.rule.IsIsoDateTime', options);
@@ -250,7 +251,7 @@ export const IsIsoDateTime = defineValidator<IsoDateTimeOptions | undefined>({
  * a pipe first (`@Replace({ search: ' ' })` of `@leyyo/rule-pipe`).
  */
 export const IsIban = defineValidator<IbanOptions | undefined>({
-  fqn: 'leyyo.rule.IsIban',
+  fqn: FQN.of('IsIban'),
   primitive: 'string',
   canonical: 'leyyo.rule.ToIban',
   // As personal data (`@Pii()`): the country and the last four characters stay, `TR**…1326`.
@@ -287,7 +288,7 @@ export const IsIban = defineValidator<IbanOptions | undefined>({
  * @see PCI DSS 4.0.1 3.4.1
  */
 export const IsCardNumber = defineValidator({
-  fqn: 'leyyo.rule.IsCardNumber',
+  fqn: FQN.of('IsCardNumber'),
   primitive: 'string',
   mask: (value) => piiMasker.last(value),
   message: 'Must be a card number',

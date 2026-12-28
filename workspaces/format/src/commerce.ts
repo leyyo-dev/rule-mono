@@ -8,6 +8,7 @@ import type {
   PostalCodeOptions,
   VatNumberOptions,
 } from '@leyyo/rule-types';
+import { FQN } from './leyyo/namespace.ts';
 
 // The commerce formats (rule-10): the numbers of goods (GTIN, EAN-13, UPC), books (ISBN),
 // securities (ISIN) and legal entities (LEI), VAT numbers and postal codes by country, and the
@@ -157,7 +158,7 @@ const gtinLengthsOf = (options: GtinOptions | undefined): readonly number[] =>
  * @see GS1 General Specifications 7.9
  */
 export const IsGtin = defineValidator<GtinOptions | undefined>({
-  fqn: 'leyyo.rule.IsGtin',
+  fqn: FQN.of('IsGtin'),
   primitive: 'string',
   validate: (options) => {
     checkOneOf('leyyo.rule.IsGtin', options?.length, 'length', GTIN_LENGTHS);
@@ -189,7 +190,7 @@ export const IsGtin = defineValidator<GtinOptions | undefined>({
  * @see GS1 General Specifications 7.9
  */
 export const IsEan13 = defineValidator({
-  fqn: 'leyyo.rule.IsEan13',
+  fqn: FQN.of('IsEan13'),
   primitive: 'string',
   message: 'Must be an EAN-13',
   properties: {
@@ -205,7 +206,7 @@ export const IsEan13 = defineValidator({
  * @see GS1 General Specifications 7.9
  */
 export const IsUpc = defineValidator({
-  fqn: 'leyyo.rule.IsUpc',
+  fqn: FQN.of('IsUpc'),
   primitive: 'string',
   message: 'Must be a UPC',
   properties: {
@@ -222,7 +223,7 @@ export const IsUpc = defineValidator({
  * @see ISO 2108
  */
 export const IsIsbn = defineValidator<IsbnOptions | undefined>({
-  fqn: 'leyyo.rule.IsIsbn',
+  fqn: FQN.of('IsIsbn'),
   primitive: 'string',
   validate: (options) => {
     checkOneOf('leyyo.rule.IsIsbn', options?.version, 'version', [10, 13]);
@@ -248,7 +249,7 @@ export const IsIsbn = defineValidator<IsbnOptions | undefined>({
  * @see ISO 6166
  */
 export const IsIsin = defineValidator({
-  fqn: 'leyyo.rule.IsIsin',
+  fqn: FQN.of('IsIsin'),
   primitive: 'string',
   message: 'Must be an ISIN',
   properties: {
@@ -265,7 +266,7 @@ export const IsIsin = defineValidator({
  * @see ISO 17442
  */
 export const IsLei = defineValidator({
-  fqn: 'leyyo.rule.IsLei',
+  fqn: FQN.of('IsLei'),
   primitive: 'string',
   message: 'Must be an LEI',
   properties: {
@@ -285,7 +286,7 @@ export const IsLei = defineValidator({
  * them. Whether the number is registered is not checked (the EU's VIES tells).
  */
 export const IsVatNumber = defineValidator<VatNumberOptions>({
-  fqn: 'leyyo.rule.IsVatNumber',
+  fqn: FQN.of('IsVatNumber'),
   primitive: 'string',
   validate: (options) => {
     if (!knowsVatOf(options.country)) {
@@ -315,7 +316,7 @@ export const IsVatNumber = defineValidator<VatNumberOptions>({
  * whether the code is in use.
  */
 export const IsPostalCode = defineValidator<PostalCodeOptions | undefined>({
-  fqn: 'leyyo.rule.IsPostalCode',
+  fqn: FQN.of('IsPostalCode'),
   primitive: 'string',
   validate: (options) => {
     const country: unknown = options?.country;
@@ -341,7 +342,7 @@ export const IsPostalCode = defineValidator<PostalCodeOptions | undefined>({
  * month has passed depends on the day it is asked, which the service checks when it charges.
  */
 export const IsCardExpiry = defineValidator({
-  fqn: 'leyyo.rule.IsCardExpiry',
+  fqn: FQN.of('IsCardExpiry'),
   primitive: 'string',
   message: 'Must be a card expiry as MM/YY',
   properties: {

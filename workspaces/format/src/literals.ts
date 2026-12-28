@@ -5,8 +5,9 @@ import { HashAlgorithmItems } from '@leyyo/rule-types';
 import { HashEncodingItems } from '@leyyo/rule-types';
 import { MetricKindItems } from '@leyyo/rule-types';
 import { PasswordClassItems } from '@leyyo/rule-types';
+import { FQN } from './leyyo/namespace.ts';
 
-defineLiteral(HashAlgorithmItems, 'leyyo.rule.HashAlgorithm');
-defineLiteral(HashEncodingItems, 'leyyo.rule.HashEncoding');
-defineLiteral(MetricKindItems, 'leyyo.rule.MetricKind');
-defineLiteral(PasswordClassItems, 'leyyo.rule.PasswordClass');
+defineLiteral(HashAlgorithmItems, FQN.of('HashAlgorithm'));
+defineLiteral(HashEncodingItems, FQN.of('HashEncoding'));
+defineLiteral(MetricKindItems, FQN.of('MetricKind'));
+defineLiteral(PasswordClassItems, FQN.of('PasswordClass'));

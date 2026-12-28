@@ -14,6 +14,7 @@ import {
 import { escapePattern, sourceOf } from './json-schema.ts';
 import { hasLineBreak, linesOf, wordCount } from './values.ts';
 import type { CharAtOptions, CheckedPattern, LengthRange } from '@leyyo/rule-types';
+import { FQN } from './leyyo/namespace.ts';
 
 /** Checks a text; any other value fails. */
 function text(test: (value: string) => boolean, params: ErrorParams = {}) {
@@ -92,7 +93,7 @@ const containing = zodTest((part: string) => z.string().includes(part));
 
 /** A text of at least `min` characters (UTF-16 code units, as `length` counts them). */
 export const MinLength = defineValidator<number>({
-  fqn: 'leyyo.rule.MinLength',
+  fqn: FQN.of('MinLength'),
   validate: (count) => {
     checkCount('leyyo.rule.MinLength', count);
   },
@@ -103,7 +104,7 @@ export const MinLength = defineValidator<number>({
 
 /** A text of at most `max` characters. */
 export const MaxLength = defineValidator<number>({
-  fqn: 'leyyo.rule.MaxLength',
+  fqn: FQN.of('MaxLength'),
   validate: (count) => {
     checkCount('leyyo.rule.MaxLength', count);
   },
@@ -114,7 +115,7 @@ export const MaxLength = defineValidator<number>({
 
 /** A text of `min` to `max` characters, both included. */
 export const BetweenLength = defineValidator<LengthRange>({
-  fqn: 'leyyo.rule.BetweenLength',
+  fqn: FQN.of('BetweenLength'),
   validate: (range) => {
     checkCountRange('leyyo.rule.BetweenLength', range.min, range.max);
   },
@@ -127,7 +128,7 @@ export const BetweenLength = defineValidator<LengthRange>({
 
 /** A text the pattern matches somewhere (anchor it with `^...$` to match the whole text). */
 export const Matches = defineValidator<string | RegExp | CheckedPattern>({
-  fqn: 'leyyo.rule.Matches',
+  fqn: FQN.of('Matches'),
   validate: (pattern) => {
     checkPatternOption('leyyo.rule.Matches', pattern);
   },
@@ -143,7 +144,7 @@ export const Matches = defineValidator<string | RegExp | CheckedPattern>({
 
 /** A text the pattern matches nowhere. */
 export const NotMatch = defineValidator<string | RegExp | CheckedPattern>({
-  fqn: 'leyyo.rule.NotMatch',
+  fqn: FQN.of('NotMatch'),
   validate: (pattern) => {
     checkPatternOption('leyyo.rule.NotMatch', pattern);
   },
@@ -159,7 +160,7 @@ export const NotMatch = defineValidator<string | RegExp | CheckedPattern>({
 
 /** A text that starts with `prefix`. */
 export const StartsWith = defineValidator<string>({
-  fqn: 'leyyo.rule.StartsWith',
+  fqn: FQN.of('StartsWith'),
   validate: (text) => {
     checkText('leyyo.rule.StartsWith', text);
   },
@@ -170,7 +171,7 @@ export const StartsWith = defineValidator<string>({
 
 /** A text that does not start with `prefix`. */
 export const NotStartWith = defineValidator<string>({
-  fqn: 'leyyo.rule.NotStartWith',
+  fqn: FQN.of('NotStartWith'),
   validate: (text) => {
     checkText('leyyo.rule.NotStartWith', text);
   },
@@ -181,7 +182,7 @@ export const NotStartWith = defineValidator<string>({
 
 /** A text that ends with `suffix`. */
 export const EndsWith = defineValidator<string>({
-  fqn: 'leyyo.rule.EndsWith',
+  fqn: FQN.of('EndsWith'),
   validate: (text) => {
     checkText('leyyo.rule.EndsWith', text);
   },
@@ -192,7 +193,7 @@ export const EndsWith = defineValidator<string>({
 
 /** A text that does not end with `suffix`. */
 export const NotEndWith = defineValidator<string>({
-  fqn: 'leyyo.rule.NotEndWith',
+  fqn: FQN.of('NotEndWith'),
   validate: (text) => {
     checkText('leyyo.rule.NotEndWith', text);
   },
@@ -203,7 +204,7 @@ export const NotEndWith = defineValidator<string>({
 
 /** A text that contains `part`. */
 export const Contains = defineValidator<string>({
-  fqn: 'leyyo.rule.Contains',
+  fqn: FQN.of('Contains'),
   validate: (text) => {
     checkText('leyyo.rule.Contains', text);
   },
@@ -214,7 +215,7 @@ export const Contains = defineValidator<string>({
 
 /** A text that does not contain `part`. */
 export const NotContain = defineValidator<string>({
-  fqn: 'leyyo.rule.NotContain',
+  fqn: FQN.of('NotContain'),
   validate: (text) => {
     checkText('leyyo.rule.NotContain', text);
   },
@@ -225,7 +226,7 @@ export const NotContain = defineValidator<string>({
 
 /** A text with `char` at `index`. */
 export const CharAt = defineValidator<CharAtOptions>({
-  fqn: 'leyyo.rule.CharAt',
+  fqn: FQN.of('CharAt'),
   validate: (options) => {
     checkCharAt('leyyo.rule.CharAt', options);
   },
@@ -236,7 +237,7 @@ export const CharAt = defineValidator<CharAtOptions>({
 
 /** A text without `char` at `index` (a shorter text has nothing there and passes). */
 export const NotCharAt = defineValidator<CharAtOptions>({
-  fqn: 'leyyo.rule.NotCharAt',
+  fqn: FQN.of('NotCharAt'),
   validate: (options) => {
     checkCharAt('leyyo.rule.NotCharAt', options);
   },
@@ -247,7 +248,7 @@ export const NotCharAt = defineValidator<CharAtOptions>({
 
 /** A text without white space at its start, its end or both (the default). */
 export const IsTrimmed = defineValidator<TrimSide | undefined>({
-  fqn: 'leyyo.rule.IsTrimmed',
+  fqn: FQN.of('IsTrimmed'),
   validate: (side) => {
     if (side !== undefined && !(TrimSideItems as readonly unknown[]).includes(side)) {
       failOption('leyyo.rule.IsTrimmed', 'value', `one of ${TrimSideItems.join(', ')}`);
@@ -276,7 +277,7 @@ export const IsTrimmed = defineValidator<TrimSide | undefined>({
 
 /** A text without line breaks (`\n`, `\r\n` or `\r`). */
 export const SingleLine = defineValidator({
-  fqn: 'leyyo.rule.SingleLine',
+  fqn: FQN.of('SingleLine'),
   message: 'Must be a single line',
   properties: byKind({ string: () => ({ pattern: '^[^\\n\\r]*$' }) }),
   check: text((v) => !hasLineBreak(v)),
@@ -284,7 +285,7 @@ export const SingleLine = defineValidator({
 
 /** A text with at least one line break. */
 export const Multiline = defineValidator({
-  fqn: 'leyyo.rule.Multiline',
+  fqn: FQN.of('Multiline'),
   message: 'Must have more than one line',
   properties: byKind({ string: () => ({ pattern: '[\\n\\r]' }) }),
   check: text(hasLineBreak),
@@ -292,7 +293,7 @@ export const Multiline = defineValidator({
 
 /** A text without tabs. */
 export const NoTabs = defineValidator({
-  fqn: 'leyyo.rule.NoTabs',
+  fqn: FQN.of('NoTabs'),
   message: 'Must not contain tabs',
   properties: byKind({ string: () => ({ pattern: '^[^\\t]*$' }) }),
   check: text((v) => !v.includes('\t')),
@@ -300,7 +301,7 @@ export const NoTabs = defineValidator({
 
 /** A text without white space of any kind (spaces, tabs, line breaks, ...). */
 export const NoWhitespace = defineValidator({
-  fqn: 'leyyo.rule.NoWhitespace',
+  fqn: FQN.of('NoWhitespace'),
   message: 'Must not contain white space',
   properties: byKind({ string: () => ({ pattern: '^\\S*$' }) }),
   check: text((v) => !/\s/u.test(v)),
@@ -308,14 +309,14 @@ export const NoWhitespace = defineValidator({
 
 /** A text of several lines none of which is empty or only white space. */
 export const NoEmptyLines = defineValidator({
-  fqn: 'leyyo.rule.NoEmptyLines',
+  fqn: FQN.of('NoEmptyLines'),
   message: 'Must not contain empty lines',
   check: text((v) => !hasLineBreak(v) || linesOf(v).every((line) => line.trim() !== '')),
 });
 
 /** A text of at least `min` lines. */
 export const MinLines = defineValidator<number>({
-  fqn: 'leyyo.rule.MinLines',
+  fqn: FQN.of('MinLines'),
   validate: (count) => {
     checkCount('leyyo.rule.MinLines', count);
   },
@@ -325,7 +326,7 @@ export const MinLines = defineValidator<number>({
 
 /** A text of at most `max` lines. */
 export const MaxLines = defineValidator<number>({
-  fqn: 'leyyo.rule.MaxLines',
+  fqn: FQN.of('MaxLines'),
   validate: (count) => {
     checkCount('leyyo.rule.MaxLines', count);
   },
@@ -335,7 +336,7 @@ export const MaxLines = defineValidator<number>({
 
 /** A text of at least `min` words (runs of characters between white space). */
 export const MinWords = defineValidator<number>({
-  fqn: 'leyyo.rule.MinWords',
+  fqn: FQN.of('MinWords'),
   validate: (count) => {
     checkCount('leyyo.rule.MinWords', count);
   },
@@ -345,7 +346,7 @@ export const MinWords = defineValidator<number>({
 
 /** A text of at most `max` words. */
 export const MaxWords = defineValidator<number>({
-  fqn: 'leyyo.rule.MaxWords',
+  fqn: FQN.of('MaxWords'),
   validate: (count) => {
     checkCount('leyyo.rule.MaxWords', count);
   },

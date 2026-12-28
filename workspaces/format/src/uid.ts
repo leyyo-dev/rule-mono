@@ -1,6 +1,7 @@
 import { defineValidator } from '@leyyo/core';
 import { byKind, failOption, samples } from '@leyyo/rule';
 import type { NanoIdOptions } from '@leyyo/rule-types';
+import { FQN } from './leyyo/namespace.ts';
 
 // The generated identifiers of rule-10 and rule-2: ULID, CUID2, Nano ID, XID and KSUID, and URNs
 // of RFC 8141. UUIDs are
@@ -30,7 +31,7 @@ const nanoLengthOf = (options: NanoIdOptions | undefined): number => options?.le
 
 /** A ULID: 26 characters of Crockford's Base32 (`01ARZ3NDEKTSV4RRFFQ69G5FAV`), either case. */
 export const IsUlid = defineValidator({
-  fqn: 'leyyo.rule.IsUlid',
+  fqn: FQN.of('IsUlid'),
   primitive: 'string',
   message: 'Must be a ULID',
   properties: {
@@ -45,7 +46,7 @@ export const IsUlid = defineValidator({
  * to 32 characters in all, as `isCuid` of `@paralleldrive/cuid2` takes it.
  */
 export const IsCuid2 = defineValidator({
-  fqn: 'leyyo.rule.IsCuid2',
+  fqn: FQN.of('IsCuid2'),
   primitive: 'string',
   message: 'Must be a CUID2',
   properties: {
@@ -60,7 +61,7 @@ export const IsCuid2 = defineValidator({
  * `_` and `-` (`V1StGXR8_Z5jdHi6B-myT`).
  */
 export const IsNanoId = defineValidator<NanoIdOptions | undefined>({
-  fqn: 'leyyo.rule.IsNanoId',
+  fqn: FQN.of('IsNanoId'),
   primitive: 'string',
   validate: (options) => {
     const length = options?.length;
@@ -97,7 +98,7 @@ export const IsNanoId = defineValidator<NanoIdOptions | undefined>({
  * `xid` takes it.
  */
 export const IsXid = defineValidator({
-  fqn: 'leyyo.rule.IsXid',
+  fqn: FQN.of('IsXid'),
   primitive: 'string',
   message: 'Must be an XID',
   properties: {
@@ -112,7 +113,7 @@ export const IsXid = defineValidator({
  * `ksuid` takes it.
  */
 export const IsKsuid = defineValidator({
-  fqn: 'leyyo.rule.IsKsuid',
+  fqn: FQN.of('IsKsuid'),
   primitive: 'string',
   message: 'Must be a KSUID',
   properties: {
@@ -129,7 +130,7 @@ export const IsKsuid = defineValidator({
  * @see RFC 8141
  */
 export const IsUrn = defineValidator({
-  fqn: 'leyyo.rule.IsUrn',
+  fqn: FQN.of('IsUrn'),
   primitive: 'string',
   message: 'Must be a URN',
   properties: {

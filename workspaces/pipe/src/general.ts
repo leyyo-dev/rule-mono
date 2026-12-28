@@ -1,5 +1,6 @@
 import { definePipe } from '@leyyo/core';
 import { failOption, isJsonValue } from '@leyyo/rule';
+import { FQN } from './leyyo/namespace.ts';
 
 /** Whether `structuredClone` copies a value as it is: a primitive or a structured value, no class. */
 function isCloneable(value: unknown): boolean {
@@ -35,7 +36,7 @@ function isCloneable(value: unknown): boolean {
  * leaves a field it was not sent out, never writes the default over the stored value.
  */
 export const Default = definePipe<unknown>({
-  fqn: 'leyyo.rule.Default',
+  fqn: FQN.of('Default'),
   isDefault: true,
   validate: (fallback) => {
     if (!isCloneable(fallback)) {
@@ -62,7 +63,7 @@ export const Default = definePipe<unknown>({
  * text that is not JSON stays as it is and the cast reports it.
  */
 export const FromJsonString = definePipe({
-  fqn: 'leyyo.rule.FromJsonString',
+  fqn: FQN.of('FromJsonString'),
   mode: 'beforeCast',
   transform: (value) => {
     if (typeof value !== 'string') {
@@ -78,7 +79,7 @@ export const FromJsonString = definePipe({
 
 /** Sends the value as a JSON text in the answer. */
 export const ToJsonString = definePipe({
-  fqn: 'leyyo.rule.ToJsonString',
+  fqn: FQN.of('ToJsonString'),
   mode: 'response',
   // A bigint goes as its decimal text, which JSON.stringify refuses. A cycle still throws: the
   // pipeline wraps it into the developer error `leyyo.core.pipe.failed` with the pipe and the field.

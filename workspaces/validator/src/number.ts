@@ -1,6 +1,7 @@
 import { defineValidator, type ErrorParams } from '@leyyo/core';
 import { z, zodPasses as passes, zodTest } from '@leyyo/rule-zod';
 import { byKind, checkDivisor, checkFinite } from '@leyyo/rule';
+import { FQN } from './leyyo/namespace.ts';
 
 type Numeric = number | bigint;
 
@@ -50,7 +51,7 @@ const isZero = (value: Numeric | undefined): boolean => value !== undefined && N
 
 /** A number (or bigint) at least `min`. */
 export const Min = defineValidator<number>({
-  fqn: 'leyyo.rule.Min',
+  fqn: FQN.of('Min'),
   validate: (min) => {
     checkFinite('leyyo.rule.Min', min);
   },
@@ -66,7 +67,7 @@ export const Min = defineValidator<number>({
 
 /** A number (or bigint) at most `max`. */
 export const Max = defineValidator<number>({
-  fqn: 'leyyo.rule.Max',
+  fqn: FQN.of('Max'),
   validate: (max) => {
     checkFinite('leyyo.rule.Max', max);
   },
@@ -82,7 +83,7 @@ export const Max = defineValidator<number>({
 
 /** A number above 0. */
 export const IsPositive = defineValidator({
-  fqn: 'leyyo.rule.IsPositive',
+  fqn: FQN.of('IsPositive'),
   message: 'Must be above 0',
   properties: byKind({ number: () => ({ exclusiveMinimum: 0 }) }),
   check: viaZod(
@@ -93,7 +94,7 @@ export const IsPositive = defineValidator({
 
 /** A number below 0. */
 export const IsNegative = defineValidator({
-  fqn: 'leyyo.rule.IsNegative',
+  fqn: FQN.of('IsNegative'),
   message: 'Must be below 0',
   properties: byKind({ number: () => ({ exclusiveMaximum: 0 }) }),
   check: viaZod(
@@ -104,7 +105,7 @@ export const IsNegative = defineValidator({
 
 /** A number of 0 or below. */
 export const NotPositive = defineValidator({
-  fqn: 'leyyo.rule.NotPositive',
+  fqn: FQN.of('NotPositive'),
   message: 'Must be 0 or below',
   properties: byKind({ number: () => ({ maximum: 0 }) }),
   check: viaZod(
@@ -115,7 +116,7 @@ export const NotPositive = defineValidator({
 
 /** A number of 0 or above. */
 export const NotNegative = defineValidator({
-  fqn: 'leyyo.rule.NotNegative',
+  fqn: FQN.of('NotNegative'),
   message: 'Must be 0 or above',
   properties: byKind({ number: () => ({ minimum: 0 }) }),
   check: viaZod(
@@ -126,7 +127,7 @@ export const NotNegative = defineValidator({
 
 /** A number that `divisor` divides without a remainder (`multipleOf`); `divisor` is not 0. */
 export const IsDivisibleBy = defineValidator<number>({
-  fqn: 'leyyo.rule.IsDivisibleBy',
+  fqn: FQN.of('IsDivisibleBy'),
   validate: (divisor) => {
     checkDivisor('leyyo.rule.IsDivisibleBy', divisor);
   },
@@ -142,7 +143,7 @@ export const IsDivisibleBy = defineValidator<number>({
 
 /** A number that `divisor` does not divide without a remainder; `divisor` is not 0. */
 export const NotDivisibleBy = defineValidator<number>({
-  fqn: 'leyyo.rule.NotDivisibleBy',
+  fqn: FQN.of('NotDivisibleBy'),
   validate: (divisor) => {
     checkDivisor('leyyo.rule.NotDivisibleBy', divisor);
   },
@@ -160,7 +161,7 @@ export const NotDivisibleBy = defineValidator<number>({
 
 /** An even integer (negative ones too). */
 export const IsEven = defineValidator({
-  fqn: 'leyyo.rule.IsEven',
+  fqn: FQN.of('IsEven'),
   message: 'Must be an even number',
   properties: byKind({ number: () => ({ multipleOf: 2 }) }),
   check: viaZod(
@@ -171,7 +172,7 @@ export const IsEven = defineValidator({
 
 /** An odd integer (negative ones too). */
 export const IsOdd = defineValidator({
-  fqn: 'leyyo.rule.IsOdd',
+  fqn: FQN.of('IsOdd'),
   message: 'Must be an odd number',
   properties: byKind({ number: () => ({ multipleOf: 1, not: { multipleOf: 2 } }) }),
   check: numeric((v) => {

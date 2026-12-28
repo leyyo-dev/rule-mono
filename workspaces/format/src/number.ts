@@ -1,6 +1,7 @@
 import { defineValidator } from '@leyyo/core';
 import { byKind, failOption, samples } from '@leyyo/rule';
 import type { DecimalNumberOptions } from '@leyyo/rule-types';
+import { FQN } from './leyyo/namespace.ts';
 
 // The basic numbers of the format types (rule-10): natural numbers, decimals of a scale,
 // percentages and amounts of money in minor units. They check numbers; a numeric text is read as
@@ -20,7 +21,7 @@ function fitsScale(value: number, scale: number | undefined): boolean {
 
 /** A natural number: a safe integer, 0 or more (ISO 80000-2 counts 0 in). */
 export const IsNatural = defineValidator({
-  fqn: 'leyyo.rule.IsNatural',
+  fqn: FQN.of('IsNatural'),
   primitive: 'number',
   message: 'Must be a whole number, 0 or more',
   properties: {
@@ -37,7 +38,7 @@ export const IsNatural = defineValidator({
  * Not `@IsDecimal`, which checks a decimal number written as a text.
  */
 export const IsDecimalNumber = defineValidator<DecimalNumberOptions | undefined>({
-  fqn: 'leyyo.rule.IsDecimalNumber',
+  fqn: FQN.of('IsDecimalNumber'),
   primitive: 'number',
   validate: (options) => {
     const scale = options?.scale;
@@ -68,7 +69,7 @@ export const IsDecimalNumber = defineValidator<DecimalNumberOptions | undefined>
 
 /** A percentage from 0 to 100, both included: `12.5` is 12.5 %. */
 export const IsPercent = defineValidator({
-  fqn: 'leyyo.rule.IsPercent',
+  fqn: FQN.of('IsPercent'),
   primitive: 'number',
   message: 'Must be a percentage from 0 to 100',
   properties: {
@@ -84,7 +85,7 @@ export const IsPercent = defineValidator({
  * field; the amount never travels as a fraction, so no float error creeps into a sum.
  */
 export const IsMoney = defineValidator({
-  fqn: 'leyyo.rule.IsMoney',
+  fqn: FQN.of('IsMoney'),
   primitive: 'number',
   message: 'Must be an amount in minor units, a whole number',
   properties: {

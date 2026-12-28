@@ -5,6 +5,7 @@ import { isUtf8 } from 'node:buffer';
 import validator from 'validator';
 import { onText } from './text-test.ts';
 import type { Base32Options, Base64Options } from '@leyyo/rule-types';
+import { FQN } from './leyyo/namespace.ts';
 
 /** The zod schema of `@IsBase64`. */
 const base64SchemaOf = (options: Base64Options | undefined): z.ZodType =>
@@ -21,7 +22,7 @@ const dataUri = onText((t) => validator.isDataURI(t));
  * @see Crockford's Base32
  */
 export const IsBase32 = defineValidator<Base32Options | undefined>({
-  fqn: 'leyyo.rule.IsBase32',
+  fqn: FQN.of('IsBase32'),
   primitive: 'string',
   validate: (options) => {
     checkFlag('leyyo.rule.IsBase32', options?.crockford, 'crockford');
@@ -41,7 +42,7 @@ export const IsBase32 = defineValidator<Base32Options | undefined>({
 
 /** Base58 text, the alphabet of Bitcoin addresses: no `0`, `O`, `I` and `l`. */
 export const IsBase58 = defineValidator({
-  fqn: 'leyyo.rule.IsBase58',
+  fqn: FQN.of('IsBase58'),
   primitive: 'string',
   message: 'Must be Base58',
   properties: samples({ string: () => ['3mJr7AoUXx2Wqd', '5Hueck2zt'] }),
@@ -54,7 +55,7 @@ export const IsBase58 = defineValidator({
  * @see RFC 4648
  */
 export const IsBase64 = defineValidator<Base64Options | undefined>({
-  fqn: 'leyyo.rule.IsBase64',
+  fqn: FQN.of('IsBase64'),
   primitive: 'string',
   validate: (options) => {
     checkFlag('leyyo.rule.IsBase64', options?.urlSafe, 'urlSafe');
@@ -80,7 +81,7 @@ export const IsBase64 = defineValidator<Base64Options | undefined>({
  * add `@NotEmpty()` when there must be some.
  */
 export const IsHexadecimal = defineValidator({
-  fqn: 'leyyo.rule.IsHexadecimal',
+  fqn: FQN.of('IsHexadecimal'),
   primitive: 'string',
   message: 'Must be hexadecimal',
   properties: {
@@ -95,7 +96,7 @@ export const IsHexadecimal = defineValidator({
  * @see RFC 2397
  */
 export const IsDataUri = defineValidator({
-  fqn: 'leyyo.rule.IsDataUri',
+  fqn: FQN.of('IsDataUri'),
   primitive: 'string',
   message: 'Must be a data URI',
   properties: samples({ string: () => ['data:text/plain;base64,aGVsbG8=', 'data:,Hello'] }),
@@ -110,7 +111,7 @@ export const IsDataUri = defineValidator({
  * @see RFC 3629
  */
 export const IsUtf8 = defineValidator({
-  fqn: 'leyyo.rule.IsUtf8',
+  fqn: FQN.of('IsUtf8'),
   primitive: 'string',
   message: 'Must be well-formed UTF-8',
   properties: samples({ string: () => ['İstanbul', 'naïve café'] }),

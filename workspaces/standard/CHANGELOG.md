@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 (2026-12-28)
+
+the leyyo files stand in src/leyyo/ and names are FQN.of (fil.2); the system files are the ones every repository shares (tol.3.1); every lint rule of leyyo is on
+
 ## 0.1.1 (2026-12-17)
 
 DTOs and rules as Standard Schema: standardValidator.schemaOf (rule-19)

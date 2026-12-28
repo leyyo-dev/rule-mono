@@ -60,7 +60,7 @@ standard TC39 decorators, `@leyyo/core` imported first.
   options when they matter), reserved or published test values only (`example.com`, test IBANs
   and card numbers, documentation IP ranges), never real data. The tests check that every sample
   passes its validator.
-- Every package registers itself with `packageGuard` of `@leyyo/core` in `src/guard.ts`, the
+- Every package registers itself with `packageGuard` of `@leyyo/core` in `src/leyyo/guard.ts`, the
   first import of its `index.ts`.
 - Literals have a file of their own and are registered in the package's `src/literals.ts` under
   `leyyo.rule.*` (`TrimSide` in `@leyyo/rule`, used by `@IsTrimmed` and `@Trim`; `HashAlgorithm`

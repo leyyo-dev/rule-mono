@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/rule",
-  "version": "2.0.17",
+  "version": "2.0.18",
   "description": "The base of the Leyyo field rules: the option checks, the comparison, the JSON Schema parts and the TrimSide literal that the rule packages share",
   "keywords": [
     "leyyo",
@@ -56,12 +56,12 @@
     "x:type": "tsc --noEmit"
   },
   "peerDependencies": {
-    "@leyyo/core": "^2.0.296",
+    "@leyyo/core": "^2.0.317",
     "@leyyo/rule-types": "^2.0.0",
     "@leyyo/util-collection": "^2.0.0"
   },
   "devDependencies": {
-    "@leyyo/core": "^2.0.296",
+    "@leyyo/core": "^2.0.317",
     "@leyyo/http": "^2.0.0",
     "@leyyo/rule-types": "*",
     "@leyyo/server": "^2.0.124",

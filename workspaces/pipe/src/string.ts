@@ -6,6 +6,7 @@ import type {
   ReplaceOptions,
   SubstringOptions,
 } from '@leyyo/rule-types';
+import { FQN } from './leyyo/namespace.ts';
 
 /** Changes a text; any other value stays as it is. */
 function text(change: (value: string) => string) {
@@ -39,7 +40,7 @@ const TEXT_MODES = ['beforeValidate', 'response'] as const;
 
 /** Removes white space from the start, the end or both (the default) of a text. */
 export const Trim = definePipe<TrimSide | undefined>({
-  fqn: 'leyyo.rule.Trim',
+  fqn: FQN.of('Trim'),
   validate: (side) => {
     if (side !== undefined && !(TrimSideItems as readonly unknown[]).includes(side)) {
       failOption('leyyo.rule.Trim', 'value', `one of ${TrimSideItems.join(', ')}`);
@@ -69,7 +70,7 @@ function checkLocale(rule: string, locale: unknown): void {
 
 /** Turns a text to lower case, in a locale when given (`'tr'`: `I` → `ı`). */
 export const Lowercase = definePipe<string | undefined>({
-  fqn: 'leyyo.rule.Lowercase',
+  fqn: FQN.of('Lowercase'),
   validate: (locale) => {
     checkLocale('leyyo.rule.Lowercase', locale);
   },
@@ -80,7 +81,7 @@ export const Lowercase = definePipe<string | undefined>({
 
 /** Turns a text to upper case, in a locale when given (`'tr'`: `i` → `İ`). */
 export const Uppercase = definePipe<string | undefined>({
-  fqn: 'leyyo.rule.Uppercase',
+  fqn: FQN.of('Uppercase'),
   validate: (locale) => {
     checkLocale('leyyo.rule.Uppercase', locale);
   },
@@ -91,7 +92,7 @@ export const Uppercase = definePipe<string | undefined>({
 
 /** Replaces every occurrence of a text. */
 export const Replace = definePipe<ReplaceOptions>({
-  fqn: 'leyyo.rule.Replace',
+  fqn: FQN.of('Replace'),
   validate: (options) => {
     checkText('leyyo.rule.Replace', options.search, 'search');
   },
@@ -101,7 +102,7 @@ export const Replace = definePipe<ReplaceOptions>({
 
 /** Keeps the text between `start` and `end`; a text without them stays as it is. */
 export const Extract = definePipe<ExtractOptions>({
-  fqn: 'leyyo.rule.Extract',
+  fqn: FQN.of('Extract'),
   validate: (options) => {
     checkText('leyyo.rule.Extract', options.start, 'start');
     checkText('leyyo.rule.Extract', options.end, 'end');
@@ -117,7 +118,7 @@ export const Extract = definePipe<ExtractOptions>({
 
 /** Keeps part of a text, as `substring` does. */
 export const Substring = definePipe<SubstringOptions>({
-  fqn: 'leyyo.rule.Substring',
+  fqn: FQN.of('Substring'),
   validate: (options) => {
     checkSubstring('leyyo.rule.Substring', options);
   },
@@ -127,7 +128,7 @@ export const Substring = definePipe<SubstringOptions>({
 
 /** Cuts a text to at most `max` characters instead of refusing it. */
 export const CropLength = definePipe<number>({
-  fqn: 'leyyo.rule.CropLength',
+  fqn: FQN.of('CropLength'),
   validate: (length) => {
     checkCount('leyyo.rule.CropLength', length);
   },
@@ -137,7 +138,7 @@ export const CropLength = definePipe<number>({
 
 /** Fills a text at its start up to a length. */
 export const PadStart = definePipe<PadOptions>({
-  fqn: 'leyyo.rule.PadStart',
+  fqn: FQN.of('PadStart'),
   validate: (options) => {
     checkPad('leyyo.rule.PadStart', options);
   },
@@ -147,7 +148,7 @@ export const PadStart = definePipe<PadOptions>({
 
 /** Fills a text at its end up to a length. */
 export const PadEnd = definePipe<PadOptions>({
-  fqn: 'leyyo.rule.PadEnd',
+  fqn: FQN.of('PadEnd'),
   validate: (options) => {
     checkPad('leyyo.rule.PadEnd', options);
   },
@@ -157,7 +158,7 @@ export const PadEnd = definePipe<PadOptions>({
 
 /** Puts `prefix` in front of a text that does not start with it. */
 export const AppendStart = definePipe<string>({
-  fqn: 'leyyo.rule.AppendStart',
+  fqn: FQN.of('AppendStart'),
   validate: (text) => {
     checkText('leyyo.rule.AppendStart', text);
   },
@@ -167,7 +168,7 @@ export const AppendStart = definePipe<string>({
 
 /** Puts `suffix` at the end of a text that does not end with it. */
 export const AppendEnd = definePipe<string>({
-  fqn: 'leyyo.rule.AppendEnd',
+  fqn: FQN.of('AppendEnd'),
   validate: (text) => {
     checkText('leyyo.rule.AppendEnd', text);
   },
@@ -177,7 +178,7 @@ export const AppendEnd = definePipe<string>({
 
 /** Replaces every tab with `replacement`, a space by default. */
 export const RemoveTabs = definePipe<string | undefined>({
-  fqn: 'leyyo.rule.RemoveTabs',
+  fqn: FQN.of('RemoveTabs'),
   modes: TEXT_MODES,
   transform: (value, replacement = ' ') => text((v) => v.replaceAll('\t', replacement))(value),
 });
@@ -187,7 +188,7 @@ export const RemoveTabs = definePipe<string | undefined>({
  * by default; every kind of line break counts.
  */
 export const StripEmptyLines = definePipe<string | undefined>({
-  fqn: 'leyyo.rule.StripEmptyLines',
+  fqn: FQN.of('StripEmptyLines'),
   modes: TEXT_MODES,
   transform: (value, separator = '\n') =>
     text((v) =>

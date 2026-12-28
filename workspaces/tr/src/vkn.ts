@@ -1,5 +1,6 @@
 import { defineValidator, piiMasker } from '@leyyo/core';
 import { byKind, samples } from '@leyyo/rule';
+import { FQN } from './leyyo/namespace.ts';
 
 /** Ten digits: the form of a Turkish tax number. */
 const VKN = /^[0-9]{10}$/;
@@ -29,7 +30,7 @@ const vknChecksumOk = (value: string): boolean => {
  * a tax number of their own uses their citizen number, which is `IsTckn`.
  */
 export const IsVkn = defineValidator({
-  fqn: 'leyyo.rule.tr.IsVkn',
+  fqn: FQN.of('IsVkn'),
   primitive: 'string',
   // As personal data (`@Pii()`): the last two digits stay, `********90`.
   mask: (value) => piiMasker.last(value, 2),

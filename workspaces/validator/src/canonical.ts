@@ -1,4 +1,5 @@
 import { definePipe } from '@leyyo/core';
+import { FQN } from './leyyo/namespace.ts';
 
 /** Characters a person writes inside a phone number: spaces, dashes, dots and parentheses. */
 const PHONE_SEPARATORS = /[\s\-.()]/g;
@@ -12,7 +13,7 @@ const OFFSET = /(?:Z|[+-]\d{2}(?::?\d{2})?)$/i;
  * canonical pipe of `IsIban`.
  */
 export const ToIban = definePipe({
-  fqn: 'leyyo.rule.ToIban',
+  fqn: FQN.of('ToIban'),
   mode: 'beforeValidate',
   transform: (value) =>
     typeof value === 'string' ? value.replace(/\s+/g, '').toUpperCase() : value,
@@ -20,7 +21,7 @@ export const ToIban = definePipe({
 
 /** A UUID in lower case, without surrounding spaces. The canonical pipe of `IsUuid`. */
 export const ToUuid = definePipe({
-  fqn: 'leyyo.rule.ToUuid',
+  fqn: FQN.of('ToUuid'),
   mode: 'beforeValidate',
   transform: (value) => (typeof value === 'string' ? value.trim().toLowerCase() : value),
 });
@@ -31,7 +32,7 @@ export const ToUuid = definePipe({
  * `IsPhoneNumber`.
  */
 export const ToPhoneNumber = definePipe({
-  fqn: 'leyyo.rule.ToPhoneNumber',
+  fqn: FQN.of('ToPhoneNumber'),
   mode: 'beforeValidate',
   transform: (value) =>
     typeof value === 'string' ? value.trim().replace(PHONE_SEPARATORS, '') : value,
@@ -44,7 +45,7 @@ export const ToPhoneNumber = definePipe({
  * server, since the backend speaks UTC. The canonical pipe of `IsIsoDate`.
  */
 export const ToIsoDate = definePipe({
-  fqn: 'leyyo.rule.ToIsoDate',
+  fqn: FQN.of('ToIsoDate'),
   mode: 'beforeValidate',
   transform: (value) => {
     if (value instanceof Date) {

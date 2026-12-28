@@ -1,5 +1,6 @@
 import { defineValidator, piiMasker } from '@leyyo/core';
 import { byKind, samples } from '@leyyo/rule';
+import { FQN } from './leyyo/namespace.ts';
 
 /** Sixteen digits: the form of a MERSIS number. */
 const MERSIS_NO = /^[0-9]{16}$/;
@@ -11,7 +12,7 @@ const MERSIS_NO = /^[0-9]{16}$/;
  * checked; spaces and dashes are not taken.
  */
 export const IsMersisNo = defineValidator({
-  fqn: 'leyyo.rule.tr.IsMersisNo',
+  fqn: FQN.of('IsMersisNo'),
   primitive: 'string',
   // As personal data (`@Pii()`): the last four digits stay, `************0015`.
   mask: (value) => piiMasker.last(value),

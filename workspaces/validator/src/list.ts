@@ -10,6 +10,7 @@ import {
 } from '@leyyo/rule';
 import { includesEqual, itemsOf, keysOf, show, sizeOf } from './values.ts';
 import type { NotDuplicatedOptions } from '@leyyo/rule-types';
+import { FQN } from './leyyo/namespace.ts';
 
 /** Checks the items of an array or a set; any other value fails. */
 function items(test: (list: readonly unknown[]) => boolean, params: ErrorParams = {}) {
@@ -71,7 +72,7 @@ function counted(
 
 /** At least `min` items: an array, a set, a map or a plain object (its keys). */
 export const MinItems = defineValidator<number>({
-  fqn: 'leyyo.rule.MinItems',
+  fqn: FQN.of('MinItems'),
   validate: (count) => {
     checkCount('leyyo.rule.MinItems', count);
   },
@@ -85,7 +86,7 @@ export const MinItems = defineValidator<number>({
 
 /** At most `max` items: an array, a set, a map or a plain object (its keys). */
 export const MaxItems = defineValidator<number>({
-  fqn: 'leyyo.rule.MaxItems',
+  fqn: FQN.of('MaxItems'),
   validate: (count) => {
     checkCount('leyyo.rule.MaxItems', count);
   },
@@ -99,7 +100,7 @@ export const MaxItems = defineValidator<number>({
 
 /** An array (or set) without two equal items, or two items with the same `by`. */
 export const NotDuplicated = defineValidator<NotDuplicatedOptions | undefined>({
-  fqn: 'leyyo.rule.NotDuplicated',
+  fqn: FQN.of('NotDuplicated'),
   message: 'Must not have duplicate items',
   properties: byKind({
     array: (options: NotDuplicatedOptions | undefined) =>
@@ -114,7 +115,7 @@ export const NotDuplicated = defineValidator<NotDuplicatedOptions | undefined>({
 
 /** An array (or set) with at least one of `values`. */
 export const ContainsAny = defineValidator<readonly unknown[]>({
-  fqn: 'leyyo.rule.ContainsAny',
+  fqn: FQN.of('ContainsAny'),
   validate: (values) => {
     checkList('leyyo.rule.ContainsAny', values);
   },
@@ -129,7 +130,7 @@ export const ContainsAny = defineValidator<readonly unknown[]>({
 
 /** An array (or set) with all of `values`. */
 export const ContainsEvery = defineValidator<readonly unknown[]>({
-  fqn: 'leyyo.rule.ContainsEvery',
+  fqn: FQN.of('ContainsEvery'),
   validate: (values) => {
     checkList('leyyo.rule.ContainsEvery', values);
   },
@@ -144,7 +145,7 @@ export const ContainsEvery = defineValidator<readonly unknown[]>({
 
 /** An array (or set) with none of `values`. */
 export const NotContainAny = defineValidator<readonly unknown[]>({
-  fqn: 'leyyo.rule.NotContainAny',
+  fqn: FQN.of('NotContainAny'),
   validate: (values) => {
     checkList('leyyo.rule.NotContainAny', values);
   },
@@ -159,7 +160,7 @@ export const NotContainAny = defineValidator<readonly unknown[]>({
 
 /** An array (or set) that lacks at least one of `values`. */
 export const NotContainEvery = defineValidator<readonly unknown[]>({
-  fqn: 'leyyo.rule.NotContainEvery',
+  fqn: FQN.of('NotContainEvery'),
   validate: (values) => {
     checkList('leyyo.rule.NotContainEvery', values);
   },
@@ -177,7 +178,7 @@ export const NotContainEvery = defineValidator<readonly unknown[]>({
  * DTO itself: `@RequiresAny(['email', 'phone'])`.
  */
 export const RequiresAny = defineValidator<readonly string[], 'field' | 'class'>({
-  fqn: 'leyyo.rule.RequiresAny',
+  fqn: FQN.of('RequiresAny'),
   targets: ['field', 'class'],
   validate: (values) => {
     checkList('leyyo.rule.RequiresAny', values);
@@ -192,7 +193,7 @@ export const RequiresAny = defineValidator<readonly string[], 'field' | 'class'>
 
 /** A plain object (or map) with all of `names` among its keys. */
 export const RequiresEvery = defineValidator<readonly string[], 'field' | 'class'>({
-  fqn: 'leyyo.rule.RequiresEvery',
+  fqn: FQN.of('RequiresEvery'),
   targets: ['field', 'class'],
   validate: (values) => {
     checkList('leyyo.rule.RequiresEvery', values);
@@ -205,7 +206,7 @@ export const RequiresEvery = defineValidator<readonly string[], 'field' | 'class
 
 /** A plain object (or map) with none of `names` among its keys. */
 export const BanKeysAny = defineValidator<readonly string[], 'field' | 'class'>({
-  fqn: 'leyyo.rule.BanKeysAny',
+  fqn: FQN.of('BanKeysAny'),
   targets: ['field', 'class'],
   validate: (values) => {
     checkList('leyyo.rule.BanKeysAny', values);
@@ -222,7 +223,7 @@ export const BanKeysAny = defineValidator<readonly string[], 'field' | 'class'>(
 
 /** A plain object (or map) that lacks at least one of `names` among its keys. */
 export const BanKeysEvery = defineValidator<readonly string[], 'field' | 'class'>({
-  fqn: 'leyyo.rule.BanKeysEvery',
+  fqn: FQN.of('BanKeysEvery'),
   targets: ['field', 'class'],
   validate: (values) => {
     checkList('leyyo.rule.BanKeysEvery', values);
@@ -235,7 +236,7 @@ export const BanKeysEvery = defineValidator<readonly string[], 'field' | 'class'
 
 /** An instance of one of `classes` (or of a subclass). */
 export const IsInstanceOf = defineValidator<readonly AnyClass[]>({
-  fqn: 'leyyo.rule.IsInstanceOf',
+  fqn: FQN.of('IsInstanceOf'),
   validate: (values) => {
     checkList('leyyo.rule.IsInstanceOf', values);
   },
@@ -246,7 +247,7 @@ export const IsInstanceOf = defineValidator<readonly AnyClass[]>({
 
 /** Not an instance of any of `classes` (or of their subclasses). */
 export const NotInstanceOf = defineValidator<readonly AnyClass[]>({
-  fqn: 'leyyo.rule.NotInstanceOf',
+  fqn: FQN.of('NotInstanceOf'),
   validate: (values) => {
     checkList('leyyo.rule.NotInstanceOf', values);
   },

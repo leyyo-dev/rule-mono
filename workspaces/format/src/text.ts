@@ -4,6 +4,7 @@ import { z, zodPasses as passes } from '@leyyo/rule-zod';
 import validator from 'validator';
 import { onText } from './text-test.ts';
 import type { ByteLengthOptions, DecimalOptions, LetterOptions } from '@leyyo/rule-types';
+import { FQN } from './leyyo/namespace.ts';
 
 /** A locale the validator library knows for this check, and a text, when given. */
 function checkLetters(
@@ -47,7 +48,7 @@ const digits = onText((t) => validator.isNumeric(t, { no_symbols: true }));
 
 /** Letters of one alphabet only (`en-US` by default), besides the characters of `ignore`. */
 export const IsAlpha = defineValidator<LetterOptions | undefined>({
-  fqn: 'leyyo.rule.IsAlpha',
+  fqn: FQN.of('IsAlpha'),
   validate: (options) => {
     checkLetters('leyyo.rule.IsAlpha', options, (locale) => {
       validator.isAlpha('a', locale as validator.AlphaLocale);
@@ -73,7 +74,7 @@ export const IsAlpha = defineValidator<LetterOptions | undefined>({
 
 /** Letters of one alphabet (`en-US` by default) and digits only, besides the characters of `ignore`. */
 export const IsAlphanumeric = defineValidator<LetterOptions | undefined>({
-  fqn: 'leyyo.rule.IsAlphanumeric',
+  fqn: FQN.of('IsAlphanumeric'),
   validate: (options) => {
     checkLetters('leyyo.rule.IsAlphanumeric', options, (locale) => {
       validator.isAlphanumeric('a', locale as validator.AlphanumericLocale);
@@ -99,7 +100,7 @@ export const IsAlphanumeric = defineValidator<LetterOptions | undefined>({
 
 /** ASCII characters only (codes 0 to 127), at least one. */
 export const IsAscii = defineValidator({
-  fqn: 'leyyo.rule.IsAscii',
+  fqn: FQN.of('IsAscii'),
   message: 'Must contain only ASCII characters',
   properties: {
     ...byKind({ string: () => ({ pattern: '^[\\u0000-\\u007F]+$' }) }),
@@ -110,7 +111,7 @@ export const IsAscii = defineValidator({
 
 /** At least one character outside ASCII (`ç`, `€`, `日`). */
 export const IsMultibyte = defineValidator({
-  fqn: 'leyyo.rule.IsMultibyte',
+  fqn: FQN.of('IsMultibyte'),
   message: 'Must contain a character outside ASCII',
   properties: {
     ...byKind({ string: () => ({ pattern: '[^\\u0000-\\u007F]' }) }),
@@ -124,7 +125,7 @@ export const IsMultibyte = defineValidator({
  * value instead, use `@Lowercase()` of `@leyyo/rule-pipe`.
  */
 export const IsLowercase = defineValidator({
-  fqn: 'leyyo.rule.IsLowercase',
+  fqn: FQN.of('IsLowercase'),
   message: 'Must be in lower case',
   properties: samples({ string: () => ['sample', 'example'] }),
   check: (value) => (lowercase(value) ? undefined : {}),
@@ -135,7 +136,7 @@ export const IsLowercase = defineValidator({
  * value instead, use `@Uppercase()` of `@leyyo/rule-pipe`.
  */
 export const IsUppercase = defineValidator({
-  fqn: 'leyyo.rule.IsUppercase',
+  fqn: FQN.of('IsUppercase'),
   message: 'Must be in upper case',
   properties: samples({ string: () => ['SAMPLE', 'EXAMPLE'] }),
   check: (value) => (uppercase(value) ? undefined : {}),
@@ -143,7 +144,7 @@ export const IsUppercase = defineValidator({
 
 /** The digits 0 to 9 only, at least one; no sign, no separator (`007` passes). */
 export const IsDigits = defineValidator({
-  fqn: 'leyyo.rule.IsDigits',
+  fqn: FQN.of('IsDigits'),
   primitive: 'string',
   message: 'Must contain only digits',
   properties: {
@@ -158,7 +159,7 @@ export const IsDigits = defineValidator({
  * as text, where a `number` would lose digits.
  */
 export const IsDecimal = defineValidator<DecimalOptions | undefined>({
-  fqn: 'leyyo.rule.IsDecimal',
+  fqn: FQN.of('IsDecimal'),
   primitive: 'string',
   validate: (options) => {
     const rule = 'leyyo.rule.IsDecimal';
@@ -187,7 +188,7 @@ export const IsDecimal = defineValidator<DecimalOptions | undefined>({
  * that count bytes, where `@MaxLength` counts characters.
  */
 export const IsByteLength = defineValidator<ByteLengthOptions>({
-  fqn: 'leyyo.rule.IsByteLength',
+  fqn: FQN.of('IsByteLength'),
   validate: (options) => {
     const rule = 'leyyo.rule.IsByteLength';
     checkCount(rule, options.min, 'min');
@@ -225,7 +226,7 @@ const EMOJI = z.emoji();
  * @see Unicode Technical Standard 51
  */
 export const IsEmoji = defineValidator({
-  fqn: 'leyyo.rule.IsEmoji',
+  fqn: FQN.of('IsEmoji'),
   primitive: 'string',
   message: 'Must be emoji only',
   properties: samples({ string: () => ['👍', '🎉'] }),

@@ -1,12 +1,13 @@
 import { definePipe } from '@leyyo/core';
 import { checkDivisor, checkFinite } from '@leyyo/rule';
+import { FQN } from './leyyo/namespace.ts';
 
 const isNumber = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value);
 
 /** Raises a number below `min` to `min` instead of refusing it. */
 export const CropMin = definePipe<number>({
-  fqn: 'leyyo.rule.CropMin',
+  fqn: FQN.of('CropMin'),
   validate: (min) => {
     checkFinite('leyyo.rule.CropMin', min);
   },
@@ -16,7 +17,7 @@ export const CropMin = definePipe<number>({
 
 /** Lowers a number above `max` to `max` instead of refusing it. */
 export const CropMax = definePipe<number>({
-  fqn: 'leyyo.rule.CropMax',
+  fqn: FQN.of('CropMax'),
   validate: (max) => {
     checkFinite('leyyo.rule.CropMax', max);
   },
@@ -26,14 +27,14 @@ export const CropMax = definePipe<number>({
 
 /** Rounds a number down to an integer. */
 export const Floor = definePipe({
-  fqn: 'leyyo.rule.Floor',
+  fqn: FQN.of('Floor'),
   mode: 'beforeValidate',
   transform: (value) => (isNumber(value) ? Math.floor(value) : value),
 });
 
 /** Rounds a number to the nearest integer; halves go up (`2.5` → `3`, `-2.5` → `-2`). */
 export const Round = definePipe({
-  fqn: 'leyyo.rule.Round',
+  fqn: FQN.of('Round'),
   mode: 'beforeValidate',
   transform: (value) => (isNumber(value) ? Math.round(value) : value),
 });
@@ -44,7 +45,7 @@ export const Round = definePipe({
  * value that may be read again.
  */
 export const Multiply = definePipe<number>({
-  fqn: 'leyyo.rule.Multiply',
+  fqn: FQN.of('Multiply'),
   validate: (factor) => {
     checkFinite('leyyo.rule.Multiply', factor);
   },
@@ -57,7 +58,7 @@ export const Multiply = definePipe<number>({
  * decorator is made. Not idempotent, like `@Multiply`.
  */
 export const Divide = definePipe<number>({
-  fqn: 'leyyo.rule.Divide',
+  fqn: FQN.of('Divide'),
   validate: (divisor) => {
     checkDivisor('leyyo.rule.Divide', divisor);
   },
@@ -67,7 +68,7 @@ export const Divide = definePipe<number>({
 
 /** Drops the fraction of a number (`2.7` → `2`, `-2.7` → `-2`). */
 export const Trunc = definePipe({
-  fqn: 'leyyo.rule.Trunc',
+  fqn: FQN.of('Trunc'),
   mode: 'beforeValidate',
   transform: (value) => (isNumber(value) ? Math.trunc(value) : value),
 });

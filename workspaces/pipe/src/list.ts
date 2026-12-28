@@ -1,6 +1,7 @@
 import { definePipe, isPlainObject } from '@leyyo/core';
 import { checkCount, checkList, checkText, firstOfEqual, isEqual } from '@leyyo/rule';
 import type { SortOptions, UniqueOptions } from '@leyyo/rule-types';
+import { FQN } from './leyyo/namespace.ts';
 
 /** Changes an array; a set comes back as a set; any other value stays as it is. */
 function list(change: (items: readonly unknown[]) => unknown[]) {
@@ -37,7 +38,7 @@ function naturalOrder(a: unknown, b: unknown): number {
 
 /** Splits a text into a list at `separator` before the cast: `'a,b'` → `['a', 'b']`. */
 export const Split = definePipe<string>({
-  fqn: 'leyyo.rule.Split',
+  fqn: FQN.of('Split'),
   validate: (separator) => {
     checkText('leyyo.rule.Split', separator);
   },
@@ -48,7 +49,7 @@ export const Split = definePipe<string>({
 
 /** Keeps the first of equal items (or of items with the same `by`). */
 export const Unique = definePipe<UniqueOptions | undefined>({
-  fqn: 'leyyo.rule.Unique',
+  fqn: FQN.of('Unique'),
   mode: 'beforeValidate',
   transform: (value, options) =>
     list((items) => {
@@ -60,7 +61,7 @@ export const Unique = definePipe<UniqueOptions | undefined>({
 
 /** Sorts the items of an array or a set. */
 export const Sort = definePipe<SortOptions | undefined>({
-  fqn: 'leyyo.rule.Sort',
+  fqn: FQN.of('Sort'),
   mode: 'beforeValidate',
   transform: (value, options) =>
     list((items) => [...items].sort(options?.compare ?? naturalOrder))(value),
@@ -68,7 +69,7 @@ export const Sort = definePipe<SortOptions | undefined>({
 
 /** Keeps at most `max` items of an array, a set, a map or a plain object, the first ones. */
 export const CropSize = definePipe<number>({
-  fqn: 'leyyo.rule.CropSize',
+  fqn: FQN.of('CropSize'),
   validate: (size) => {
     checkCount('leyyo.rule.CropSize', size);
   },
@@ -81,7 +82,7 @@ export const CropSize = definePipe<number>({
 
 /** Removes the items equal to any of `values`. */
 export const RemoveItems = definePipe<readonly unknown[]>({
-  fqn: 'leyyo.rule.RemoveItems',
+  fqn: FQN.of('RemoveItems'),
   validate: (values) => {
     checkList('leyyo.rule.RemoveItems', values);
   },
@@ -92,7 +93,7 @@ export const RemoveItems = definePipe<readonly unknown[]>({
 
 /** Adds the `values` an array or a set lacks, at its end; a missing value becomes the list. */
 export const AddItems = definePipe<readonly unknown[]>({
-  fqn: 'leyyo.rule.AddItems',
+  fqn: FQN.of('AddItems'),
   validate: (values) => {
     checkList('leyyo.rule.AddItems', values);
   },
@@ -105,7 +106,7 @@ export const AddItems = definePipe<readonly unknown[]>({
 
 /** Removes keys of a plain object or a map. */
 export const RemoveKeys = definePipe<readonly string[]>({
-  fqn: 'leyyo.rule.RemoveKeys',
+  fqn: FQN.of('RemoveKeys'),
   validate: (keys) => {
     checkList('leyyo.rule.RemoveKeys', keys);
   },
@@ -116,7 +117,7 @@ export const RemoveKeys = definePipe<readonly string[]>({
 
 /** Sets keys of a plain object or a map; a missing value becomes the object. */
 export const AddKeys = definePipe<Readonly<Record<string, unknown>>>({
-  fqn: 'leyyo.rule.AddKeys',
+  fqn: FQN.of('AddKeys'),
   mode: 'beforeValidate',
   transform: (value, added) =>
     entries((items) => [
@@ -127,7 +128,7 @@ export const AddKeys = definePipe<Readonly<Record<string, unknown>>>({
 
 /** Orders the keys of a plain object or a map alphabetically. */
 export const SortedKeys = definePipe({
-  fqn: 'leyyo.rule.SortedKeys',
+  fqn: FQN.of('SortedKeys'),
   mode: 'beforeValidate',
   transform: (value) =>
     entries((items) => [...items].sort(([a], [b]) => String(a).localeCompare(String(b))))(value),

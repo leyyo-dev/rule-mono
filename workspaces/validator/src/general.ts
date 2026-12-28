@@ -1,6 +1,7 @@
 import { defineValidator } from '@leyyo/core';
 import { byKind } from '@leyyo/rule';
 import { sizeOf } from './values.ts';
+import { FQN } from './leyyo/namespace.ts';
 
 /**
  * Whether a value is empty: `undefined`, `null`, a text of only white space, or a collection
@@ -23,7 +24,7 @@ function emptiness(value: unknown): boolean | undefined {
  * empty.
  */
 export const NotEmpty = defineValidator({
-  fqn: 'leyyo.rule.NotEmpty',
+  fqn: FQN.of('NotEmpty'),
   message: 'Must not be empty',
   properties: byKind({
     string: () => ({ minLength: 1, pattern: '\\S' }),
@@ -39,7 +40,7 @@ export const NotEmpty = defineValidator({
  * object) without items. `undefined` and `null` are left to the field's type; other values fail.
  */
 export const IsEmpty = defineValidator({
-  fqn: 'leyyo.rule.IsEmpty',
+  fqn: FQN.of('IsEmpty'),
   message: 'Must be empty',
   properties: byKind({
     string: () => ({ pattern: '^\\s*$' }),

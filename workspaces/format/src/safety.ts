@@ -7,6 +7,7 @@ import {
   type PasswordClass,
   type PasswordOptions,
 } from '@leyyo/rule-types';
+import { FQN } from './leyyo/namespace.ts';
 
 // The formats that keep a service safe (rule-10): paths and file names that cannot leave their
 // folder or break a file system, passwords and one-time codes.
@@ -111,7 +112,7 @@ function missingClasses(password: string, classes: readonly PasswordClass[]): Pa
  * (path traversal), no control characters. It says nothing about whether the file exists.
  */
 export const IsSafePath = defineValidator({
-  fqn: 'leyyo.rule.IsSafePath',
+  fqn: FQN.of('IsSafePath'),
   primitive: 'string',
   message: 'Must be a relative path inside its folder',
   properties: samples({ string: () => ['reports/2026/summary.pdf', 'avatar.png'] }),
@@ -127,7 +128,7 @@ export const IsSafePath = defineValidator({
  * `@IsSafePath`.
  */
 export const IsFolder = defineValidator<FolderOptions | undefined>({
-  fqn: 'leyyo.rule.IsFolder',
+  fqn: FQN.of('IsFolder'),
   primitive: 'string',
   validate: (options) => {
     checkFlag('leyyo.rule.IsFolder', options?.absolute, 'absolute');
@@ -146,7 +147,7 @@ export const IsFolder = defineValidator<FolderOptions | undefined>({
  * space or a dot, not a device name of Windows (`CON`, `nul.txt`, `COM1`).
  */
 export const IsFileName = defineValidator({
-  fqn: 'leyyo.rule.IsFileName',
+  fqn: FQN.of('IsFileName'),
   primitive: 'string',
   message: 'Must be a file name',
   properties: samples({ string: () => ['summary.pdf', 'Rapor 2026 (son).xlsx'] }),
@@ -161,7 +162,7 @@ export const IsFileName = defineValidator({
  * @see NIST SP 800-63B
  */
 export const IsPassword = defineValidator<PasswordOptions | undefined>({
-  fqn: 'leyyo.rule.IsPassword',
+  fqn: FQN.of('IsPassword'),
   primitive: 'string',
   validate: (options) => {
     const rule = 'leyyo.rule.IsPassword';
@@ -211,7 +212,7 @@ export const IsPassword = defineValidator<PasswordOptions | undefined>({
  * @see RFC 6238
  */
 export const IsOtp = defineValidator<OtpOptions | undefined>({
-  fqn: 'leyyo.rule.IsOtp',
+  fqn: FQN.of('IsOtp'),
   primitive: 'string',
   validate: (options) => {
     const length = options?.length;

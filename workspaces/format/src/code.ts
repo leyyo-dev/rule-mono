@@ -3,6 +3,7 @@ import { byKind, checkOneOf, samples } from '@leyyo/rule';
 import validator from 'validator';
 import { onText } from './text-test.ts';
 import type { CountryOptions } from '@leyyo/rule-types';
+import { FQN } from './leyyo/namespace.ts';
 
 const isLocale = onText((t) => validator.isLocale(t));
 const isAlpha2 = onText((t) => validator.isISO31661Alpha2(t));
@@ -17,7 +18,7 @@ const SUBDIVISION = /^[A-Z]{2}-[0-9A-Z]{1,3}$/;
  * @see BCP 47
  */
 export const IsLocale = defineValidator({
-  fqn: 'leyyo.rule.IsLocale',
+  fqn: FQN.of('IsLocale'),
   primitive: 'string',
   message: 'Must be a locale',
   properties: samples({ string: () => ['en-US', 'tr-TR', 'de-DE'] }),
@@ -30,7 +31,7 @@ export const IsLocale = defineValidator({
  * @see ISO 3166-1
  */
 export const IsCountry = defineValidator<CountryOptions | undefined>({
-  fqn: 'leyyo.rule.IsCountry',
+  fqn: FQN.of('IsCountry'),
   primitive: 'string',
   validate: (options) => {
     checkOneOf('leyyo.rule.IsCountry', options?.alpha, 'alpha', [2, 3]);
@@ -58,7 +59,7 @@ export const IsCountry = defineValidator<CountryOptions | undefined>({
  * @see ISO 4217
  */
 export const IsCurrency = defineValidator({
-  fqn: 'leyyo.rule.IsCurrency',
+  fqn: FQN.of('IsCurrency'),
   primitive: 'string',
   message: 'Must be a currency code',
   properties: {
@@ -74,7 +75,7 @@ export const IsCurrency = defineValidator({
  * @see ISO 639-1
  */
 export const IsLanguage = defineValidator({
-  fqn: 'leyyo.rule.IsLanguage',
+  fqn: FQN.of('IsLanguage'),
   primitive: 'string',
   message: 'Must be a language code',
   properties: {
@@ -91,7 +92,7 @@ export const IsLanguage = defineValidator({
  * @see ISO 3166-2
  */
 export const IsSubdivision = defineValidator({
-  fqn: 'leyyo.rule.IsSubdivision',
+  fqn: FQN.of('IsSubdivision'),
   primitive: 'string',
   message: 'Must be a subdivision code',
   properties: {

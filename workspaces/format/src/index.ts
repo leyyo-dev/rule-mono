@@ -1,5 +1,5 @@
 // The guard comes first: a second copy of the package fails before any of its code runs.
-import './guard.ts';
+import './leyyo/guard.ts';
 import './literals.ts';
 
 export { HashAlgorithmItems, type HashAlgorithm } from '@leyyo/rule-types';

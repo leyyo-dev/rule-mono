@@ -1,5 +1,6 @@
 import { defineValidator, piiMasker } from '@leyyo/core';
 import { byKind, samples } from '@leyyo/rule';
+import { FQN } from './leyyo/namespace.ts';
 
 /** Eleven digits, the first not 0: the form of a Turkish citizen number. */
 const TCKN = /^[1-9][0-9]{10}$/;
@@ -24,7 +25,7 @@ const tcknChecksumOk = (value: string): boolean => {
  * check digits (`10000000146`). It says nothing about whether the number was given to anyone.
  */
 export const IsTckn = defineValidator({
-  fqn: 'leyyo.rule.tr.IsTckn',
+  fqn: FQN.of('IsTckn'),
   primitive: 'string',
   // As personal data (`@Pii()`): the last two digits stay, `*********46`.
   mask: (value) => piiMasker.last(value, 2),

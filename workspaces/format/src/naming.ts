@@ -6,6 +6,7 @@ import {
   type MetricKind,
   type MetricNameOptions,
 } from '@leyyo/rule-types';
+import { FQN } from './leyyo/namespace.ts';
 
 // The names of the platform's naming rules: topics, consumer groups, translation keys, Redis keys,
 // metric names and FQNs. Each is a validator of its own, so a format type names it by its FQN.
@@ -74,7 +75,7 @@ function metricPattern(kind: MetricKind | undefined): string {
  * `@IsConsumerGroup` and `@IsI18nKey`, which name the platform's own forms.
  */
 export const IsDotParts = defineValidator<DotPartsOptions | undefined>({
-  fqn: 'leyyo.rule.IsDotParts',
+  fqn: FQN.of('IsDotParts'),
   primitive: 'string',
   validate: (options) => {
     const rule = 'leyyo.rule.IsDotParts';
@@ -118,7 +119,7 @@ export const IsDotParts = defineValidator<DotPartsOptions | undefined>({
  * the broker library names those.
  */
 export const IsKafkaTopic = defineValidator({
-  fqn: 'leyyo.rule.IsKafkaTopic',
+  fqn: FQN.of('IsKafkaTopic'),
   primitive: 'string',
   message: 'Must be a Kafka topic',
   properties: {
@@ -151,7 +152,7 @@ export const IsKafkaTopic = defineValidator({
  * never given, so it fails here.
  */
 export const IsConsumerGroup = defineValidator({
-  fqn: 'leyyo.rule.IsConsumerGroup',
+  fqn: FQN.of('IsConsumerGroup'),
   primitive: 'string',
   message: 'Must be a consumer group',
   properties: {
@@ -168,7 +169,7 @@ export const IsConsumerGroup = defineValidator({
  * the text (`sales-ui.order.status`, `sm.common-ng.list.empty`).
  */
 export const IsI18nKey = defineValidator({
-  fqn: 'leyyo.rule.IsI18nKey',
+  fqn: FQN.of('IsI18nKey'),
   primitive: 'string',
   message: 'Must be a translation key',
   properties: {
@@ -184,7 +185,7 @@ export const IsI18nKey = defineValidator({
  * without spaces (`user-service:session:3f2a9C`).
  */
 export const IsRedisKey = defineValidator({
-  fqn: 'leyyo.rule.IsRedisKey',
+  fqn: FQN.of('IsRedisKey'),
   primitive: 'string',
   message: 'Must be a Redis key',
   properties: {
@@ -211,7 +212,7 @@ export const IsRedisKey = defineValidator({
  * `_ms`) is not checked.
  */
 export const IsMetricName = defineValidator<MetricNameOptions | undefined>({
-  fqn: 'leyyo.rule.IsMetricName',
+  fqn: FQN.of('IsMetricName'),
   primitive: 'string',
   validate: (options) => {
     checkOneOf('leyyo.rule.IsMetricName', options?.kind, 'kind', MetricKindItems);
@@ -242,7 +243,7 @@ export const IsMetricName = defineValidator<MetricNameOptions | undefined>({
  * The check is `isValidFqn` of `@leyyo/core`, so both always agree.
  */
 export const IsFqn = defineValidator({
-  fqn: 'leyyo.rule.IsFqn',
+  fqn: FQN.of('IsFqn'),
   primitive: 'string',
   message: 'Must be a fully qualified name',
   properties: samples({ string: () => ['velo.sales.Order', 'leyyo.rule.IsFqn'] }),

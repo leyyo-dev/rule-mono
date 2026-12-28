@@ -3,6 +3,7 @@ import { byKind, failOption, samples } from '@leyyo/rule';
 import validator from 'validator';
 import type { LocaleDateOptions } from '@leyyo/rule-types';
 import { z, zodPasses as passes, zodSchemaPart as partOf } from '@leyyo/rule-zod';
+import { FQN } from './leyyo/namespace.ts';
 
 // The time formats of rule-10: ISO 8601 durations, months of a year, Unix times in seconds and
 // cron schedules. Time zones are `TimeZone` of `@leyyo/core` (`leyyo.core.TimeZone`).
@@ -140,7 +141,7 @@ function isCron(value: unknown): boolean {
  * @see ISO 8601
  */
 export const IsIsoDuration = defineValidator({
-  fqn: 'leyyo.rule.IsIsoDuration',
+  fqn: FQN.of('IsIsoDuration'),
   primitive: 'string',
   message: 'Must be an ISO 8601 duration',
   properties: {
@@ -152,7 +153,7 @@ export const IsIsoDuration = defineValidator({
 
 /** A month of a year as `YYYY-MM` (`2026-12`), the form of ISO 8601 and of `<input type="month">`. */
 export const IsYearMonth = defineValidator({
-  fqn: 'leyyo.rule.IsYearMonth',
+  fqn: FQN.of('IsYearMonth'),
   primitive: 'string',
   message: 'Must be a month as YYYY-MM',
   properties: {
@@ -171,7 +172,7 @@ export const IsYearMonth = defineValidator({
  * `@IsIsoDate` of `@leyyo/rule-validator`.
  */
 export const IsLocaleDate = defineValidator<LocaleDateOptions>({
-  fqn: 'leyyo.rule.IsLocaleDate',
+  fqn: FQN.of('IsLocaleDate'),
   primitive: 'string',
   validate: (options) => {
     const format: unknown = options.format;
@@ -198,7 +199,7 @@ export const IsLocaleDate = defineValidator<LocaleDateOptions>({
  * time far in the future.
  */
 export const IsUnixTimestamp = defineValidator({
-  fqn: 'leyyo.rule.IsUnixTimestamp',
+  fqn: FQN.of('IsUnixTimestamp'),
   primitive: 'number',
   message: 'Must be a Unix time in seconds',
   properties: {
@@ -222,7 +223,7 @@ export const IsUnixTimestamp = defineValidator({
  * Quartz's `?`, `L`, `W` and `#` are not taken.
  */
 export const IsCronExpression = defineValidator({
-  fqn: 'leyyo.rule.IsCronExpression',
+  fqn: FQN.of('IsCronExpression'),
   primitive: 'string',
   message: 'Must be a cron schedule',
   properties: samples({ string: () => ['0 3 * * 1-5', '*/15 * * * *', '@daily'] }),

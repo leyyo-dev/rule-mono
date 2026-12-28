@@ -14,6 +14,7 @@ import {
   type PassportOptions,
 } from '@leyyo/rule-types';
 import { onText } from './text-test.ts';
+import { FQN } from './leyyo/namespace.ts';
 
 /**
  * The countries the validator library knows passport numbers of. Its types leave the list out;
@@ -86,7 +87,7 @@ function checkFlags(rule: string, options: object | undefined, names: readonly s
  * (either case) by default, or as Base64 or Base64URL: only its length and alphabet are checked.
  */
 export const IsHash = defineValidator<HashOptions>({
-  fqn: 'leyyo.rule.IsHash',
+  fqn: FQN.of('IsHash'),
   primitive: 'string',
   validate: (options) => {
     const rule = 'leyyo.rule.IsHash';
@@ -105,7 +106,7 @@ export const IsHash = defineValidator<HashOptions>({
 
 /** A MongoDB ObjectId: 24 hexadecimal digits, either case. */
 export const IsMongoId = defineValidator({
-  fqn: 'leyyo.rule.IsMongoId',
+  fqn: FQN.of('IsMongoId'),
   primitive: 'string',
   message: 'Must be a MongoDB ObjectId',
   properties: {
@@ -120,7 +121,7 @@ export const IsMongoId = defineValidator({
  * @see Semantic Versioning 2.0
  */
 export const IsSemVer = defineValidator({
-  fqn: 'leyyo.rule.IsSemVer',
+  fqn: FQN.of('IsSemVer'),
   primitive: 'string',
   message: 'Must be a semantic version',
   properties: samples({ string: () => ['1.2.3', '2.0.0-beta.1'] }),
@@ -133,7 +134,7 @@ export const IsSemVer = defineValidator({
  * @see RFC 2045
  */
 export const IsMimeType = defineValidator({
-  fqn: 'leyyo.rule.IsMimeType',
+  fqn: FQN.of('IsMimeType'),
   primitive: 'string',
   message: 'Must be a MIME type',
   properties: samples({ string: () => ['application/json', 'image/png'] }),
@@ -145,7 +146,7 @@ export const IsMimeType = defineValidator({
  * @see ISO 3901
  */
 export const IsIsrc = defineValidator({
-  fqn: 'leyyo.rule.IsIsrc',
+  fqn: FQN.of('IsIsrc'),
   primitive: 'string',
   message: 'Must be an ISRC',
   properties: samples({ string: () => ['USRC17607839', 'GBAYE0601498'] }),
@@ -154,7 +155,7 @@ export const IsIsrc = defineValidator({
 
 /** An International Standard Serial Number with a right check character: `0378-5955`, `2049-3630`. */
 export const IsIssn = defineValidator<IssnOptions | undefined>({
-  fqn: 'leyyo.rule.IsIssn',
+  fqn: FQN.of('IsIssn'),
   primitive: 'string',
   validate: (options) => {
     checkFlags('leyyo.rule.IsIssn', options, ['requireHyphen', 'caseSensitive']);
@@ -177,7 +178,7 @@ export const IsIssn = defineValidator<IssnOptions | undefined>({
  * @see GDPR
  */
 export const IsImei = defineValidator<ImeiOptions | undefined>({
-  fqn: 'leyyo.rule.IsImei',
+  fqn: FQN.of('IsImei'),
   primitive: 'string',
   validate: (options) => {
     checkFlags('leyyo.rule.IsImei', options, ['allowHyphens']);
@@ -203,7 +204,7 @@ export const IsImei = defineValidator<ImeiOptions | undefined>({
  * @see ISO 9362
  */
 export const IsBic = defineValidator({
-  fqn: 'leyyo.rule.IsBic',
+  fqn: FQN.of('IsBic'),
   primitive: 'string',
   message: 'Must be a BIC',
   properties: {
@@ -221,7 +222,7 @@ export const IsBic = defineValidator({
  * @see GDPR
  */
 export const IsPassportNumber = defineValidator<PassportOptions>({
-  fqn: 'leyyo.rule.IsPassportNumber',
+  fqn: FQN.of('IsPassportNumber'),
   primitive: 'string',
   validate: (options) => {
     if (!PASSPORT_COUNTRIES.includes(options.country)) {
@@ -249,7 +250,7 @@ export const IsPassportNumber = defineValidator<PassportOptions>({
  * address or have a port, use `@Host` of `@leyyo/core`.
  */
 export const IsFqdn = defineValidator<FqdnOptions | undefined>({
-  fqn: 'leyyo.rule.IsFqdn',
+  fqn: FQN.of('IsFqdn'),
   primitive: 'string',
   validate: (options) => {
     checkFlags('leyyo.rule.IsFqdn', options, [
@@ -279,7 +280,7 @@ export const IsFqdn = defineValidator<FqdnOptions | undefined>({
  * all in one case (`00:1a:2b:3c:4d:5e`, `00-1A-2B-3C-4D-5E`).
  */
 export const IsMacAddress = defineValidator<MacOptions | undefined>({
-  fqn: 'leyyo.rule.IsMacAddress',
+  fqn: FQN.of('IsMacAddress'),
   primitive: 'string',
   validate: (options) => {
     checkOneOf('leyyo.rule.IsMacAddress', options?.delimiter, 'delimiter', [':', '-']);

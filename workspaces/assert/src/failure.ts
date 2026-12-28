@@ -124,6 +124,7 @@ class AssertFailuresImpl implements AssertFailures {
     failure: AssertFailure,
   ): DeveloperError {
     // The application's key, passed through (see the interface); never a key of Leyyo.
+    // eslint-disable-next-line leyyo/developer-error-key -- the key of the application, passed through
     const error = new DeveloperError(key, `${failure.path} failed a step of assert.dev`, {
       ...(failure.name === undefined ? {} : { name: failure.name }),
       path: failure.path,

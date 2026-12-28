@@ -10,6 +10,7 @@ import {
   type TimeUnit,
 } from '@leyyo/util-date';
 import { checkDate, checkInteger, failOption } from '@leyyo/rule';
+import { FQN } from './leyyo/namespace.ts';
 
 /**
  * The units of `@After` and `@Before` and the parts of `@InRange` and `@NotInRange`, in UTC, from
@@ -144,7 +145,7 @@ const notAfter = zodTest((max: Date) => z.date().max(max));
 
 /** A date at `min` or later. */
 export const MinDate = defineValidator<Date>({
-  fqn: 'leyyo.rule.MinDate',
+  fqn: FQN.of('MinDate'),
   validate: (min) => {
     checkDate('leyyo.rule.MinDate', min);
   },
@@ -154,7 +155,7 @@ export const MinDate = defineValidator<Date>({
 
 /** A date at `max` or earlier. */
 export const MaxDate = defineValidator<Date>({
-  fqn: 'leyyo.rule.MaxDate',
+  fqn: FQN.of('MaxDate'),
   validate: (max) => {
     checkDate('leyyo.rule.MaxDate', max);
   },
@@ -167,7 +168,7 @@ export const MaxDate = defineValidator<Date>({
  * an hour ahead. The time is worked out at every check.
  */
 export const After = defineValidator<RelativeTime>({
-  fqn: 'leyyo.rule.After',
+  fqn: FQN.of('After'),
   validate: (time) => {
     checkRelative('leyyo.rule.After', time);
   },
@@ -183,7 +184,7 @@ export const After = defineValidator<RelativeTime>({
  * least 18 years back.
  */
 export const Before = defineValidator<RelativeTime>({
-  fqn: 'leyyo.rule.Before',
+  fqn: FQN.of('Before'),
   validate: (time) => {
     checkRelative('leyyo.rule.Before', time);
   },
@@ -196,7 +197,7 @@ export const Before = defineValidator<RelativeTime>({
 
 /** A date whose part meets the condition: `@InRange({ part: 'day-of-week', between: [1, 5] })`. */
 export const InRange = defineValidator<PartRange>({
-  fqn: 'leyyo.rule.InRange',
+  fqn: FQN.of('InRange'),
   validate: (range) => {
     checkPart('leyyo.rule.InRange', range);
   },
@@ -207,7 +208,7 @@ export const InRange = defineValidator<PartRange>({
 
 /** A date whose part does not meet the condition: `@NotInRange({ part: 'hour', between: [0, 6] })`. */
 export const NotInRange = defineValidator<PartRange>({
-  fqn: 'leyyo.rule.NotInRange',
+  fqn: FQN.of('NotInRange'),
   validate: (range) => {
     checkPart('leyyo.rule.NotInRange', range);
   },

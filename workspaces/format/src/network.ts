@@ -2,6 +2,7 @@ import { defineValidator } from '@leyyo/core';
 import { byKind, checkOneOf, samples } from '@leyyo/rule';
 import { z, zodPasses as passes, zodSchemaPart as partOf, zodTest } from '@leyyo/rule-zod';
 import type { IpOptions } from '@leyyo/rule-types';
+import { FQN } from './leyyo/namespace.ts';
 
 // The network formats (rule-2, rule-10): blocks of IP addresses, host names, JSON Web Tokens,
 // Base64URL, JSON texts and the names of HTTP headers. IP addresses are `@IsIp` of
@@ -54,7 +55,7 @@ const jwtPartOf = (value: object): string =>
  * @see RFC 4291 2.3
  */
 export const IsIpCidr = defineValidator<IpOptions | undefined>({
-  fqn: 'leyyo.rule.IsIpCidr',
+  fqn: FQN.of('IsIpCidr'),
   primitive: 'string',
   validate: (options) => {
     checkOneOf('leyyo.rule.IsIpCidr', options?.version, 'version', [4, 6]);
@@ -78,7 +79,7 @@ export const IsIpCidr = defineValidator<IpOptions | undefined>({
  * @see RFC 1123 2.1
  */
 export const IsHostname = defineValidator({
-  fqn: 'leyyo.rule.IsHostname',
+  fqn: FQN.of('IsHostname'),
   primitive: 'string',
   message: 'Must be a host name',
   properties: {
@@ -96,7 +97,7 @@ export const IsHostname = defineValidator({
  * @see RFC 7519
  */
 export const IsJwt = defineValidator({
-  fqn: 'leyyo.rule.IsJwt',
+  fqn: FQN.of('IsJwt'),
   primitive: 'string',
   message: 'Must be a JSON Web Token',
   properties: {
@@ -119,7 +120,7 @@ export const IsJwt = defineValidator({
  * @see RFC 4648 5
  */
 export const IsBase64Url = defineValidator({
-  fqn: 'leyyo.rule.IsBase64Url',
+  fqn: FQN.of('IsBase64Url'),
   primitive: 'string',
   message: 'Must be Base64URL',
   properties: {
@@ -137,7 +138,7 @@ export const IsBase64Url = defineValidator({
  * @see RFC 8259
  */
 export const IsJsonText = defineValidator({
-  fqn: 'leyyo.rule.IsJsonText',
+  fqn: FQN.of('IsJsonText'),
   primitive: 'string',
   message: 'Must be a JSON text',
   properties: {
@@ -153,7 +154,7 @@ export const IsJsonText = defineValidator({
  * @see RFC 9110 5.1
  */
 export const IsHttpHeaderName = defineValidator({
-  fqn: 'leyyo.rule.IsHttpHeaderName',
+  fqn: FQN.of('IsHttpHeaderName'),
   primitive: 'string',
   message: 'Must be the name of an HTTP header',
   properties: {

@@ -17,6 +17,7 @@ import {
   type FieldComparison,
   type RangeOptions,
 } from '@leyyo/rule-types';
+import { FQN } from './leyyo/namespace.ts';
 
 type Kind = 'number' | 'string' | 'date';
 
@@ -112,7 +113,7 @@ function limited(
 
 /** A value above `limit`: a number or bigint, a text, or a date of the same kind as the limit. */
 export const GreaterThan = defineValidator<Comparable>({
-  fqn: 'leyyo.rule.GreaterThan',
+  fqn: FQN.of('GreaterThan'),
   validate: (limit) => {
     checkComparable('leyyo.rule.GreaterThan', limit);
   },
@@ -123,7 +124,7 @@ export const GreaterThan = defineValidator<Comparable>({
 
 /** A value of `limit` or above, of the same kind as the limit. */
 export const GreaterThanOrEqualTo = defineValidator<Comparable>({
-  fqn: 'leyyo.rule.GreaterThanOrEqualTo',
+  fqn: FQN.of('GreaterThanOrEqualTo'),
   validate: (limit) => {
     checkComparable('leyyo.rule.GreaterThanOrEqualTo', limit);
   },
@@ -134,7 +135,7 @@ export const GreaterThanOrEqualTo = defineValidator<Comparable>({
 
 /** A value below `limit`, of the same kind as the limit. */
 export const LessThan = defineValidator<Comparable>({
-  fqn: 'leyyo.rule.LessThan',
+  fqn: FQN.of('LessThan'),
   validate: (limit) => {
     checkComparable('leyyo.rule.LessThan', limit);
   },
@@ -145,7 +146,7 @@ export const LessThan = defineValidator<Comparable>({
 
 /** A value of `limit` or below, of the same kind as the limit. */
 export const LessThanOrEqualTo = defineValidator<Comparable>({
-  fqn: 'leyyo.rule.LessThanOrEqualTo',
+  fqn: FQN.of('LessThanOrEqualTo'),
   validate: (limit) => {
     checkComparable('leyyo.rule.LessThanOrEqualTo', limit);
   },
@@ -156,7 +157,7 @@ export const LessThanOrEqualTo = defineValidator<Comparable>({
 
 /** A value from `min` to `max`, both included, of the same kind as them. */
 export const Between = defineValidator<RangeOptions>({
-  fqn: 'leyyo.rule.Between',
+  fqn: FQN.of('Between'),
   validate: (range) => {
     checkRange('leyyo.rule.Between', range);
   },
@@ -173,7 +174,7 @@ export const Between = defineValidator<RangeOptions>({
 
 /** A value below `min` or above `max`, of the same kind as them. */
 export const NotBetween = defineValidator<RangeOptions>({
-  fqn: 'leyyo.rule.NotBetween',
+  fqn: FQN.of('NotBetween'),
   validate: (range) => {
     checkRange('leyyo.rule.NotBetween', range);
   },
@@ -193,7 +194,7 @@ export const NotBetween = defineValidator<RangeOptions>({
  * objects item by item.
  */
 export const Equals = defineValidator<unknown>({
-  fqn: 'leyyo.rule.Equals',
+  fqn: FQN.of('Equals'),
   message: 'Must be {{expected}}',
   properties: always((expected: unknown) =>
     isJsonValue(expected) ? { const: expected } : undefined,
@@ -203,7 +204,7 @@ export const Equals = defineValidator<unknown>({
 
 /** The value does not equal `unexpected` (compared as `@Equals` does). */
 export const NotEqual = defineValidator<unknown>({
-  fqn: 'leyyo.rule.NotEqual',
+  fqn: FQN.of('NotEqual'),
   message: 'Must not be {{unexpected}}',
   properties: always((unexpected: unknown) =>
     isJsonValue(unexpected) ? { not: { const: unexpected } } : undefined,
@@ -214,7 +215,7 @@ export const NotEqual = defineValidator<unknown>({
 
 /** The value is one of `values` (compared as `@Equals` does). */
 export const IsIn = defineValidator<readonly unknown[]>({
-  fqn: 'leyyo.rule.IsIn',
+  fqn: FQN.of('IsIn'),
   validate: (values) => {
     checkList('leyyo.rule.IsIn', values);
   },
@@ -227,7 +228,7 @@ export const IsIn = defineValidator<readonly unknown[]>({
 
 /** The value is none of `values` (compared as `@Equals` does). */
 export const NotIn = defineValidator<readonly unknown[]>({
-  fqn: 'leyyo.rule.NotIn',
+  fqn: FQN.of('NotIn'),
   validate: (values) => {
     checkList('leyyo.rule.NotIn', values);
   },
@@ -321,7 +322,7 @@ export const CompareFields = defineValidator<
   FieldComparison | readonly FieldComparison[],
   'field' | 'class'
 >({
-  fqn: 'leyyo.rule.CompareFields',
+  fqn: FQN.of('CompareFields'),
   targets: ['field', 'class'],
   validate: (options) => {
     const list = comparisonsOf(options);

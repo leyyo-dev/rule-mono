@@ -135,6 +135,16 @@ function firstTypeArgument(text) {
   return text;
 }
 
+// The prefix a workspace gives its FQNs: `defineNamespace('leyyo.rule')` of its namespace file.
+function namespaceOf(dir) {
+  const text = fs.readFileSync(path.join(dir, 'leyyo/namespace.ts'), 'utf8');
+  const prefix = /defineNamespace\('([^']+)'\)/.exec(text);
+  if (prefix === null) {
+    throw new Error(`no namespace in ${dir}/leyyo/namespace.ts`);
+  }
+  return prefix[1];
+}
+
 function readRules(sources) {
   const rules = [];
   for (const workspace of sources) {
@@ -155,11 +165,13 @@ function readRules(sources) {
           options = firstTypeArgument(text.slice(start, at)).replace(/\s+/g, ' ').trim();
           at++;
         }
-        const fqn = /^\(\{\s*fqn:\s*'([^']+)'/.exec(text.slice(at));
+        // Written as a text, or as `FQN.of('ToIban')` of the workspace's namespace file.
+        const fqn = /^\(\{\s*fqn:\s*(?:'([^']+)'|FQN\.of\('([^']+)'\))/.exec(text.slice(at));
         if (fqn === null) {
           throw new Error(`no fqn after ${m[1]} in ${file}`);
         }
-        rules.push([m[1], m[2].toLowerCase(), fqn[1], options, firstDocLine(text, m.index)]);
+        const full = fqn[1] ?? `${namespaceOf(dir)}.${fqn[2]}`;
+        rules.push([m[1], m[2].toLowerCase(), full, options, firstDocLine(text, m.index)]);
       }
     }
   }

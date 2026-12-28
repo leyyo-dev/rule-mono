@@ -2,6 +2,7 @@ import { defineValidator } from '@leyyo/core';
 import { byKind, checkFlag, samples } from '@leyyo/rule';
 import validator from 'validator';
 import type { LatLongOptions } from '@leyyo/rule-types';
+import { FQN } from './leyyo/namespace.ts';
 
 /**
  * A latitude (`limit` 90) or longitude (180): a number from `-limit` to `limit`, or a text the
@@ -19,7 +20,7 @@ function inRange(value: unknown, limit: 90 | 180): boolean {
 
 /** A point as one text, latitude then longitude: `41.0082,28.9784`, `(41.0082, 28.9784)`. */
 export const IsLatLong = defineValidator<LatLongOptions | undefined>({
-  fqn: 'leyyo.rule.IsLatLong',
+  fqn: FQN.of('IsLatLong'),
   primitive: 'string',
   validate: (options) => {
     checkFlag('leyyo.rule.IsLatLong', options?.dms, 'dms');
@@ -37,7 +38,7 @@ export const IsLatLong = defineValidator<LatLongOptions | undefined>({
 
 /** A latitude in decimal degrees, from -90 to 90, as a number or a text (`41.0082`). */
 export const IsLatitude = defineValidator({
-  fqn: 'leyyo.rule.IsLatitude',
+  fqn: FQN.of('IsLatitude'),
   // As a format type (`Latitude` of `@leyyo/rule-types`) the value is a number; a numeric text
   // is read as one by the cast.
   primitive: 'number',
@@ -51,7 +52,7 @@ export const IsLatitude = defineValidator({
 
 /** A longitude in decimal degrees, from -180 to 180, as a number or a text (`28.9784`). */
 export const IsLongitude = defineValidator({
-  fqn: 'leyyo.rule.IsLongitude',
+  fqn: FQN.of('IsLongitude'),
   // As a format type (`Latitude` of `@leyyo/rule-types`) the value is a number; a numeric text
   // is read as one by the cast.
   primitive: 'number',

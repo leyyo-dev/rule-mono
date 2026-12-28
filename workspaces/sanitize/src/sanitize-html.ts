@@ -2,8 +2,9 @@ import { definePipe } from '@leyyo/core';
 import { failOption } from '@leyyo/rule';
 import sanitize from 'sanitize-html';
 import type { SanitizeHtmlOptions } from '@leyyo/rule-types';
+import { FQN } from './leyyo/namespace.ts';
 
-const RULE = 'leyyo.rule.SanitizeHtml';
+const RULE = FQN.of('SanitizeHtml');
 /** Tags that run code or pull in another page; never allowed. */
 const UNSAFE_TAGS = new Set([
   'script',
@@ -55,7 +56,7 @@ function checkSafe(options: SanitizeHtmlOptions | undefined): void {
  * rich text: `@SanitizeHtml({ allowedTags: ['b', 'i', 'a'], allowedAttributes: { a: ['href'] } })`.
  */
 export const SanitizeHtml = definePipe<SanitizeHtmlOptions | undefined>({
-  fqn: 'leyyo.rule.SanitizeHtml',
+  fqn: FQN.of('SanitizeHtml'),
   mode: 'beforeValidate',
   validate: checkSafe,
   transform: (value, options) =>

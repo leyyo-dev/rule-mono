@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.21 (2026-12-28)
+
+raise the floors of the leyyo ranges to the versions the code needs
+
 ## 2.0.20 (2026-12-28)
 
 one name for one thing: Distinct, IsFileName and the country and currency rules leave rule-pipe (common-2286); leyyo extract in the hints (cli-1087)

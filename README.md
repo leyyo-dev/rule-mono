@@ -18,6 +18,8 @@
 <!-- banner:end -->
 <!-- prettier-ignore-end -->
 
+_Validation and transformation rules for DTO fields._
+
 🟩 leyyo
 🟩 monorepo
 

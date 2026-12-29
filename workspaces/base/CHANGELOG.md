@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.22 (2026-12-29)
+
+docs: the exports of the base package, the pipes that change their own result, the Standard Schema bridge
+
 ## 2.0.21 (2026-12-28)
 
 leyyo build and leyyo extract in place of the build chain and leyyo gen (cli-1087)

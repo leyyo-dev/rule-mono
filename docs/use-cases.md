@@ -62,7 +62,9 @@ place, and nothing says whether it is safe to run twice.
 
 **What Leyyo offers.** `@leyyo/rule-pipe`: each pipe has its own mode in the pipeline of
 `@leyyo/core` (`beforeCast` on the raw input, `beforeValidate` after the cast, `response` on the
-copy that is sent), returns new lists, sets, maps and objects, and is idempotent.
+copy that is sent) and returns new lists, sets, maps and objects. Most pipes give the same value
+when they run again; the few that do not are named in the README of the package ("Pipes that
+change their own result").
 
 ```ts
 import { Field } from '@leyyo/core';
@@ -83,12 +85,14 @@ class SearchQuery {
 
 - The order is not a matter of decorator order: `Split` always runs before the cast, `Distinct`
   after it, before the validators.
-- A pipe never surprises a caller that keeps the original input; the tests check idempotence.
+- A pipe never surprises a caller that keeps the original input; the tests check that a pipe gives
+  the same value again, for the pipes that do.
 - The document shows what the server does to a value (`x-leyyo.pipes`), on the side it does it.
 
 **Why it is shaped this way.** The mode is the pipe's own, not an option of each use (the old
-`dir`), since a pipe that works on the raw text makes no sense after the cast. `Multiply` and
-`Divide` are the known exceptions to idempotence and say so (todo [6]).
+`dir`), since a pipe that works on the raw text makes no sense after the cast. `Multiply`,
+`Divide`, `Substring` and `Extract` (and `Escape` and `Unescape` of `@leyyo/rule-format`) change
+their own result when they run again and say so (todo [6]); a pipe has no `idempotent` flag.
 
 **rule-u21**
 
@@ -547,7 +551,7 @@ export interface SellerDto {
 
 **rule-u297** rule-t289, rule-t290, rule-t291, rule-t292
 
-## Any Standard Schema library as a rule (planned, todo [14])
+## Any Standard Schema library in the one error shape
 
 **Situation.** Teams pick their schema library by taste: zod, Valibot, ArkType or TypeBox. Most of
 them now implement Standard Schema (`~standard.validate`), a small shared interface. A team on
@@ -558,10 +562,13 @@ may ship ArkType schemas.
 TypeBox), each with its own error shape. A pipe built on Standard Schema would cover them all, but
 the errors are still the library's issues, not Nest's.
 
-**What Leyyo would offer.** A rule that takes any Standard Schema value and runs it in the field
-pipeline, as `@leyyo/rule-zod` does for zod today: its issues become items of the one
-`ValidationError`, each with its path, and the JSON Schema part comes from the library when it can
-give one. The API is not decided yet.
+**What Leyyo offers.** `@leyyo/rule-standard`: `standardValidator.parse(schema, input)` (and
+`parseAsync`) runs any Standard Schema value through `~standard.validate`; its issues become items
+of the one `ValidationError`, each with its path and the rule `leyyo.rule.standard.<vendor>`, and
+`schemaPart(schema)` gives the JSON Schema part when the library can write one. The other way,
+`standardValidator.schemaOf(OrderDto)` gives a Leyyo DTO as a Standard Schema of vendor `leyyo`.
+The package installs no schema library. It is called with a schema and a value; it is not a
+decorator of a field.
 
 **What it brings.**
 

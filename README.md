@@ -31,18 +31,18 @@ The field rules of the Leyyo platform for Node.js: validators that check a DTO f
 that change it, run by the input pipeline of `@leyyo/core` (leyyo/common-mono, installed from the
 registry). Each workspace versions on its own.
 
-| Workspace | Folder                 | Package                 | What it is                                                                                                     |
-| --------- | ---------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------- |
-| types     | `workspaces/types`     | `@leyyo/rule-types`     | the types of the rules, no runtime code: format types, rule tags, options (`x-js-component`)                   |
-| base      | `workspaces/base`      | `@leyyo/rule`           | what the rule packages share: option checks, comparison, JSON Schema parts, `TrimSide` (`x-be-component`)      |
-| zod       | `workspaces/zod`       | `@leyyo/rule-zod`       | zod, the only copy; its issues as validation errors (`x-be-component`)                                         |
-| standard  | `workspaces/standard`  | `@leyyo/rule-standard`  | any Standard Schema (Valibot, ArkType, zod, ...); its issues as validation errors (`x-be-component`)           |
-| validator | `workspaces/validator` | `@leyyo/rule-validator` | validators of numbers, texts, lists, objects and dates (`x-be-component`)                                      |
-| pipe      | `workspaces/pipe`      | `@leyyo/rule-pipe`      | pipes of numbers, texts, lists and objects (`x-be-component`)                                                  |
-| sanitize  | `workspaces/sanitize`  | `@leyyo/rule-sanitize`  | `@SanitizeHtml` (sanitize-html) and `@NoOperators` (`$` and dotted keys) (`x-be-component`)                    |
-| format    | `workspaces/format`    | `@leyyo/rule-format`    | format validators and pipes on the validator library (`x-be-component`)                                        |
-| tr        | `workspaces/tr`        | `@leyyo/rule-tr`        | the rules of Turkey: `IsTckn`, `IsVkn`, `IsMersisNo`, their types in `@leyyo/rule-tr/types` (`x-be-component`) |
-| assert    | `workspaces/assert`    | `@leyyo/rule-assert`    | chained asserts on the types and validators (`x-be-component`)                                                 |
+| Workspace                                                                          | Package                                                                        | What it is                                                                                                     |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| [types](https://github.com/leyyo-dev/rule-mono/tree/main/workspaces/types)         | [`@leyyo/rule-types`](https://www.npmjs.com/package/@leyyo/rule-types)         | the types of the rules, no runtime code: format types, rule tags, options (`x-js-component`)                   |
+| [base](https://github.com/leyyo-dev/rule-mono/tree/main/workspaces/base)           | [`@leyyo/rule`](https://www.npmjs.com/package/@leyyo/rule)                     | what the rule packages share: option checks, comparison, JSON Schema parts, `TrimSide` (`x-be-component`)      |
+| [zod](https://github.com/leyyo-dev/rule-mono/tree/main/workspaces/zod)             | [`@leyyo/rule-zod`](https://www.npmjs.com/package/@leyyo/rule-zod)             | zod, the only copy; its issues as validation errors (`x-be-component`)                                         |
+| [standard](https://github.com/leyyo-dev/rule-mono/tree/main/workspaces/standard)   | [`@leyyo/rule-standard`](https://www.npmjs.com/package/@leyyo/rule-standard)   | any Standard Schema (Valibot, ArkType, zod, ...); its issues as validation errors (`x-be-component`)           |
+| [validator](https://github.com/leyyo-dev/rule-mono/tree/main/workspaces/validator) | [`@leyyo/rule-validator`](https://www.npmjs.com/package/@leyyo/rule-validator) | validators of numbers, texts, lists, objects and dates (`x-be-component`)                                      |
+| [pipe](https://github.com/leyyo-dev/rule-mono/tree/main/workspaces/pipe)           | [`@leyyo/rule-pipe`](https://www.npmjs.com/package/@leyyo/rule-pipe)           | pipes of numbers, texts, lists and objects (`x-be-component`)                                                  |
+| [sanitize](https://github.com/leyyo-dev/rule-mono/tree/main/workspaces/sanitize)   | [`@leyyo/rule-sanitize`](https://www.npmjs.com/package/@leyyo/rule-sanitize)   | `@SanitizeHtml` (sanitize-html) and `@NoOperators` (`$` and dotted keys) (`x-be-component`)                    |
+| [format](https://github.com/leyyo-dev/rule-mono/tree/main/workspaces/format)       | [`@leyyo/rule-format`](https://www.npmjs.com/package/@leyyo/rule-format)       | format validators and pipes on the validator library (`x-be-component`)                                        |
+| [tr](https://github.com/leyyo-dev/rule-mono/tree/main/workspaces/tr)               | [`@leyyo/rule-tr`](https://www.npmjs.com/package/@leyyo/rule-tr)               | the rules of Turkey: `IsTckn`, `IsVkn`, `IsMersisNo`, their types in `@leyyo/rule-tr/types` (`x-be-component`) |
+| [assert](https://github.com/leyyo-dev/rule-mono/tree/main/workspaces/assert)       | [`@leyyo/rule-assert`](https://www.npmjs.com/package/@leyyo/rule-assert)       | chained asserts on the types and validators (`x-be-component`)                                                 |
 
 ## Commands
 
